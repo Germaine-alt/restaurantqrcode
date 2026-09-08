@@ -1,0 +1,8 @@
+# Ignorer le dossier des dépendances Node
+node_modules/
+
+# Ignorer les fichiers de configuration locale contenant des secrets
+env
+
+# Ignorer les fichiers système Mac
+.DS_Store
