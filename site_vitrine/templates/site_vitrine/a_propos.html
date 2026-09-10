@@ -1,0 +1,46 @@
+{% extends "site_vitrine/base.html" %}
+{% block title %}À propos MenuKlik{% endblock %}
+{% block nav_a_propos %}active{% endblock %}
+
+{% block content %}
+<section class="hero about-hero">
+  <div class="wrap" style="max-width: 760px;">
+    <span class="eyebrow-badge">Notre démarche</span>
+    <h1>Un menu digital pensé pour la réalité des restaurants, pas pour un cahier des charges idéal.</h1>
+    <p>MenuKlik est née d'un constat simple : la plupart des solutions de menu digital sont conçues ailleurs, pour d'autres usages de paiement et de connexion. Nous construisons la nôtre pour les restaurants d'Afrique de l'Ouest, avec leurs moyens de paiement, leurs contraintes de réseau et leur façon de servir.</p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Ce qui guide chaque décision produit</h2>
+    </div>
+    <div class="about-values">
+      <div>
+        <span class="value-number">Simplicité</span>
+        <h3>Zéro application</h3>
+        <p>Le client n'installe rien. Un navigateur suffit, sur un téléphone comme sur une tablette.</p>
+      </div>
+      <div>
+        <span class="value-number">Sécurité</span>
+        <h3>Une base sécurisée dès la conception</h3>
+        <p>Isolation stricte des données entre restaurants, paiements vérifiés, mots de passe jamais en clair.</p>
+      </div>
+      <div>
+        <span class="value-number">Adaptation</span>
+        <h3>Adapté au terrain</h3>
+        <p>Paiement mobile local, interface pensée mobile en priorité, tarification accessible à un restaurant indépendant.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap" style="max-width: 760px;">
+    <h2>Où en est le projet</h2>
+    <p>MenuKlik est développée par une équipe qui construit la plateforme en s'appuyant directement sur les retours des premiers restaurants pilotes, plutôt que sur des suppositions. Chaque fonctionnalité livrée est une fonctionnalité utilisée en salle, dès le premier jour.</p>
+    <a href="{% url 'site_vitrine:contact' %}" class="btn btn-outline">Discuter du projet</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,6 +1,11 @@
 from django.urls import path
+from . import views
 
-# Liste vide pour le moment pour valider le démarrage
+app_name = "site_vitrine"
 urlpatterns = [
-    # Vous ajouterez vos routes ici plus tard, ex: path('', views.home, name='home')
+    path("", views.accueil, name="accueil"),
+    path("a-propos/", views.apropos, name="a_propos"),
+    path("services/", views.services, name="services"),
+    path("tarifs/", views.tarif, name="tarifs"),
+    path("contact/", views.contact, name="contact"),
 ]

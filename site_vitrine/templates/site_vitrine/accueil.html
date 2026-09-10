@@ -1,0 +1,118 @@
+{% extends "site_vitrine/base.html" %}
+{% block nav_accueil %}active{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow-badge">Sans application à installer</span>
+      <h1>Le menu de votre restaurant, prêt à être scanné.</h1>
+      <p>MenuKlik transforme chaque table en point de commande : le client scanne, choisit ses plats et commande depuis son téléphone. Vous, vous gérez tout depuis un seul tableau de bord menu, commandes, paiement mobile.</p>
+      <div class="hero-actions">
+        <a href="{% url 'front_admin:inscription' %}" class="btn btn-primary">Essayer gratuitement</a>
+        <a href="{% url 'site_vitrine:services' %}" class="btn btn-outline">Voir comment ça marche</a>
+      </div>
+      <p class="hero-note">Offre gratuite limitée, sans engagement, pour tester avec vos premières tables.</p>
+    </div>
+
+    <div class="qr-illustration">
+      <svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Illustration d'un QR code de table">
+        <!-- repère haut-gauche -->
+        <rect class="mod-ink" x="0" y="0" width="140" height="140"/>
+        <rect fill="#FFF7F1" x="20" y="20" width="100" height="100"/>
+        <rect class="mod-ink" x="40" y="40" width="60" height="60"/>
+        <!-- repère haut-droite -->
+        <rect class="mod-ink" x="120" y="0" width="140" height="140"/>
+        <rect fill="#FFF7F1" x="140" y="20" width="100" height="100"/>
+        <rect class="mod-ink" x="160" y="40" width="60" height="60"/>
+        <!-- repère bas-gauche -->
+        <rect class="mod-ink" x="0" y="120" width="140" height="140"/>
+        <rect fill="#FFF7F1" x="20" y="140" width="100" height="100"/>
+        <rect class="mod-ink" x="40" y="160" width="60" height="60"/>
+        <!-- modules de données (quadrant libre) -->
+        <rect class="mod-ink" x="140" y="140" width="20" height="20"/>
+        <rect class="mod-orange" x="200" y="140" width="20" height="20"/>
+        <rect class="mod-ink" x="220" y="140" width="20" height="20"/>
+        <rect class="mod-ink" x="160" y="160" width="20" height="20"/>
+        <rect class="mod-blue" x="180" y="160" width="20" height="20"/>
+        <rect class="mod-ink" x="220" y="160" width="20" height="20"/>
+        <rect class="mod-ink" x="140" y="180" width="20" height="20"/>
+        <rect class="mod-ink" x="180" y="180" width="20" height="20"/>
+        <rect class="mod-orange" x="240" y="180" width="20" height="20"/>
+        <rect class="mod-ink" x="160" y="200" width="20" height="20"/>
+        <rect class="mod-ink" x="220" y="200" width="20" height="20"/>
+        <rect class="mod-ink" x="140" y="220" width="20" height="20"/>
+        <rect class="mod-ink" x="200" y="220" width="20" height="20"/>
+        <rect class="mod-orange" x="220" y="240" width="20" height="20"/>
+        <rect class="mod-ink" x="180" y="240" width="20" height="20"/>
+      </svg>
+      <p class="qr-caption"><span>Table <strong>N°12</strong></span><span>Statut : <strong>en préparation</strong></span></p>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Trois étapes, aucune friction</h2>
+      <p>Du scan à l'assiette, le parcours client tient en une minute et chaque commande arrive directement là où elle doit être traitée.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <span class="step-number">01 Scanner</span>
+        <h3>Le client scanne</h3>
+        <p>Le QR code affiché sur la table ouvre le menu dans le navigateur. Le numéro de table est reconnu automatiquement, sans saisie.</p>
+      </div>
+      <div class="step">
+        <span class="step-number">02 Commander</span>
+        <h3>Il compose sa commande</h3>
+        <p>Catégories, photos, prix, disponibilité en direct : il ajoute ses plats au panier et valide en mobile money ou paiement à table.</p>
+      </div>
+      <div class="step">
+        <span class="step-number">03 Servir</span>
+        <h3>Vous suivez en temps réel</h3>
+        <p>La commande apparaît sur votre tableau de bord, groupée par table et par statut : en attente, en préparation, servie.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Pensé pour la restauration, pas pour la démo</h2>
+      <p>Chaque fonctionnalité répond à un besoin concret de salle, pas à une case à cocher.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3>QR codes générés automatiquement</h3>
+        <p>Un code unique par table, tous exportables en un seul PDF imprimable et numéroté.</p>
+      </div>
+      <div class="feature">
+        <h3>Paiement mobile ou à table</h3>
+        <p>T-Money, Flooz ou règlement classique en salle : le client choisit, vous encaissez sans ressaisie.</p>
+      </div>
+      <div class="feature">
+        <h3>Un menu qui vous ressemble</h3>
+        <p>Logo, nom, adresse et mise en avant de vos promotions : le menu affiché porte votre identité, pas la nôtre.</p>
+      </div>
+      <div class="feature">
+        <h3>Statistiques utiles</h3>
+        <p>Commandes par jour, produits les plus vendus, chiffre d'affaires de quoi ajuster la carte, pas juste la consulter.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="cta-banner">
+      <div>
+        <h2>Prêt à moderniser votre service ?</h2>
+        <p>Créez votre compte, ajoutez vos premières tables, et testez avec l'offre gratuite.</p>
+      </div>
+      <a href="{% url 'front_admin:inscription' %}" class="btn btn-primary">Essayer gratuitement</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

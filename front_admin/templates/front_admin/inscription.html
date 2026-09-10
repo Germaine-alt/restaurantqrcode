@@ -1,0 +1,35 @@
+{% extends "site_vitrine/base.html" %}
+{% block title %}Inscription — MenuKlik{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-bottom: 40px;">
+  <div class="wrap" style="max-width: 640px;">
+    <span class="eyebrow-badge">Créer un compte</span>
+    <h1>Ouvrez votre espace administrateur.</h1>
+    <p>Après l'inscription, votre restaurant reste en attente de validation le temps que nous l'activions vous êtes prévenu dès que c'est fait.</p>
+  </div>
+</section>
+
+<section style="padding-top: 0;">
+  <div class="wrap" style="max-width: 480px;">
+    {% if form.non_field_errors %}
+      <p class="message message-error">{{ form.non_field_errors.0 }}</p>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}
+            <p style="font-size: 0.8rem; color: var(--color-ink-soft); margin: 4px 0 0;">{{ field.help_text }}</p>
+          {% endif %}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-primary">Créer mon compte</button>
+    </form>
+    <p style="margin-top: 20px; font-size: 0.9rem;">Déjà inscrit ? <a href="{% url 'front_admin:connexion' %}">Connectez-vous</a>.</p>
+  </div>
+</section>
+{% endblock %}

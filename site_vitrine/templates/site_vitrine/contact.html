@@ -1,0 +1,52 @@
+{% extends "site_vitrine/base.html" %}
+{% block title %}Contact MenuKlik{% endblock %}
+{% block nav_contact %}active{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-bottom: 40px;">
+  <div class="wrap" style="max-width: 700px;">
+    <span class="eyebrow-badge">Contact</span>
+    <h1>Une question, une démo, un projet à plusieurs restaurants ?</h1>
+    <p>Écrivez-nous, on répond directement pas de formulaire qui part dans le vide.</p>
+  </div>
+</section>
+
+<section style="padding-top: 0;">
+  <div class="wrap form-grid">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="{{ form.nom.id_for_label }}">Nom<span>*</span></label>
+        {{ form.nom }}
+        {{ form.nom.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.restaurant.id_for_label }}">Nom du restaurant</label>
+        {{ form.restaurant }}
+        {{ form.restaurant.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.email.id_for_label }}">E-mail*</label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+      <div class="field">
+        <label for="{{ form.message.id_for_label }}">Message*</label>
+        {{ form.message }}
+        {{ form.message.errors }}
+      </div>
+      <button type="submit" class="btn btn-primary">Envoyer le message</button>
+    </form>
+
+    <div class="contact-info">
+      <h3>E-mail</h3>
+      <p><a href="mailto:contact@menuklik.tg">contact@menuklik.tg</a></p>
+      <h3>Téléphone</h3>
+      <p>+228 92 58 38 65</p>
+      <h3>Déjà client ?</h3>
+      <p>Rendez-vous directement sur votre espace administrateur.</p>
+      <a href="{% url 'front_admin:connexion' %}" class="btn btn-outline">Se connecter</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

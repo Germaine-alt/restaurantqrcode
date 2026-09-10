@@ -1,0 +1,33 @@
+{% extends "site_vitrine/base.html" %}
+{% block title %}Connexion — MenuKlik{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-bottom: 40px;">
+  <div class="wrap" style="max-width: 640px;">
+    <span class="eyebrow-badge">Espace administrateur</span>
+    <h1>Connectez-vous à votre restaurant.</h1>
+    <p>Retrouvez votre tableau de bord : commandes, menu et statistiques.</p>
+  </div>
+</section>
+
+<section style="padding-top: 0;">
+  <div class="wrap" style="max-width: 420px;">
+    {% if form.errors %}
+      <p class="message message-error">Nom d'utilisateur ou mot de passe incorrect.</p>
+    {% endif %}
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="btn btn-primary">Se connecter</button>
+    </form>
+    <p style="margin-top: 20px; font-size: 0.9rem;">Pas encore de compte ? <a href="{% url 'front_admin:inscription' %}">Inscrivez votre restaurant</a>.</p>
+  </div>
+</section>
+{% endblock %}

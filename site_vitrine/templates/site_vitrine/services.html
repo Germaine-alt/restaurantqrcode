@@ -1,0 +1,79 @@
+{% extends "site_vitrine/base.html" %}
+{% block title %}Services MenuKlik{% endblock %}
+{% block nav_services %}active{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-bottom: 40px;">
+  <div class="wrap" style="max-width: 760px;">
+    <span class="eyebrow-badge">Fonctionnalités</span>
+    <h1>Tout ce qu'il faut entre le QR code et l'assiette servie.</h1>
+    <p>Deux expériences pensées séparément : celle du client à table, et celle de votre équipe en cuisine et en salle.</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Côté client</h2>
+      <p>Aucune inscription, aucun téléchargement : le parcours commence et finit dans le navigateur.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3>Menu par catégories</h3>
+        <p>Plats, boissons, desserts chaque produit avec photo, description, prix et disponibilité en temps réel.</p>
+      </div>
+      <div class="feature">
+        <h3>Panier simple</h3>
+        <p>Ajout, modification des quantités, suppression : la commande se construit en quelques gestes, puis se rattache automatiquement à la table scannée.</p>
+      </div>
+      <div class="feature">
+        <h3>Paiement au choix</h3>
+        <p>Mobile money (T-Money, Flooz) ou paiement classique à table, selon ce que préfère le client.</p>
+      </div>
+      <div class="feature">
+        <h3>Suivi de commande</h3>
+        <p>En attente, en préparation, servie : le client sait où en est son plat sans avoir à demander.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Côté restaurant</h2>
+      <p>Un tableau de bord pour gérer le menu, les tables et les commandes, sans avoir besoin d'un technicien.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature">
+        <h3>Tableau de bord en temps réel</h3>
+        <p>Commandes groupées par statut, notification visuelle à chaque nouvelle commande, changement de statut en un clic.</p>
+      </div>
+      <div class="feature">
+        <h3>Gestion du menu</h3>
+        <p>Catégories et produits en CRUD complet : prix, images, disponibilité, promotions modifiables à tout moment.</p>
+      </div>
+      <div class="feature">
+        <h3>Tables et QR codes</h3>
+        <p>Définissez le nombre de tables, MenuKlik génère un QR code par table et les rassemble en un seul PDF imprimable.</p>
+      </div>
+      <div class="feature">
+        <h3>Statistiques</h3>
+        <p>Nombre de commandes par jour, semaine ou mois, produits les plus vendus, chiffre d'affaires, statut de l'abonnement.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cta-banner">
+      <div>
+        <h2>Une question sur une fonctionnalité précise ?</h2>
+        <p>On vous répond directement, sans détour commercial.</p>
+      </div>
+      <a href="{% url 'site_vitrine:contact' %}" class="btn btn-primary">Nous écrire</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

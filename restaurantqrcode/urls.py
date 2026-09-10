@@ -21,8 +21,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', include("site_vitrine.urls")),
     path('client/', include("client.urls")),
-    path('admin/', include("front_admin.urls")),
+    path('front_admin/', include("front_admin.urls")),
     path('superAdmin/', include("front_super_admin.urls")),
-    path('home/', include("site_vitrine.urls")),
 
 ]

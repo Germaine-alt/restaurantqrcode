@@ -1,27 +1,3 @@
-from django.db import models
-
-# Create your models here.
-"""
-Modèle de données - Application Web de Menu Digital par QR Code
-
-Corrections apportées par rapport au cahier des charges initial :
-- FK directe Produit -> Restaurant (isolation stricte des données, sans jointure via Categorie)
-- Champs de promotion sur Produit (prix_promo, promo_debut, promo_fin) : la fonctionnalité
-  "Ajout de promotions" était citée mais absente du modèle
-- Suppression du champ Commande.est_payee (redondant avec le statut du Paiement) :
-  une seule source de vérité, exposée via la propriété Commande.est_payee
-- Paiement généralisé : peut être rattaché à une Commande OU à un Abonnement
-  (le modèle initial ne prévoyait le paiement que côté commande, alors que les
-  abonnements sont eux aussi payés en mobile money)
-- Abonnement : ajout de montant et mode_paiement (nécessaires aux statistiques
-  de revenus prévues côté Super Administrateur)
-- RestaurantTable : token UUID imprévisible pour l'URL publique (au lieu de
-  l'ID auto-incrémenté), + champ statut préparé pour l'évolution "table occupée/libre"
-- RestaurantUtilisateur : association many-to-many restaurant <-> utilisateur
-  avec rôle, pour ne pas bloquer l'évolution future "plusieurs comptes par restaurant"
-- Categorie : ajout de ordre et active
-"""
-
 import uuid
 
 from django.conf import settings

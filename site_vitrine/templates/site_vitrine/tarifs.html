@@ -1,0 +1,68 @@
+{% extends "site_vitrine/base.html" %}
+{% block title %}Tarifs MenuKlik{% endblock %}
+{% block nav_tarifs %}active{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-bottom: 40px;">
+  <div class="wrap" style="max-width: 700px;">
+    <span class="eyebrow-badge">Tarification</span>
+    <h1>Un tarif par restaurant, pas par table.</h1>
+    <p>Testez sans engagement, puis choisissez mensuel ou annuel selon votre trésorerie. L'accès admin se désactive automatiquement en cas de non-renouvellement vos données, elles, restent en sécurité.</p>
+  </div>
+</section>
+
+<section style="padding-top: 0;">
+  <div class="wrap">
+    <div class="pricing-grid">
+      <div class="price-card">
+        <h3>Découverte</h3>
+        <p class="price-amount">Gratuit</p>
+        <p>Pour tester la solution avec un nombre limité de tables avant de vous engager.</p>
+        <ul class="price-list">
+          <li>Jusqu'à 5 tables</li>
+          <li>Menu et panier complets</li>
+          <li>1 compte administrateur</li>
+          <li>Paiement à table uniquement</li>
+        </ul>
+        <a href="{% url 'front_admin:inscription' %}" class="btn btn-outline">Commencer gratuitement</a>
+      </div>
+
+      <div class="price-card is-featured">
+        <h3>Mensuel</h3>
+        <p class="price-amount">30 000 <small>FCFA / mois</small></p>
+        <p>Pour un restaurant en activité, avec la souplesse d'un engagement court.</p>
+        <ul class="price-list">
+          <li>Tables illimitées</li>
+          <li>Paiement mobile (T-Money, Flooz)</li>
+          <li>QR codes et statistiques complètes</li>
+          <li>Promotions et gestion des disponibilités</li>
+        </ul>
+        <a href="{% url 'front_admin:inscription' %}" class="btn btn-outline">S'abonner au mois</a>
+      </div>
+
+      <div class="price-card">
+        <h3>Annuel</h3>
+        <p class="price-amount">300 000 <small>FCFA / an</small></p>
+        <p>Le même service que l'offre mensuelle, avec un tarif réduit sur l'année.</p>
+        <ul class="price-list">
+          <li>Tout ce qui est inclus dans l'offre mensuelle</li>
+          <li>Tarif préférentiel à l'année</li>
+          <li>Accompagnement à la mise en route</li>
+        </ul>
+        <a href="{% url 'front_admin:inscription' %}" class="btn btn-outline">S'abonner à l'année</a>
+      </div>
+    </div>
+    <p style="margin-top: 24px; font-size: 0.85rem;">Montants indicatifs, communiqués précisément à l'inscription selon la taille de votre restaurant.</p>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Des questions avant de choisir ?</h2>
+      <p>Changement d'offre, nombre de tables, moyens de paiement disponibles dans votre ville : on vous répond directement.</p>
+    </div>
+    <a href="{% url 'site_vitrine:contact' %}" class="btn btn-primary">Contacter l'équipe</a>
+  </div>
+</section>
+{% endblock %}

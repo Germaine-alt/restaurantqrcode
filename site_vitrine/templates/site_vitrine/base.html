@@ -1,0 +1,78 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}MenuKlik — Menu digital par QR code pour restaurants{% endblock %}</title>
+<meta name="description" content="{% block description %}MenuKlik transforme chaque table de votre restaurant en point de commande : QR code, menu digital et paiement mobile, sans application à installer.{% endblock %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'site_vitrine/css/style.css' %}">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="{% url 'site_vitrine:accueil' %}">Menu<span>Klik</span></a>
+
+    <label for="nav-toggle" class="nav-burger" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </label>
+
+    <nav class="site-nav">
+      <a href="{% url 'site_vitrine:accueil' %}" class="{% block nav_accueil %}{% endblock %}">Accueil</a>
+      <a href="{% url 'site_vitrine:a_propos' %}" class="{% block nav_a_propos %}{% endblock %}">À propos</a>
+      <a href="{% url 'site_vitrine:services' %}" class="{% block nav_services %}{% endblock %}">Services</a>
+      <a href="{% url 'site_vitrine:tarifs' %}" class="{% block nav_tarifs %}{% endblock %}">Tarifs</a>
+      <a href="{% url 'site_vitrine:contact' %}" class="{% block nav_contact %}{% endblock %}">Contact</a>
+      <a href="{% url 'front_admin:connexion' %}" class="nav-connexion">Connexion</a>
+      <a href="{% url 'front_admin:inscription' %}" class="btn btn-primary btn-sm">S'inscrire</a>    
+    </nav>
+  </div>
+</header>
+
+<main>
+  {% if messages %}
+    <div class="wrap messages">
+      {% for message in messages %}
+        <p class="message message-{{ message.tags }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <a class="logo" href="{% url 'site_vitrine:accueil' %}">Menu<span>Klik</span></a>
+      <p>Le menu digital par QR code, pensé pour les restaurants d'Afrique de l'Ouest.</p>
+    </div>
+    <div class="footer-links">
+      <div>
+        <h3>Produit</h3>
+        <a href="{% url 'site_vitrine:services' %}">Services</a>
+        <a href="{% url 'site_vitrine:tarifs' %}">Tarifs</a>
+        <a href="{% url 'front_admin:inscription' %}">Essayer gratuitement</a>
+      </div>
+      <div>
+        <h3>Entreprise</h3>
+        <a href="{% url 'site_vitrine:a_propos' %}">À propos</a>
+        <a href="{% url 'site_vitrine:contact' %}">Contact</a>
+      </div>
+      <div>
+        <h3>Compte</h3>
+        <a href="{% url 'front_admin:connexion' %}">Connexion</a>
+        <a href="{% url 'front_admin:inscription' %}">Inscription</a>
+      </div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>© {% now "Y" %} MenuKlik. Tous droits réservés.</p>
+  </div>
+</footer>
+</body>
+</html>
