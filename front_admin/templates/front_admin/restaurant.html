@@ -1,8 +1,80 @@
-dans ce contenu
+{% extends "front_admin/base.html" %}
+{% block title %}Restaurant &amp; tables — MenuKlik{% endblock %}
+{% block page_title %}Restaurant &amp; tables{% endblock %}
+{% block nav_restaurant %}active{% endblock %}
 
-Modifier le Nom restaurant qui etait recuperer automatiquement lors de l'inscription
-Ajouter et modifier le Nom, logo, adresse, téléphone du restaurant
-Personnalisation de ce que le client verra
-Définir le nombre de tables du restaurant 
-Génération automatique d'une table + d'un QR code pour chacune 
-Téléchargement de l'ensemble des QR codes en un seul PDF imprimable
+{% block content %}
+<div class="panel" style="max-width: 560px;">
+  <h2>Informations du restaurant</h2>
+  <p>Nom, logo et coordonnées affichés sur le menu vu par vos clients.</p>
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="formulaire" value="restaurant">
+    {% for field in restaurant_form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+  </form>
+</div>
+
+<div class="panel" style="max-width: 560px;">
+  <h2>Tables</h2>
+  <p>Indiquez le nombre total de tables : les tables manquantes sont créées automatiquement avec leur QR code. Pour réduire ce nombre, supprimez les tables une à une ci-dessous (impossible si des commandes y sont déjà rattachées).</p>
+  <form method="post" novalidate style="display:flex; gap:12px; align-items:end;">
+    {% csrf_token %}
+    <input type="hidden" name="formulaire" value="tables">
+    <div class="field" style="margin-bottom:0;">
+      <label for="{{ table_count_form.nombre_tables.id_for_label }}">{{ table_count_form.nombre_tables.label }}</label>
+      {{ table_count_form.nombre_tables }}
+      {{ table_count_form.nombre_tables.errors }}
+    </div>
+    <button type="submit" class="btn btn-primary">Mettre à jour</button>
+  </form>
+
+  {% if tables %}
+    <a href="{% url 'front_admin:tables_qr_pdf' %}" class="btn btn-outline" style="margin-top:16px;">Télécharger tous les QR codes en PDF</a>
+    <div class="qr-grid">
+      {% for table in tables %}
+        <figure>
+          {% if table.qr_code %}<img src="{{ table.qr_code.url }}" alt="QR code table {{ table.numero }}">{% endif %}
+          <figcaption>Table {{ table.numero }}</figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<div class="panel" style="max-width: 560px;">
+  <h2>Galerie de photos</h2>
+  <p>Plats, salle... affichés sur la fiche restaurant vue par le client (bouton « info » du menu).</p>
+
+  {% if galerie %}
+    <div class="qr-grid">
+      {% for photo in galerie %}
+        <figure>
+          <img src="{{ photo.image.url }}" alt="Photo {{ forloop.counter }} de la galerie">
+          <form method="post" action="{% url 'front_admin:galerie_supprimer' photo.pk %}" style="margin-top:6px;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-danger-outline" style="width:100%;">Supprimer</button>
+          </form>
+        </figure>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <form method="post" enctype="multipart/form-data" novalidate style="margin-top:16px; display:flex; gap:12px; align-items:end;">
+    {% csrf_token %}
+    <input type="hidden" name="formulaire" value="galerie">
+    <div class="field" style="margin-bottom:0;">
+      <label for="{{ photo_form.image.id_for_label }}">Ajouter une photo</label>
+      {{ photo_form.image }}
+      {{ photo_form.image.errors }}
+    </div>
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+  </form>
+</div>
+{% endblock %}

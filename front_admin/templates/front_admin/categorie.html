@@ -1,4 +1,30 @@
-dans ce contenu
+{% extends "front_admin/base.html" %}
+{% block title %}Catégories — MenuKlik{% endblock %}
+{% block page_title %}Catégories du menu{% endblock %}
+{% block nav_categories %}active{% endblock %}
 
+{% block content %}
+<div class="page-head">
+  <p style="margin:0;">Organisez votre menu par catégories (plats, boissons, desserts...). Décochez "Active" pour la masquer sans la supprimer.</p>
+  <a href="{% url 'front_admin:categorie_creer' %}" class="btn btn-primary">Ajouter une catégorie</a>
+</div>
 
-gestion de categorie
+<table class="data-table">
+  <thead>
+    <tr><th>Nom</th><th>Ordre</th><th>Active</th><th>Produits</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for categorie in categories %}
+      <tr>
+        <td>{{ categorie.nom }}</td>
+        <td>{{ categorie.ordre }}</td>
+        <td><span class="badge badge-{% if categorie.active %}oui{% else %}non{% endif %}">{% if categorie.active %}Oui{% else %}Non{% endif %}</span></td>
+        <td>{{ categorie.produits.count }}</td>
+        <td><a href="{% url 'front_admin:categorie_modifier' categorie.pk %}" class="btn btn-outline btn-sm">Modifier</a></td>
+      </tr>
+    {% empty %}
+      <tr class="empty-row"><td colspan="5">Aucune catégorie pour l'instant.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

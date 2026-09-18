@@ -32,4 +32,19 @@
     <p style="margin-top: 20px; font-size: 0.9rem;">Déjà inscrit ? <a href="{% url 'front_admin:connexion' %}">Connectez-vous</a>.</p>
   </div>
 </section>
+
+{% if show_activation_modal %}
+<div id="modal-backdrop" style="position:fixed; inset:0; background:rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; z-index:1000;">
+  <div style="background:#fff; max-width:420px; width:90%; padding:28px; border-radius:8px; text-align:center;">
+    <h2 style="margin-top:0;">Inscription reçue !</h2>
+    <p style="color: var(--color-ink-soft);">
+      Votre compte a bien été créé. Votre restaurant est en attente d'activation par notre équipe —
+      vous recevrez un e-mail dès que ce sera fait.
+    </p>
+    <button type="button" class="btn btn-primary" onclick="document.getElementById('modal-backdrop').remove();">
+      J'ai compris
+    </button>
+  </div>
+</div>
+{% endif %}
 {% endblock %}

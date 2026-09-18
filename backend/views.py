@@ -38,6 +38,12 @@ def get_restaurant_admin(user):
 
 class MenuPublicAPIView(APIView):
     """GET /menu/<token>/ - menu ouvert après scan du QR code, aucune authentification requise."""
+    # authentication_classes = [] (pas seulement permission_classes = [AllowAny]) :
+    # sans ça, un cookie de session admin présent dans le même navigateur (ex. staff
+    # qui teste le menu client après s'être connecté à /admin-restaurant/) fait
+    # authentifier la requête par DRF, qui exige alors un jeton CSRF que cette page
+    # anonyme n'envoie jamais -> 403 Forbidden alors que rien n'est cassé côté client
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def get(self, request, token):
@@ -52,19 +58,97 @@ class MenuPublicAPIView(APIView):
 
 
 class CommandeCreateAPIView(APIView):
-    """POST /commandes/<token>/ - validation du panier et création de la commande."""
+    """
+    POST /commandes/<token>/
+
+    Crée une commande.
+    Pour MOBILE_MONEY, initialise également le paiement PayGate.
+    """
+
+    # cf. commentaire détaillé dans MenuPublicAPIView : évite un 403 CSRF si un
+    # cookie de session admin traîne dans le même navigateur que le client
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def post(self, request, token):
-        table = get_object_or_404(RestaurantTable, token=token, restaurant__actif=True)
-        serializer = CommandeCreateSerializer(data=request.data, context={"table": table})
-        serializer.is_valid(raise_exception=True)
-        commande = serializer.save()
-        return Response(CommandeSerializer(commande).data, status=status.HTTP_201_CREATED)
+        table = get_object_or_404(
+            RestaurantTable,
+            token=token,
+            restaurant__actif=True,
+        )
 
+        serializer = CommandeCreateSerializer(
+            data=request.data,
+            context={"table": table},
+        )
+
+        serializer.is_valid(raise_exception=True)
+
+        try:
+            commande = serializer.save()
+        except Exception:
+            raise
+
+        response_data = CommandeSerializer(commande).data
+
+        # ---------------------------------------------------------------
+        # Paiement mobile
+        # ---------------------------------------------------------------
+
+        if commande.mode_paiement == Commande.ModePaiement.MOBILE_MONEY:
+
+            paiement = commande.paiement
+
+            montant = sum(
+                ligne.sous_total
+                for ligne in commande.lignes.all()
+            )
+
+            try:
+                resultat_paygate = initier_paiement(
+                    reference=paiement.reference,
+                    montant=montant,
+                    description=(
+                        f"Commande {commande.numero_commande} "
+                        f"- {commande.restaurant.nom}"
+                    ),
+                )
+
+            except PayGateError as exc:
+                paiement.statut = Paiement.Statut.ECHOUE
+                paiement.details = {
+                    "erreur": str(exc),
+                }
+                paiement.save(
+                    update_fields=[
+                        "statut",
+                        "details",
+                    ]
+                )
+
+                return Response(
+                    {
+                        "detail": str(exc),
+                        "commande": commande.numero_commande,
+                    },
+                    status=status.HTTP_502_BAD_GATEWAY,
+                )
+
+            response_data["paiement"] = {
+                "reference": paiement.reference,
+                "montant": str(paiement.montant),
+                "statut": paiement.statut,
+                "paygate": resultat_paygate,
+            }
+
+        return Response(
+            response_data,
+            status=status.HTTP_201_CREATED,
+        )
 
 class CommandeDetailAPIView(APIView):
     """GET /commandes/suivi/<numero_commande>/ - suivi de statut côté client (aucune donnée sensible exposée)."""
+    authentication_classes = []
     permission_classes = [AllowAny]
 
     def get(self, request, numero_commande):

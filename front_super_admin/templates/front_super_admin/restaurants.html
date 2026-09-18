@@ -1,3 +1,39 @@
-dans ce contenu
+{% extends "front_super_admin/base.html" %}
+{% block title %}Restaurants — Super admin{% endblock %}
+{% block page_title %}Restaurants{% endblock %}
+{% block nav_restaurants %}active{% endblock %}
 
-information de tous les restaurant inscrit et ativer
+{% block content %}
+<p style="max-width:640px;">Informations de tous les restaurants inscrits, activés ou non.</p>
+
+<table class="data-table">
+  <thead>
+    <tr><th>Nom</th><th>Admin principal</th><th>Statut</th><th>Abonnement</th><th>Inscrit le</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for restaurant in restaurants %}
+      <tr>
+        <td>{{ restaurant.nom }}</td>
+        <td>
+          {% with admin=restaurant.utilisateurs.first %}
+            {% if admin %}{{ admin.utilisateur.username }}{% else %}—{% endif %}
+          {% endwith %}
+        </td>
+        <td><span class="badge badge-{% if restaurant.actif %}oui{% else %}non{% endif %}">{% if restaurant.actif %}Actif{% else %}En attente{% endif %}</span></td>
+        <td>
+          {% if restaurant.abonnement %}{{ restaurant.abonnement.get_type_abonnement_display }}{% else %}Aucun{% endif %}
+        </td>
+        <td>{{ restaurant.date_creation|date:"d/m/Y" }}</td>
+        <td>
+          <form method="post" action="{% url 'front_super_admin:restaurant_toggle_actif' restaurant.pk %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline btn-sm">{% if restaurant.actif %}Désactiver{% else %}Activer{% endif %}</button>
+          </form>
+        </td>
+      </tr>
+    {% empty %}
+      <tr class="empty-row"><td colspan="6">Aucun restaurant inscrit pour l'instant.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

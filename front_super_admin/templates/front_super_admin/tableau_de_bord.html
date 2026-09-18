@@ -1,3 +1,207 @@
-dans ce contenu
+{% extends "front_super_admin/base.html" %}
+{% load static %}
+{% block title %}Tableau de bord — Super admin{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
 
-Vue globale de tous les restaurants inscrits 
+{% block content %}
+<div class="sa-dash">
+
+  <div class="sa-hero">
+    <h2>Bonjour Super Administrateur <span aria-hidden="true">👋</span></h2>
+    <p>Voici un aperçu global de la plateforme MenuKlik et de tous les restaurants inscrits.</p>
+  </div>
+
+  <div class="sa-cards">
+    <div class="sa-card">
+      <span class="sa-card-icon is-blue">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9 4 4h16l1 5"/><path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M9 20v-6h6v6"/></svg>
+      </span>
+      <span class="sa-card-value">{{ total_restaurants }}</span>
+      <span class="sa-card-label">Restaurants inscrits</span>
+      <span class="sa-card-sub">{{ restaurants_actifs }} actifs · {{ restaurants_en_attente }} en attente · {{ restaurants_suspendus }} suspendus</span>
+    </div>
+
+    <div class="sa-card">
+      <span class="sa-card-icon is-green">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+      </span>
+      <span class="sa-card-value">{{ total_admins }}</span>
+      <span class="sa-card-label">Admins restaurants</span>
+      <span class="sa-card-sub">{{ admins_actifs }} actifs · {{ admins_desactives }} désactivés</span>
+    </div>
+
+    <div class="sa-card">
+      <span class="sa-card-icon is-purple">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      </span>
+      <span class="sa-card-value">{{ abonnements_actifs }}</span>
+      <span class="sa-card-label">Abonnements actifs</span>
+      <span class="sa-card-sub">{{ nombre_mensuel }} mensuels · {{ nombre_annuel }} annuels</span>
+    </div>
+
+    <div class="sa-card">
+      <span class="sa-card-icon is-orange">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></svg>
+      </span>
+      <span class="sa-card-value">{{ revenus_abonnements_actifs|floatformat:"0" }} FCFA</span>
+      <span class="sa-card-label">Revenus des abonnements</span>
+      {% if evolution_revenus_pourcent is not None %}
+        <span class="sa-card-sub {% if evolution_revenus_pourcent < 0 %}is-down{% else %}is-up{% endif %}">
+          {% if evolution_revenus_pourcent >= 0 %}↑{% else %}↓{% endif %} {{ evolution_revenus_pourcent }}% ce mois-ci
+        </span>
+      {% else %}
+        <span class="sa-card-sub">{{ revenus_30_jours|floatformat:"0" }} FCFA sur 30 jours</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="sa-grid-main">
+    <div class="panel">
+      <h2>Évolution des restaurants</h2>
+      <canvas id="sa-evolution-chart" height="220" role="img" aria-label="Évolution du nombre de restaurants inscrits et actifs sur les 9 derniers mois"></canvas>
+    </div>
+
+    <div class="panel">
+      <h2>Répartition des abonnements</h2>
+      <div class="sa-donut-wrap">
+        <canvas id="sa-donut-chart" width="160" height="160" role="img" aria-label="Répartition des restaurants par type d'abonnement et par statut"></canvas>
+        <div class="sa-donut-center">
+          <span class="sa-donut-total">{{ total_restaurants }}</span>
+          <span class="sa-donut-caption">restaurants</span>
+        </div>
+      </div>
+      <ul class="sa-legend-list">
+        {% for part in repartition_abonnements %}
+          <li class="sa-legend-item">
+            <span class="sa-legend-dot sa-color-{{ forloop.counter0 }}"></span>
+            {{ part.label }}
+            <span class="sa-legend-value">{{ part.valeur }} ({{ part.pourcent }}%)</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="sa-grid-main sa-grid-reverse">
+    <div class="panel">
+      <div class="page-head">
+        <h2>Derniers restaurants inscrits</h2>
+        <a href="{% url 'front_super_admin:restaurants' %}" class="sa-see-all">Voir tous les restaurants →</a>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Nom du restaurant</th><th>Ville</th><th>Admin</th><th>Statut</th><th>Abonnement</th><th>Inscription</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for restaurant in derniers_restaurants %}
+            <tr>
+              <td>{{ restaurant.nom }}</td>
+              <td>{{ restaurant.ville|default:"—" }}</td>
+              <td>{{ restaurant.utilisateurs.first.utilisateur.get_full_name|default:restaurant.utilisateurs.first.utilisateur.username|default:"—" }}</td>
+              <td>
+                {% with statut=restaurant.statut_compte %}
+                  <span class="badge badge-{{ statut }}">
+                    {% if statut == "actif" %}Actif{% elif statut == "en_attente" %}En attente{% else %}Suspendu{% endif %}
+                  </span>
+                {% endwith %}
+              </td>
+              <td>{{ restaurant.abonnement.get_type_abonnement_display|default:"Aucun" }}</td>
+              <td>{{ restaurant.date_creation|date:"d/m/Y" }}</td>
+              <td><a href="{% url 'front_super_admin:restaurants' %}" class="btn btn-outline btn-sm">Voir</a></td>
+            </tr>
+          {% empty %}
+            <tr class="empty-row"><td colspan="7">Aucun restaurant pour l'instant.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="sa-summary-bar">
+        <div><strong>{{ abonnements_expirant_bientot }}</strong> abonnement{{ abonnements_expirant_bientot|pluralize }} expirant sous 7 jours</div>
+        <div><strong>{{ revenus_30_jours|floatformat:"0" }} FCFA</strong> de revenus estimés (30 jours)</div>
+        <div><strong>{{ restaurants_suspendus }}</strong> restaurant{{ restaurants_suspendus|pluralize }} suspendu{{ restaurants_suspendus|pluralize }} <a href="{% url 'front_super_admin:restaurants' %}">voir la liste →</a></div>
+      </div>
+    </div>
+
+    <div class="sa-side-col">
+      <div class="panel">
+        <h2>Actions rapides</h2>
+        <div class="sa-actions">
+          <a class="sa-action-btn is-blue" href="{% url 'front_super_admin:utilisateurs' %}">Créer un compte admin</a>
+          <a class="sa-action-btn is-purple" href="{% url 'front_super_admin:abonnements' %}">Gérer les abonnements</a>
+          <a class="sa-action-btn is-orange" href="{% url 'front_super_admin:restaurants' %}">Voir tous les restaurants</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Répartition par ville</h2>
+        <div class="sa-city-bars">
+          {% for ville in repartition_villes %}
+            <div class="sa-city-row">
+              <span class="sa-city-name">{{ ville.nom }}</span>
+              <span class="sa-city-track"><span class="sa-city-fill" style="width:{{ ville.pourcent_barre }}%"></span></span>
+              <span class="sa-city-value">{{ ville.valeur }}</span>
+            </div>
+          {% empty %}
+            <p>Aucune ville renseignée pour l'instant.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel sa-status-panel">
+        <h2>Statut des comptes</h2>
+        {% if restaurants_en_attente == 0 and restaurants_suspendus == 0 %}
+          <p class="sa-status-ok">✓ Tous les comptes restaurants sont à jour.</p>
+        {% else %}
+          <p>{{ restaurants_en_attente }} compte{{ restaurants_en_attente|pluralize }} en attente d'activation, {{ restaurants_suspendus }} suspendu{{ restaurants_suspendus|pluralize }}.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ evolution_labels|json_script:"sa-evolution-labels" }}
+{{ evolution_total|json_script:"sa-evolution-total" }}
+{{ evolution_actifs|json_script:"sa-evolution-actifs" }}
+{{ repartition_abonnements|json_script:"sa-repartition-data" }}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<script>
+  const evolutionLabels = JSON.parse(document.getElementById("sa-evolution-labels").textContent);
+  const evolutionTotal = JSON.parse(document.getElementById("sa-evolution-total").textContent);
+  const evolutionActifs = JSON.parse(document.getElementById("sa-evolution-actifs").textContent);
+  const repartitionData = JSON.parse(document.getElementById("sa-repartition-data").textContent);
+
+  new Chart(document.getElementById("sa-evolution-chart"), {
+    type: "line",
+    data: {
+      labels: evolutionLabels,
+      datasets: [
+        { label: "Total inscrits", data: evolutionTotal, borderColor: "#1B4B66", backgroundColor: "rgba(27,75,102,0.08)", tension: 0.35, fill: true },
+        { label: "Restaurants actifs", data: evolutionActifs, borderColor: "#FF5A1F", backgroundColor: "rgba(255,90,31,0.08)", tension: 0.35, fill: true },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: "bottom" } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+    },
+  });
+
+  new Chart(document.getElementById("sa-donut-chart"), {
+    type: "doughnut",
+    data: {
+      labels: repartitionData.map((p) => p.label),
+      datasets: [{
+        data: repartitionData.map((p) => p.valeur),
+        backgroundColor: ["#1B4B66", "#FF5A1F", "#C9BEB5", "#C93F0F"],
+        borderWidth: 0,
+      }],
+    },
+    options: {
+      responsive: false,
+      cutout: "70%",
+      plugins: { legend: { display: false } },
+    },
+  });
+</script>
+{% endblock %}

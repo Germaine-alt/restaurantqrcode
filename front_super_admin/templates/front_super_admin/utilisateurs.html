@@ -1,5 +1,47 @@
-dans ce contenu
+{% extends "front_super_admin/base.html" %}
+{% block title %}Utilisateurs — Super admin{% endblock %}
+{% block page_title %}Comptes administrateurs{% endblock %}
+{% block nav_utilisateurs %}active{% endblock %}
 
-Création d'un compte admin (restaurant) 
-Activation / désactivation d'un compte restaurant 
-Réinitialisation de mot de passe 
+{% block content %}
+<div class="panel" style="max-width: 560px;">
+  <h2>Créer un compte admin</h2>
+  <p>Provisionnez directement un compte pour un restaurant (utile quand l'inscription ne se fait pas via le site vitrine).</p>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="field {% if field.field.widget.input_type == 'checkbox' %}field-checkbox{% endif %}">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Créer le compte</button>
+  </form>
+</div>
+
+<div class="panel">
+  <h2>Comptes existants</h2>
+  <table class="data-table">
+    <thead><tr><th>Utilisateur</th><th>Restaurant</th><th>E-mail</th><th></th></tr></thead>
+    <tbody>
+      {% for association in associations %}
+        <tr>
+          <td>{{ association.utilisateur.username }}</td>
+          <td>{{ association.restaurant.nom }}</td>
+          <td>{{ association.utilisateur.email }}</td>
+          <td>
+            <form method="post" action="{% url 'front_super_admin:utilisateur_reset_password' association.pk %}" class="inline-form"
+                  onsubmit="return confirm('Générer un nouveau mot de passe pour {{ association.utilisateur.username }} ?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-outline btn-sm">Réinitialiser le mot de passe</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr class="empty-row"><td colspan="4">Aucun compte pour l'instant.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

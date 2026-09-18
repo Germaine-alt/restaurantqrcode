@@ -1,4 +1,33 @@
-dans ce contenu
+{% extends "front_super_admin/base.html" %}
+{% block title %}Abonnements — Super admin{% endblock %}
+{% block page_title %}Abonnements{% endblock %}
+{% block nav_abonnements %}active{% endblock %}
 
-Gestion des abonnements : type (mensuel/annuel), date d'expiration, désactivation automatique en cas de 
-non-paiement 
+{% block content %}
+<p style="max-width:640px;">Type (mensuel/annuel), date d'expiration. La désactivation en cas de non-paiement se fait manuellement ici tant qu'aucune tâche planifiée n'est branchée.</p>
+
+<table class="data-table">
+  <thead>
+    <tr><th>Restaurant</th><th>Type</th><th>Statut</th><th>Expire le</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for restaurant in restaurants %}
+      <tr>
+        <td>{{ restaurant.nom }}</td>
+        <td>{% if restaurant.abonnement %}{{ restaurant.abonnement.get_type_abonnement_display }}{% else %}—{% endif %}</td>
+        <td>
+          {% if restaurant.abonnement %}
+            <span class="badge badge-{% if restaurant.abonnement.actif %}oui{% else %}non{% endif %}">{% if restaurant.abonnement.actif %}Actif{% else %}Inactif{% endif %}</span>
+          {% else %}
+            <span class="badge badge-non">Aucun</span>
+          {% endif %}
+        </td>
+        <td>{% if restaurant.abonnement %}{{ restaurant.abonnement.date_expiration|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+        <td><a href="{% url 'front_super_admin:abonnement_gerer' restaurant.pk %}" class="btn btn-outline btn-sm">{% if restaurant.abonnement %}Modifier{% else %}Créer{% endif %}</a></td>
+      </tr>
+    {% empty %}
+      <tr class="empty-row"><td colspan="5">Aucun restaurant pour l'instant.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,199 @@
+{% extends "client/base.html" %}
+{% block title %}Panier — {{ restaurant.nom }}{% endblock %}
+{% block nav_panier %}active{% endblock %}
+
+{% block content %}
+<div class="panier-entete">
+  <h2>Mon panier</h2>
+  <button type="button" class="icon-round" id="btn-vider-panier" aria-label="Vider le panier" hidden>
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+  </button>
+</div>
+
+<div class="panier-liste" id="panier-liste"></div>
+<p class="empty-state" id="panier-vide" hidden>Votre panier est vide. Retournez au menu pour ajouter des plats.</p>
+
+<div class="panier-recap" id="panier-recap" hidden>
+  <div class="panier-recap-ligne"><span>Sous-total</span><span id="panier-sous-total">0 FCFA</span></div>
+  <div class="panier-recap-ligne"><span>Frais de service</span><span>0 FCFA</span></div>
+  <div class="panier-recap-ligne panier-recap-total"><span>Total</span><span id="panier-total-valeur">0 FCFA</span></div>
+</div>
+
+<div class="panier-footer" id="panier-footer" hidden>
+  <h3 class="mode-paiement-titre">Mode de paiement</h3>
+  <div class="mode-paiement">
+    <label class="mode-paiement-carte">
+      <input type="radio" name="mode_paiement" value="MOBILE_MONEY" checked>
+      <span class="mode-paiement-check"></span>
+      <span class="mode-paiement-icone">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+      </span>
+      <span class="mode-paiement-corps">
+        <strong>Mobile Money</strong>
+        <span class="mode-paiement-badges">
+          <span class="badge-operateur badge-tmoney">TMoney</span>
+          <span class="badge-operateur badge-flooz">Flooz</span>
+        </span>
+      </span>
+    </label>
+    <label class="mode-paiement-carte">
+      <input type="radio" name="mode_paiement" value="TABLE">
+      <span class="mode-paiement-check"></span>
+      <span class="mode-paiement-icone">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      </span>
+      <span class="mode-paiement-corps"><strong>Paiement à table</strong></span>
+    </label>
+  </div>
+
+  <button type="button" class="btn-ajouter-panier" id="btn-valider-commande" style="margin-bottom:0;">
+    Valider la commande
+  </button>
+  <p id="panier-erreur" style="color:var(--accent); font-size:0.85rem; margin-top:8px;" hidden></p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const API_BASE = "/api/";
+  const token = Panier.token();
+
+  function afficherPanier() {
+    const lignes = Panier.lire();
+    const conteneur = document.getElementById("panier-liste");
+    const vide = document.getElementById("panier-vide");
+    const recap = document.getElementById("panier-recap");
+    const pied = document.getElementById("panier-footer");
+    const btnVider = document.getElementById("btn-vider-panier");
+
+    if (!lignes.length) {
+      conteneur.innerHTML = "";
+      vide.hidden = false;
+      recap.hidden = true;
+      pied.hidden = true;
+      btnVider.hidden = true;
+      return;
+    }
+
+    vide.hidden = true;
+    recap.hidden = false;
+    pied.hidden = false;
+    btnVider.hidden = false;
+
+    conteneur.innerHTML = lignes.map((ligne) => `
+      <div class="panier-carte">
+        ${ligne.image
+          ? `<img class="panier-carte-image" src="${ligne.image}" alt="${ligne.nom}">`
+          : `<div class="panier-carte-image"></div>`}
+        <div class="panier-carte-corps">
+          <div class="panier-carte-haut">
+            <div>
+              <h3>${ligne.nom}</h3>
+              <span class="panier-carte-prix">${formaterPrix(ligne.prix)}</span>
+            </div>
+            <button type="button" class="panier-carte-suppr" data-suppr-id="${ligne.produit_id}" aria-label="Retirer ${ligne.nom}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+          </div>
+          <div class="quantite-stepper" style="margin-bottom:0;">
+            <button type="button" data-action="moins" data-id="${ligne.produit_id}">−</button>
+            <span>${ligne.quantite}</span>
+            <button type="button" data-action="plus" data-id="${ligne.produit_id}">+</button>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    document.getElementById("panier-sous-total").textContent = formaterPrix(Panier.total());
+    document.getElementById("panier-total-valeur").textContent = formaterPrix(Panier.total());
+
+    conteneur.querySelectorAll("[data-action]").forEach((bouton) => {
+      bouton.addEventListener("click", () => {
+        const id = parseInt(bouton.dataset.id, 10);
+        const ligne = Panier.lire().find((l) => l.produit_id === id);
+        const nouvelleQuantite = bouton.dataset.action === "plus" ? ligne.quantite + 1 : ligne.quantite - 1;
+        Panier.modifierQuantite(id, nouvelleQuantite);
+        afficherPanier();
+      });
+    });
+
+    conteneur.querySelectorAll("[data-suppr-id]").forEach((bouton) => {
+      bouton.addEventListener("click", () => {
+        Panier.supprimer(parseInt(bouton.dataset.supprId, 10));
+        afficherPanier();
+      });
+    });
+  }
+
+  document.getElementById("btn-vider-panier")?.addEventListener("click", () => {
+    if (confirm("Vider tout le panier ?")) {
+      Panier.vider();
+      afficherPanier();
+    }
+  });
+
+  document.getElementById("btn-valider-commande")?.addEventListener("click", async (evenement) => {
+    const bouton = evenement.currentTarget;
+    const erreurEl = document.getElementById("panier-erreur");
+    erreurEl.hidden = true;
+    bouton.disabled = true;
+    bouton.textContent = "Envoi en cours…";
+
+    const modePaiement = document.querySelector('input[name="mode_paiement"]:checked').value;
+    const lignes = Panier.lire().map((l) => ({ produit_id: l.produit_id, quantite: l.quantite }));
+
+    try {
+      const reponse = await fetch(`${API_BASE}commandes/${token}/`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ mode_paiement: modePaiement, lignes }),
+      });
+
+      if (!reponse.ok) {
+        const detail = await reponse.json().catch(() => ({}));
+        throw new Error(detail.lignes ? detail.lignes[0] : "Impossible d'envoyer la commande. Réessayez.");
+      }
+
+      const commande = await reponse.json();
+
+Panier.ajouterCommande(commande.numero_commande);
+Panier.vider();
+
+if (modePaiement === "MOBILE_MONEY") {
+
+  const paygate = commande.paiement?.paygate;
+
+  /*
+   * Le format exact de la réponse dépend du guide PayGate.
+   * Nous récupérerons ensuite l'URL de paiement exacte.
+   */
+
+  const paymentUrl =
+    paygate?.payment_url ||
+    paygate?.url ||
+    paygate?.redirect_url;
+
+  if (paymentUrl) {
+    window.location.href = paymentUrl;
+    return;
+  }
+
+  window.location.href =
+    "{% url 'client:suivi' table.token %}";
+}
+
+window.location.href =
+  "{% url 'client:suivi' table.token %}";
+      
+
+    } catch (erreur) {
+      erreurEl.textContent = erreur.message;
+      erreurEl.hidden = false;
+      bouton.disabled = false;
+      bouton.textContent = "Valider la commande";
+    }
+  });
+
+  afficherPanier();
+</script>
+{% endblock %}

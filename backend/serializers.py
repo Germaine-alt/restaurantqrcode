@@ -2,15 +2,30 @@ import uuid as uuid_module
 
 from rest_framework import serializers
 
-from .models import Categorie, Commande, LigneCommande, Paiement, Produit, Restaurant
+from .models import Categorie, Commande, LigneCommande, Paiement, Produit, Restaurant, RestaurantPhoto
+
+
+class RestaurantPhotoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = RestaurantPhoto
+        fields = ["id", "image", "ordre"]
 
 
 class RestaurantPublicSerializer(serializers.ModelSerializer):
     """Informations affichées au client pour personnaliser le menu (section 3.2 'Personnalisation')."""
+    galerie = RestaurantPhotoSerializer(many=True, read_only=True)
+    est_ouvert = serializers.SerializerMethodField()
 
     class Meta:
         model = Restaurant
-        fields = ["nom", "slug", "logo", "adresse", "telephone"]
+        fields = [
+            "nom", "slug", "logo", "adresse", "telephone",
+            "type_cuisine", "description", "heure_ouverture", "heure_fermeture",
+            "est_ouvert", "galerie",
+        ]
+
+    def get_est_ouvert(self, obj):
+        return obj.est_ouvert()
 
 
 class ProduitPublicSerializer(serializers.ModelSerializer):
@@ -51,29 +66,43 @@ class LigneCommandeCreateSerializer(serializers.Serializer):
 
 class CommandeCreateSerializer(serializers.Serializer):
     """
-    Création d'une commande à partir du panier du client. La table (et donc
-    le restaurant) est déterminée par le token de l'URL scannée, jamais par
-    un champ saisi côté client : impossible de commander pour une autre table.
+    Création d'une commande à partir du panier du client.
     """
-    mode_paiement = serializers.ChoiceField(choices=Commande.ModePaiement.choices)
+
+    mode_paiement = serializers.ChoiceField(
+        choices=Commande.ModePaiement.choices
+    )
+
     lignes = LigneCommandeCreateSerializer(many=True)
 
     def validate_lignes(self, lignes):
         if not lignes:
-            raise serializers.ValidationError("Le panier ne peut pas être vide.")
+            raise serializers.ValidationError(
+                "Le panier ne peut pas être vide."
+            )
         return lignes
 
     def create(self, validated_data):
-        table = self.context["table"]  # injectée par la vue à partir du token
-        produit_ids = [l["produit_id"] for l in validated_data["lignes"]]
+        table = self.context["table"]
+
+        produit_ids = [
+            ligne["produit_id"]
+            for ligne in validated_data["lignes"]
+        ]
+
         produits = {
-            p.id: p for p in Produit.objects.filter(
-                id__in=produit_ids, restaurant=table.restaurant, disponible=True
+            produit.id: produit
+            for produit in Produit.objects.filter(
+                id__in=produit_ids,
+                restaurant=table.restaurant,
+                disponible=True,
             )
         }
+
         if len(produits) != len(set(produit_ids)):
             raise serializers.ValidationError(
-                "Un ou plusieurs produits sont indisponibles ou n'appartiennent pas à ce restaurant."
+                "Un ou plusieurs produits sont indisponibles "
+                "ou n'appartiennent pas à ce restaurant."
             )
 
         commande = Commande.objects.create(
@@ -82,16 +111,36 @@ class CommandeCreateSerializer(serializers.Serializer):
             numero_commande=uuid_module.uuid4().hex[:12].upper(),
             mode_paiement=validated_data["mode_paiement"],
         )
+
         lignes_a_creer = [
             LigneCommande(
                 commande=commande,
-                produit=produits[l["produit_id"]],
-                quantite=l["quantite"],
-                prix_unitaire=produits[l["produit_id"]].prix_actuel(),  # prix figé au moment de la commande
+                produit=produits[ligne["produit_id"]],
+                quantite=ligne["quantite"],
+                prix_unitaire=produits[
+                    ligne["produit_id"]
+                ].prix_actuel(),
             )
-            for l in validated_data["lignes"]
+            for ligne in validated_data["lignes"]
         ]
+
         LigneCommande.objects.bulk_create(lignes_a_creer)
+
+        # Paiement mobile : création du paiement en attente.
+        if validated_data["mode_paiement"] == Commande.ModePaiement.MOBILE_MONEY:
+
+            montant = sum(
+                ligne.sous_total
+                for ligne in commande.lignes.all()
+            )
+
+            paiement = Paiement.objects.create(
+                commande=commande,
+                reference=f"MK-{commande.numero_commande}",
+                montant=montant,
+                statut=Paiement.Statut.EN_ATTENTE,
+            )
+
         return commande
 
 

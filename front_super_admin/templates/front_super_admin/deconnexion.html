@@ -1,0 +1,14 @@
+{% extends "site_vitrine/base.html" %}
+{% block title %}Déconnexion — MenuKlik{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-bottom: 60px;">
+  <div class="wrap" style="max-width: 560px;">
+    <span class="eyebrow-badge">À bientôt</span>
+    <h1>Vous êtes déconnecté.</h1>
+    <div class="hero-actions">
+      <a href="{% url 'front_super_admin:connexion' %}" class="btn btn-primary">Se reconnecter</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

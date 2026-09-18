@@ -1,3 +1,31 @@
-dans ce contenu
+{% extends "front_admin/base.html" %}
+{% block title %}Produits — MenuKlik{% endblock %}
+{% block page_title %}Produits du menu{% endblock %}
+{% block nav_produits %}active{% endblock %}
 
-gestion de produit
+{% block content %}
+<div class="page-head">
+  <p style="margin:0;">Prix, disponibilité et promotions de chaque plat. Un produit indisponible n'apparaît plus dans le menu du client.</p>
+  <a href="{% url 'front_admin:produit_creer' %}" class="btn btn-primary">Ajouter un produit</a>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr><th>Nom</th><th>Catégorie</th><th>Prix</th><th>Disponible</th><th>Promotion</th><th></th></tr>
+  </thead>
+  <tbody>
+    {% for produit in produits %}
+      <tr>
+        <td>{{ produit.nom }}</td>
+        <td>{{ produit.categorie.nom }}</td>
+        <td>{{ produit.prix }} FCFA</td>
+        <td><span class="badge badge-{% if produit.disponible %}oui{% else %}non{% endif %}">{% if produit.disponible %}Oui{% else %}Non{% endif %}</span></td>
+        <td>{% if produit.prix_promo %}{{ produit.prix_promo }} FCFA{% else %}—{% endif %}</td>
+        <td><a href="{% url 'front_admin:produit_modifier' produit.pk %}" class="btn btn-outline btn-sm">Modifier</a></td>
+      </tr>
+    {% empty %}
+      <tr class="empty-row"><td colspan="6">Aucun produit pour l'instant. Créez d'abord une catégorie.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

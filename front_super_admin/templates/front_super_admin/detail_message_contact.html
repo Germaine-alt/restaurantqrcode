@@ -1,0 +1,18 @@
+{% extends "front_super_admin/base.html" %}
+{% block title %}{{ message.nom }} — Message{% endblock %}
+{% block page_title %}Message de {{ message.nom }}{% endblock %}
+{% block nav_messages %}active{% endblock %}
+
+{% block content %}
+<div class="panel" style="max-width: 640px;">
+  <p>
+    <strong>De :</strong> {{ message.nom }} — <a href="mailto:{{ message.email }}">{{ message.email }}</a><br>
+    {% if message.restaurant %}<strong>Restaurant :</strong> {{ message.restaurant }}<br>{% endif %}
+    <strong>Reçu le :</strong> {{ message.date_envoi|date:"d/m/Y H:i" }}
+  </p>
+</div>
+
+<div class="message-body">{{ message.message }}</div>
+
+<a href="{% url 'front_super_admin:liste_messages_contact' %}" class="btn btn-outline" style="margin-top:20px;">Retour aux messages</a>
+{% endblock %}

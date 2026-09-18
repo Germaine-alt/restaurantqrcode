@@ -1,7 +1,24 @@
-dans ce contenu
+{% extends "front_super_admin/base.html" %}
+{% block title %}Notifications — Super admin{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block nav_notifications %}active{% endblock %}
 
-quand il y a un nouvel inscription
-quand j'active ou desactive un compte
-quand quelqu'un a fait un abonnement mois/années
-quand l'abonement de quelqu'un est entrain de fini 
-quand l'abonement de quelqu'un est fini
+{% block content %}
+<p style="max-width:640px;">Calculées à partir des données actuelles (inscriptions, abonnements, messages). Les actions d'activation/désactivation manuelles ne sont pas encore journalisées — un modèle dédié serait nécessaire pour les faire apparaître ici aussi.</p>
+
+<div class="panel">
+  <ul class="notif-list">
+    {% for notif in notifications %}
+      <li>
+        <span class="notif-dot {% if notif.type == 'avertissement' %}is-warning{% endif %}"></span>
+        <div>
+          <div>{{ notif.texte }}</div>
+          <span class="notif-time">{{ notif.date|date:"d/m/Y H:i" }}</span>
+        </div>
+      </li>
+    {% empty %}
+      <li>Aucune notification pour l'instant.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

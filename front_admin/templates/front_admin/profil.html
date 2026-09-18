@@ -1,3 +1,31 @@
-dans ce contenu
+{% extends "front_admin/base.html" %}
+{% block title %}Profil — MenuKlik{% endblock %}
+{% block page_title %}Profil{% endblock %}
+{% block nav_profil %}active{% endblock %}
 
-visualise le compte, reinitialiser et modifier mot de passe
+{% block content %}
+<div class="panel" style="max-width: 480px;">
+  <h2>Votre compte</h2>
+  <p>
+    Nom d'utilisateur : {{ user.username }}<br>
+    E-mail : {{ user.email }}<br>
+    Restaurant : {{ restaurant.nom }}
+  </p>
+</div>
+
+<div class="panel" style="max-width: 480px;">
+  <h2>Modifier le mot de passe</h2>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% if password_form.non_field_errors %}<p class="message message-error">{{ password_form.non_field_errors.0 }}</p>{% endif %}
+    {% for field in password_form %}
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary">Mettre à jour le mot de passe</button>
+  </form>
+</div>
+{% endblock %}

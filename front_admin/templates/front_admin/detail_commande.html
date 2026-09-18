@@ -1,0 +1,53 @@
+{% extends "front_admin/base.html" %}
+{% block title %}Commande {{ commande.numero_commande }} — MenuKlik{% endblock %}
+{% block page_title %}Commande {{ commande.numero_commande }}{% endblock %}
+{% block nav_commandes %}active{% endblock %}
+
+{% block content %}
+<a href="{% url 'front_admin:commandes' %}" class="btn btn-outline btn-sm" style="margin-bottom:16px;">← Retour aux commandes</a>
+
+<div class="panel" style="max-width: 560px;">
+  <div class="page-head">
+    <h2 style="margin:0;">{{ commande.numero_commande }}</h2>
+    <span class="badge badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span>
+  </div>
+  <p>
+    Table {{ commande.table.numero }} · {{ commande.date_commande|date:"d/m/Y à H:i" }}<br>
+    Mode de paiement : {{ commande.get_mode_paiement_display }} —
+    <span class="badge badge-{% if commande.est_payee %}oui{% else %}non{% endif %}">{% if commande.est_payee %}Payée{% else %}Non payée{% endif %}</span>
+  </p>
+
+  <table class="data-table" style="margin: 16px 0;">
+    <thead><tr><th>Produit</th><th>Quantité</th><th>Prix unitaire</th><th>Sous-total</th></tr></thead>
+    <tbody>
+      {% for ligne in commande.lignes.all %}
+        <tr>
+          <td>{{ ligne.produit.nom }}</td>
+          <td>{{ ligne.quantite }}</td>
+          <td>{{ ligne.prix_unitaire|floatformat:0 }} FCFA</td>
+          <td>{{ ligne.sous_total|floatformat:0 }} FCFA</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p style="font-weight:700; font-size:1.1rem; color:var(--color-ink);">Total : {{ commande.montant_total|floatformat:0 }} FCFA</p>
+
+  <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:20px;">
+    {% if commande.statut == "EN_ATTENTE" or commande.statut == "EN_PREPARATION" %}
+      <form method="post" action="{% url 'front_admin:commande_changer_statut' commande.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">
+          {% if commande.statut == "EN_ATTENTE" %}Marquer en préparation{% else %}Marquer comme servie{% endif %}
+        </button>
+      </form>
+    {% endif %}
+
+    {% if commande.mode_paiement == "TABLE" and not commande.est_payee %}
+      <form method="post" action="{% url 'front_admin:commande_encaisser' commande.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary">Encaisser</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

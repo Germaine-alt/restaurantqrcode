@@ -1,21 +1,59 @@
 # Create your views here.
 """
-Vues d'inscription, de connexion et de déconnexion pour l'Administrateur (restaurant).
+Vues de l'Administrateur (restaurant) : authentification, puis l'ensemble du
+tableau de bord (commandes, menu, restaurant/tables, statistiques,
+notifications, profil).
 """
-from django.contrib.auth import login, logout
-from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView
-from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
-from django.views.generic import CreateView, TemplateView
-from django.core.mail import send_mail
-from django.conf import settings
+from datetime import timedelta
 
-from backend.models import RestaurantUtilisateur
+from django.contrib import messages
+from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.views import LoginView
+from django.db.models import F, Q, Sum
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse_lazy
+from django.utils import timezone
+from django.views import View
+from django.views.generic import CreateView, ListView, TemplateView, UpdateView
+
+from backend.forms import (
+    CategorieForm, ProduitForm, RestaurantForm, RestaurantPhotoForm, RestaurantTableCountForm,
+)
+from backend.models import (
+    Categorie,
+    Commande,
+    LigneCommande,
+    Paiement,
+    Produit,
+    Restaurant,
+    RestaurantPhoto,
+    RestaurantTable,
+    RestaurantUtilisateur,
+)
 
 from .forms import ConnexionAdminForm, InscriptionAdminForm
 from .mixins import RestaurantActifRequiredMixin
+from .utils import generer_pdf_qr_codes, generer_qr_code
 
+
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth import login, logout, update_session_auth_hash
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.views import LoginView
+from django.core.mail import send_mail
+from django.db.models import F, Sum
+
+
+# ---------------------------------------------------------------------------
+# Authentification
+# ---------------------------------------------------------------------------
 
 
 class InscriptionAdminView(CreateView):
@@ -26,12 +64,10 @@ class InscriptionAdminView(CreateView):
     """
     form_class = InscriptionAdminForm
     template_name = "front_admin/inscription.html"
-    success_url = reverse_lazy("front_admin:en_attente_activation")
+    # success_url = reverse_lazy("front_admin:en_attente_activation")
 
     def form_valid(self, form):
-        response = super().form_valid(form)
-        # connexion automatique après inscription, pour que l'admin voie
-        # immédiatement l'état "en attente d'activation" de son restaurant
+        self.object = form.save()
 
 
         # Récupération des données nettoyées du formulaire
@@ -40,22 +76,33 @@ class InscriptionAdminView(CreateView):
         # Envoi de l'e-mail de notification
         subject = f"Nouvelle inscription du restaurant {data.get('nom_restaurant') or 'Non renseigné'}"
         body = (
-            f"Nom : {data.get('nom', self.object.get_full_name() or self.object.username)}\n"
+            f"Nom d'utilisateur : {self.object.username}\n"
             f"Restaurant : {data.get('nom_restaurant') or 'Non renseigné'}\n"
             f"E-mail : {data.get('email', self.object.email)}\n\n"
         )
-        
-        send_mail(
-            subject=subject,
-            message=body,
-            from_email=getattr(settings, "EMAIL_HOST_USER", None),
-            recipient_list=[getattr(settings, "CONTACT_EMAIL", "germainetchalla@gmail.com")],
-            fail_silently=False,  # Mettre True en production si vous ne voulez pas bloquer l'utilisateur en cas d'erreur SMTP
-        )
+        try:
+            send_mail(
+                subject=subject,
+                message=body,
+                from_email=getattr(settings, "EMAIL_HOST_USER", None),
+                recipient_list=[getattr(settings, "CONTACT_EMAIL", "germainetchalla@gmail.com")],
+                fail_silently=True,
+            )
+        except Exception:
+            pass  # l'inscription ne doit jamais échouer à cause d'un souci d'e-mail
 
-        # Connexion automatique après inscription
+         # Connexion automatique après inscription
         login(self.request, self.object)
-        return response
+
+        # On réaffiche la page d'inscription avec un formulaire vierge
+        # + un flag pour déclencher la modale d'attente d'activation
+        return render(self.request, self.template_name, {
+            "form": self.form_class(),
+            "show_activation_modal": True,
+        })
+
+
+
 
 
 class ConnexionAdminView(LoginView):
@@ -70,16 +117,12 @@ class ConnexionAdminView(LoginView):
 @login_required
 def deconnexion(request):
     logout(request)
-    return redirect("front_admin:connexion")
+    return render(request, "front_admin/deconnexion.html")
 
 
 @login_required
 def en_attente_activation(request):
-    """
-    Page affichée à un admin dont le restaurant n'est pas encore activé.
-    Si le restaurant vient d'être activé, on redirige directement vers le
-    tableau de bord plutôt que de laisser l'admin bloqué sur cette page.
-    """
+    """Page affichée à un admin dont le restaurant n'est pas encore activé."""
     association = (
         RestaurantUtilisateur.objects.filter(utilisateur=request.user)
         .select_related("restaurant")
@@ -90,10 +133,519 @@ def en_attente_activation(request):
     return render(request, "front_admin/en_attente_activation.html", {"association": association})
 
 
+# ---------------------------------------------------------------------------
+# Tableau de bord (commandes en temps réel, via l'API DRF du backend)
+# ---------------------------------------------------------------------------
+
 class TableauDeBordView(RestaurantActifRequiredMixin, TemplateView):
     """
-    Point d'entrée protégé (connexion + restaurant activé). Contenu réel
-    (commandes en temps réel, statistiques...) à compléter séparément :
-    self.restaurant est déjà disponible grâce à RestaurantActifRequiredMixin.
+    Tableau de bord : les colonnes "en attente / en préparation / servies"
+    restent en temps réel (JS + polling sur l'API backend, cf. commentaire
+    dans le template). Les cartes de synthèse, le graphique d'évolution, le
+    top produits, l'abonnement et les commandes récentes sont calculés ici,
+    côté serveur, à partir des vraies commandes du restaurant connecté.
     """
     template_name = "front_admin/tableau_de_bord.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        maintenant = timezone.now()
+        debut_jour = maintenant.replace(hour=0, minute=0, second=0, microsecond=0)
+        debut_hier = debut_jour - timedelta(days=1)
+        debut_semaine = debut_jour - timedelta(days=debut_jour.weekday())
+
+        commandes = Commande.objects.filter(restaurant=self.restaurant)
+        commandes_jour_qs = commandes.filter(date_commande__gte=debut_jour)
+        commandes_hier_qs = commandes.filter(date_commande__gte=debut_hier, date_commande__lt=debut_jour)
+
+        def variation(aujourd_hui, hier):
+            if not hier:
+                return None
+            return round((aujourd_hui - hier) / hier * 100)
+
+        commandes_jour = commandes_jour_qs.count()
+        commandes_hier = commandes_hier_qs.count()
+
+        lignes_jour = LigneCommande.objects.filter(commande__in=commandes_jour_qs)
+        lignes_hier = LigneCommande.objects.filter(commande__in=commandes_hier_qs)
+        ca_jour = lignes_jour.aggregate(total=Sum(F("quantite") * F("prix_unitaire")))["total"] or 0
+        ca_hier = lignes_hier.aggregate(total=Sum(F("quantite") * F("prix_unitaire")))["total"] or 0
+
+        en_attente_qs = commandes.filter(statut=Commande.Statut.EN_ATTENTE)
+        en_preparation_qs = commandes.filter(statut=Commande.Statut.EN_PREPARATION)
+        seuil_attente = maintenant - timedelta(minutes=10)
+
+        context.update({
+            "commandes_jour": commandes_jour,
+            "variation_commandes": variation(commandes_jour, commandes_hier),
+            "en_attente": en_attente_qs.count(),
+            "en_attente_longue": en_attente_qs.filter(date_commande__lte=seuil_attente).count(),
+            "en_preparation": en_preparation_qs.count(),
+            "servies_jour": commandes_jour_qs.filter(statut=Commande.Statut.SERVIE).count(),
+            "ca_jour": ca_jour,
+            "variation_ca": variation(ca_jour, ca_hier),
+        })
+        # Total catégories / produits du restaurant (indépendant des commandes du jour)
+        categories_qs = Categorie.objects.filter(restaurant=self.restaurant)
+        produits_qs = Produit.objects.filter(restaurant=self.restaurant)
+        context["total_categories"] = categories_qs.count()
+        context["total_produits"] = produits_qs.count()
+        context["produits_indisponibles"] = produits_qs.filter(disponible=False).count()
+
+        # Évolution des commandes sur la semaine en cours (Lun -> Dim)
+        jours_labels = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
+        evolution = []
+        for i in range(7):
+            jour_debut = debut_semaine + timedelta(days=i)
+            jour_fin = jour_debut + timedelta(days=1)
+            if jour_debut > maintenant:
+                evolution.append(0)
+            else:
+                evolution.append(commandes.filter(date_commande__gte=jour_debut, date_commande__lt=jour_fin).count())
+        context["evolution_labels"] = jours_labels
+        context["evolution_valeurs"] = evolution
+
+        # Top 5 des produits les plus vendus (toutes commandes du restaurant)
+        top_produits_qs = (
+            LigneCommande.objects.filter(commande__restaurant=self.restaurant)
+            .values("produit__nom")
+            .annotate(total_quantite=Sum("quantite"))
+            .order_by("-total_quantite")[:5]
+        )
+        top_produits = list(top_produits_qs)
+        total_quantite_globale = sum(p["total_quantite"] for p in top_produits) or 0
+        total_toutes_lignes = (
+            LigneCommande.objects.filter(commande__restaurant=self.restaurant)
+            .aggregate(total=Sum("quantite"))["total"] or 0
+        )
+        autres = max(total_toutes_lignes - total_quantite_globale, 0)
+        base_pourcentage = total_toutes_lignes or 1
+        for produit in top_produits:
+            produit["pourcentage"] = round(produit["total_quantite"] / base_pourcentage * 100)
+        context["top_produits"] = top_produits
+        context["autres_pourcentage"] = round(autres / base_pourcentage * 100) if total_toutes_lignes else 0
+
+        # Abonnement (statut, jours restants, progression)
+        abonnement = getattr(self.restaurant, "abonnement", None)
+        if abonnement:
+            duree_totale = 365 if abonnement.type_abonnement == abonnement.TypeAbonnement.ANNUEL else 30
+            jours_restants = max((abonnement.date_expiration - maintenant).days, 0)
+            jours_ecoules = max(duree_totale - jours_restants, 0)
+            context["abonnement"] = abonnement
+            context["abonnement_jours_restants"] = jours_restants
+            context["abonnement_progression"] = min(round(jours_ecoules / duree_totale * 100), 100)
+
+        # Commandes récentes (les 5 dernières, tous statuts), avec le montant
+        # total annoté directement en base (somme quantité x prix_unitaire)
+        
+        context["commandes_recentes"] = (
+            commandes.select_related("table")
+            .prefetch_related("lignes__produit")
+            .order_by("-date_commande")[:5]
+        )
+        return context
+
+
+class CommandeHistoriqueView(RestaurantActifRequiredMixin, ListView):
+    """
+    Vue d'ensemble des commandes : statistiques, filtres (statut, table,
+    recherche) et liste. Pour le changement de statut en un clic sans
+    rechargement, voir le tableau de bord (API temps réel).
+    """
+    template_name = "front_admin/commande.html"
+    context_object_name = "commandes"
+    paginate_by = 20
+
+    def get_queryset(self):
+        queryset = (
+            Commande.objects.filter(restaurant=self.restaurant)
+            .select_related("table")
+            .prefetch_related("lignes__produit")
+            .order_by("-date_commande")
+        )
+        statut = self.request.GET.get("statut")
+        if statut:
+            queryset = queryset.filter(statut=statut)
+        table_id = self.request.GET.get("table")
+        if table_id:
+            queryset = queryset.filter(table_id=table_id)
+        recherche = self.request.GET.get("q", "").strip()
+        if recherche:
+            queryset = queryset.filter(
+                Q(numero_commande__icontains=recherche) | Q(table__numero__icontains=recherche)
+            )
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        toutes = Commande.objects.filter(restaurant=self.restaurant)
+        context["statuts"] = Commande.Statut.choices
+        context["statut_actif"] = self.request.GET.get("statut", "")
+        context["table_active"] = self.request.GET.get("table", "")
+        context["recherche"] = self.request.GET.get("q", "")
+        context["tables"] = self.restaurant.tables.order_by("numero")
+        context["total_commandes"] = toutes.count()
+        context["nombre_en_attente"] = toutes.filter(statut=Commande.Statut.EN_ATTENTE).count()
+        context["nombre_en_preparation"] = toutes.filter(statut=Commande.Statut.EN_PREPARATION).count()
+        context["nombre_servies"] = toutes.filter(statut=Commande.Statut.SERVIE).count()
+        context["nombre_payees"] = toutes.filter(paiement__statut=Paiement.Statut.REUSSI).count()
+        return context
+
+
+class CommandeDetailView(RestaurantActifRequiredMixin, View):
+    """Fiche détail d'une commande : produits, montant, et actions (statut, encaissement)."""
+
+    def get(self, request, pk):
+        commande = get_object_or_404(
+            Commande.objects.select_related("table").prefetch_related("lignes__produit"),
+            pk=pk, restaurant=self.restaurant,
+        )
+        return render(request, "front_admin/detail_commande.html", {"commande": commande})
+
+
+class CommandeChangerStatutView(RestaurantActifRequiredMixin, View):
+    """Fait avancer le statut d'une commande d'une étape (en attente -> en préparation -> servie)."""
+
+    PROCHAIN_STATUT = {
+        Commande.Statut.EN_ATTENTE: Commande.Statut.EN_PREPARATION,
+        Commande.Statut.EN_PREPARATION: Commande.Statut.SERVIE,
+    }
+
+    def post(self, request, pk):
+        commande = get_object_or_404(Commande, pk=pk, restaurant=self.restaurant)
+        prochain = self.PROCHAIN_STATUT.get(commande.statut)
+        if prochain:
+            commande.statut = prochain
+            commande.save(update_fields=["statut"])
+            messages.success(request, f"Commande {commande.numero_commande} : statut mis à jour.")
+        return redirect("front_admin:commande_detail", pk=commande.pk)
+
+
+class CommandeEncaisserView(RestaurantActifRequiredMixin, View):
+    """
+    Enregistre le paiement d'une commande "paiement à table" : crée (ou met à
+    jour) le Paiement associé avec le statut REUSSI. Pour le mobile money, la
+    confirmation passe par le webhook de l'agrégateur (PaiementWebhookAPIView),
+    pas par cette action manuelle.
+    """
+
+    def post(self, request, pk):
+        commande = get_object_or_404(Commande, pk=pk, restaurant=self.restaurant)
+        if commande.mode_paiement != Commande.ModePaiement.TABLE:
+            messages.error(request, "Seules les commandes en paiement à table s'encaissent manuellement ici.")
+            return redirect("front_admin:commande_detail", pk=commande.pk)
+
+        Paiement.objects.update_or_create(
+            commande=commande,
+            defaults={
+                "reference": f"TABLE-{commande.numero_commande}",
+                "montant": commande.montant_total,
+                "statut": Paiement.Statut.REUSSI,
+            },
+        )
+        messages.success(request, f"Commande {commande.numero_commande} encaissée.")
+        return redirect("front_admin:commande_detail", pk=commande.pk)
+
+
+# ---------------------------------------------------------------------------
+# Menu : catégories
+# ---------------------------------------------------------------------------
+
+class CategorieListView(RestaurantActifRequiredMixin, ListView):
+    template_name = "front_admin/categorie.html"
+    context_object_name = "categories"
+
+    def get_queryset(self):
+        return Categorie.objects.filter(restaurant=self.restaurant)
+
+
+class CategorieCreateView(RestaurantActifRequiredMixin, CreateView):
+    form_class = CategorieForm
+    template_name = "front_admin/categorie_form.html"
+    success_url = reverse_lazy("front_admin:categories")
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["restaurant"] = self.restaurant
+        return kwargs
+
+
+class CategorieUpdateView(RestaurantActifRequiredMixin, UpdateView):
+    form_class = CategorieForm
+    template_name = "front_admin/categorie_form.html"
+    success_url = reverse_lazy("front_admin:categories")
+
+    def get_queryset(self):
+        # 404 si la catégorie n'appartient pas au restaurant connecté (isolation stricte)
+        return Categorie.objects.filter(restaurant=self.restaurant)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["restaurant"] = self.restaurant
+        return kwargs
+
+
+# ---------------------------------------------------------------------------
+# Menu : produits
+# ---------------------------------------------------------------------------
+
+class ProduitListView(RestaurantActifRequiredMixin, ListView):
+    template_name = "front_admin/produit.html"
+    context_object_name = "produits"
+
+    def get_queryset(self):
+        return Produit.objects.filter(restaurant=self.restaurant).select_related("categorie")
+
+
+class ProduitCreateView(RestaurantActifRequiredMixin, CreateView):
+    form_class = ProduitForm
+    template_name = "front_admin/produit_form.html"
+    success_url = reverse_lazy("front_admin:produits")
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["restaurant"] = self.restaurant
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["a_categorie"] = Categorie.objects.filter(restaurant=self.restaurant).exists()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        if not Categorie.objects.filter(restaurant=self.restaurant).exists():
+            messages.error(request, "Créez d'abord une catégorie avant d'ajouter un produit.")
+            return redirect("front_admin:categorie_creer")
+        return super().post(request, *args, **kwargs)
+
+
+class ProduitUpdateView(RestaurantActifRequiredMixin, UpdateView):
+    form_class = ProduitForm
+    template_name = "front_admin/produit_form.html"
+    success_url = reverse_lazy("front_admin:produits")
+
+    def get_queryset(self):
+        return Produit.objects.filter(restaurant=self.restaurant)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["restaurant"] = self.restaurant
+        return kwargs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["a_categorie"] = True
+        return context
+
+
+# ---------------------------------------------------------------------------
+# Restaurant, tables et QR codes
+# ---------------------------------------------------------------------------
+
+class RestaurantSettingsView(RestaurantActifRequiredMixin, TemplateView):
+    """
+    Une seule page pour les informations du restaurant ET la gestion des
+    tables (section 3.2). Le champ caché "formulaire" distingue les deux
+    soumissions possibles.
+    """
+    template_name = "front_admin/restaurant.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.setdefault("restaurant_form", RestaurantForm(instance=self.restaurant))
+        context.setdefault(
+            "table_count_form",
+            RestaurantTableCountForm(initial={"nombre_tables": self.restaurant.tables.count()}),
+        )
+        context["tables"] = self.restaurant.tables.order_by("numero")
+        context.setdefault("photo_form", RestaurantPhotoForm())
+        context["galerie"] = self.restaurant.galerie.all()
+        return context
+
+    def post(self, request, *args, **kwargs):
+        if request.POST.get("formulaire") == "restaurant":
+            form = RestaurantForm(request.POST, request.FILES, instance=self.restaurant)
+            if form.is_valid():
+                form.save()
+                messages.success(request, "Informations du restaurant mises à jour.")
+                return redirect("front_admin:restaurant")
+            return self.render_to_response(self.get_context_data(restaurant_form=form))
+
+        if request.POST.get("formulaire") == "tables":
+            form = RestaurantTableCountForm(request.POST)
+            if form.is_valid():
+                nombre_souhaite = form.cleaned_data["nombre_tables"]
+                existantes = set(self.restaurant.tables.values_list("numero", flat=True))
+                a_creer = [n for n in range(1, nombre_souhaite + 1) if n not in existantes]
+
+                for numero in a_creer:
+                    table = RestaurantTable.objects.create(restaurant=self.restaurant, numero=numero)
+                    generer_qr_code(table, request)
+
+                if nombre_souhaite < self.restaurant.tables.count():
+                    messages.success(
+                        request,
+                        f"{len(a_creer)} table(s) ajoutée(s). Pour réduire le nombre de tables, "
+                        "supprimez les tables existantes une à une (impossible si des commandes "
+                        "y sont déjà rattachées).",
+                    )
+                else:
+                    messages.success(request, f"{len(a_creer)} table(s) ajoutée(s) avec leur QR code.")
+                return redirect("front_admin:restaurant")
+            return self.render_to_response(self.get_context_data(table_count_form=form))
+
+        if request.POST.get("formulaire") == "galerie":
+            form = RestaurantPhotoForm(request.POST, request.FILES)
+            if form.is_valid():
+                photo = form.save(commit=False)
+                photo.restaurant = self.restaurant
+                # place la nouvelle photo après les existantes
+                dernier_ordre = self.restaurant.galerie.count()
+                photo.ordre = dernier_ordre
+                photo.save()
+                messages.success(request, "Photo ajoutée à la galerie.")
+                return redirect("front_admin:restaurant")
+            return self.render_to_response(self.get_context_data(photo_form=form))
+
+        return redirect("front_admin:restaurant")
+
+
+class RestaurantPhotoDeleteView(RestaurantActifRequiredMixin, View):
+    """Suppression d'une photo de la galerie (isolation stricte : filtrée par restaurant connecté)."""
+
+    def post(self, request, pk):
+        photo = get_object_or_404(RestaurantPhoto, pk=pk, restaurant=self.restaurant)
+        photo.delete()
+        messages.success(request, "Photo supprimée.")
+        return redirect("front_admin:restaurant")
+
+
+class TablesQrPdfView(RestaurantActifRequiredMixin, View):
+    """Téléchargement du PDF imprimable regroupant tous les QR codes de table."""
+
+    def get(self, request, *args, **kwargs):
+        tables = self.restaurant.tables.order_by("numero")
+        buffer = generer_pdf_qr_codes(self.restaurant, tables)
+        response = HttpResponse(buffer, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="qr-codes-{self.restaurant.slug}.pdf"'
+        return response
+
+
+# ---------------------------------------------------------------------------
+# Statistiques
+# ---------------------------------------------------------------------------
+
+class StatistiqueView(RestaurantActifRequiredMixin, TemplateView):
+    template_name = "front_admin/statistic.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        maintenant = timezone.now()
+        debut_jour = maintenant.replace(hour=0, minute=0, second=0, microsecond=0)
+        debut_semaine = debut_jour - timedelta(days=debut_jour.weekday())
+        debut_mois = debut_jour.replace(day=1)
+
+        commandes = Commande.objects.filter(restaurant=self.restaurant)
+        context["commandes_jour"] = commandes.filter(date_commande__gte=debut_jour).count()
+        context["commandes_semaine"] = commandes.filter(date_commande__gte=debut_semaine).count()
+        context["commandes_mois"] = commandes.filter(date_commande__gte=debut_mois).count()
+
+        lignes_payees = LigneCommande.objects.filter(
+            commande__restaurant=self.restaurant,
+            commande__paiement__statut=Paiement.Statut.REUSSI,
+        )
+        context["chiffre_affaires"] = (
+            lignes_payees.aggregate(total=Sum(F("quantite") * F("prix_unitaire")))["total"] or 0
+        )
+
+        context["produits_populaires"] = (
+            LigneCommande.objects.filter(commande__restaurant=self.restaurant)
+            .values("produit__nom")
+            .annotate(total_quantite=Sum("quantite"))
+            .order_by("-total_quantite")[:5]
+        )
+
+        context["abonnement"] = getattr(self.restaurant, "abonnement", None)
+        return context
+
+
+# ---------------------------------------------------------------------------
+# Notifications (calculées à la volée - pas de modèle dédié pour l'instant)
+# ---------------------------------------------------------------------------
+
+class NotificationView(RestaurantActifRequiredMixin, TemplateView):
+    """
+    Pas de modèle Notification persistant à ce stade : les événements sont
+    recalculés à chaque affichage à partir des commandes, paiements et de
+    l'abonnement. À revoir si vous voulez marquer "lu"/archiver plus tard.
+    """
+    template_name = "front_admin/notification.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        maintenant = timezone.now()
+        notifications = []
+
+        commandes_attente = Commande.objects.filter(
+            restaurant=self.restaurant, statut=Commande.Statut.EN_ATTENTE
+        ).select_related("table").order_by("-date_commande")[:10]
+        for commande in commandes_attente:
+            notifications.append({
+                "type": "info",
+                "texte": f"Nouvelle commande {commande.numero_commande} (table {commande.table.numero})",
+                "date": commande.date_commande,
+            })
+
+        paiements_reussis = Paiement.objects.filter(
+            commande__restaurant=self.restaurant, statut=Paiement.Statut.REUSSI
+        ).select_related("commande").order_by("-date_creation")[:10]
+        for paiement in paiements_reussis:
+            mode = paiement.commande.get_mode_paiement_display() if paiement.commande else ""
+            numero = paiement.commande.numero_commande if paiement.commande else ""
+            notifications.append({
+                "type": "info",
+                "texte": f"Paiement reçu pour la commande {numero} ({mode})",
+                "date": paiement.date_creation,
+            })
+
+        abonnement = getattr(self.restaurant, "abonnement", None)
+        if abonnement:
+            if abonnement.date_expiration < maintenant:
+                notifications.append({
+                    "type": "avertissement",
+                    "texte": "Votre abonnement est expiré : l'accès admin sera désactivé.",
+                    "date": abonnement.date_expiration,
+                })
+            elif abonnement.date_expiration < maintenant + timedelta(days=7):
+                notifications.append({
+                    "type": "avertissement",
+                    "texte": "Votre abonnement expire dans moins de 7 jours.",
+                    "date": abonnement.date_expiration,
+                })
+
+        notifications.sort(key=lambda n: n["date"], reverse=True)
+        context["notifications"] = notifications
+        return context
+
+
+# ---------------------------------------------------------------------------
+# Profil
+# ---------------------------------------------------------------------------
+
+class ProfilView(RestaurantActifRequiredMixin, TemplateView):
+    """Affichage du compte + changement de mot de passe (section 3.2)."""
+    template_name = "front_admin/profil.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.setdefault("password_form", PasswordChangeForm(user=self.request.user))
+        return context
+
+    def post(self, request, *args, **kwargs):
+        form = PasswordChangeForm(user=request.user, data=request.POST)
+        if form.is_valid():
+            user = form.save()
+            update_session_auth_hash(request, user)  # évite une déconnexion immédiate
+            messages.success(request, "Mot de passe mis à jour.")
+            return redirect("front_admin:profil")
+        return self.render_to_response(self.get_context_data(password_form=form))

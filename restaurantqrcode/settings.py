@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
     'client',
     'backend',
     'front_admin',
@@ -68,6 +69,9 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+
+                'front_super_admin.utils.notifications_super_admin',
+
             ],
         },
     },
@@ -151,10 +155,33 @@ CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "germainetchalla@gmail.com")
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# EMAIL_HOST = 'smtp.gmail.com'
-# EMAIL_PORT = 587
-# EMAIL_USE_TLS = True
-# EMAIL_HOST_USER = 'germainetchalla@gmail.com'
-# EMAIL_HOST_PASSWORD = 'acdh fiqx dcan efsj'
-# DEFAULT_FROM_EMAIL = 'germainetchalla@gmail.com'
+# ---------------------------------------------------------------------------
+# PAYGATE
+# ---------------------------------------------------------------------------
+
+PAYGATE_API_URL = os.getenv(
+    "PAYGATE_API_URL",
+    ""
+)
+
+PAYGATE_AUTH_TOKEN = os.getenv(
+    "PAYGATE_AUTH_TOKEN",
+    ""
+)
+
+PAYGATE_MERCHANT_ID = os.getenv(
+    "PAYGATE_MERCHANT_ID",
+    ""
+)
+
+PAYGATE_RETURN_URL = os.getenv(
+    "PAYGATE_RETURN_URL",
+    ""
+)
+
+PAYGATE_CALLBACK_URL = os.getenv(
+    "PAYGATE_CALLBACK_URL",
+    ""
+)
+
+PAYGATE_TIMEOUT = int(os.getenv("PAYGATE_TIMEOUT", "30"))

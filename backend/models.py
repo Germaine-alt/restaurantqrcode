@@ -36,12 +36,91 @@ class Restaurant(models.Model):
     slug = models.SlugField(max_length=160, unique=True)
     logo = models.ImageField(upload_to="restaurants/logos/", blank=True, null=True)
     adresse = models.CharField(max_length=255, blank=True)
+    ville = models.CharField(max_length=100, blank=True)
     telephone = models.CharField(max_length=30, blank=True)
+    # page "infos" vue par le client (section 8. Page du restaurant) : type de
+    # cuisine affiché sous le nom, description libre, horaires d'ouverture -
+    # tous facultatifs pour ne pas bloquer un restaurant qui ne les a pas
+    # encore renseignés.
+    type_cuisine = models.CharField(
+        max_length=150, blank=True,
+        help_text="Ex. « Cuisine africaine & européenne » - affiché sous le nom sur la fiche restaurant.",
+    )
+    description = models.TextField(
+        blank=True,
+        help_text="Court texte de présentation affiché sur la fiche restaurant vue par le client.",
+    )
+    heure_ouverture = models.TimeField(null=True, blank=True)
+    heure_fermeture = models.TimeField(null=True, blank=True)
+    # personnalisation du menu vu par le client (section 3.2 : "Personnalisation
+    # de ce que le client verra") - couleur d'accent utilisée sur les boutons,
+    # badges et onglets actifs de la page menu
+    couleur_principale = models.CharField(max_length=7, default="#FF5A1F")
     actif = models.BooleanField(default=False)  # activé par le super admin
     date_creation = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.nom
+
+    def est_ouvert(self):
+        """
+        True si l'heure actuelle tombe dans le créneau d'ouverture. Gère le
+        cas d'un créneau à cheval sur minuit (ex. 18h -> 2h) ; retourne None
+        si les horaires ne sont pas renseignés (le template affiche alors
+        seulement le créneau, sans badge Ouvert/Fermé).
+        """
+        if not self.heure_ouverture or not self.heure_fermeture:
+            return None
+        maintenant = timezone.localtime().time()
+        if self.heure_ouverture <= self.heure_fermeture:
+            return self.heure_ouverture <= maintenant <= self.heure_fermeture
+        return maintenant >= self.heure_ouverture or maintenant <= self.heure_fermeture
+
+
+    def statut_compte(self):
+        """
+        Statut affiché côté super admin (Actif / En attente / Suspendu).
+        Le modèle ne stocke qu'un booléen `actif` (activé/désactivé par le
+        super admin) ; on distingue ici "jamais encore activé" (en attente,
+        cas d'un nouveau restaurant) de "désactivé après avoir été actif"
+        (suspendu, typiquement après expiration d'abonnement - section 7).
+        """
+        if self.actif:
+            return "actif"
+        abonnement = getattr(self, "abonnement", None)
+        if abonnement is None or abonnement.date_debut > timezone.now():
+            return "en_attente"
+        return "suspendu"    
+
+    def plage_horaire(self):
+        """Format compact type « 8h - 23h » (ou « 8h30 » si les minutes ne sont pas nulles)."""
+        if not self.heure_ouverture or not self.heure_fermeture:
+            return ""
+
+        def formater(heure):
+            return f"{heure.hour}h" if heure.minute == 0 else f"{heure.hour}h{heure.minute:02d}"
+
+        return f"{formater(self.heure_ouverture)} - {formater(self.heure_fermeture)}"
+
+
+class RestaurantPhoto(models.Model):
+    """
+    Galerie de photos (plats, salle...) affichée sur la fiche restaurant vue
+    par le client - section 8 du cahier des charges. Distincte de
+    Restaurant.logo, qui reste l'icône/avatar utilisé dans le header et les
+    listes.
+    """
+    restaurant = models.ForeignKey(
+        Restaurant, on_delete=models.CASCADE, related_name="galerie"
+    )
+    image = models.ImageField(upload_to="restaurants/galerie/")
+    ordre = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["ordre", "id"]
+
+    def __str__(self):
+        return f"Photo {self.pk} - {self.restaurant}"
 
 
 class RestaurantUtilisateur(models.Model):
@@ -184,6 +263,12 @@ class Commande(models.Model):
         max_length=20, choices=Statut.choices, default=Statut.EN_ATTENTE
     )
     mode_paiement = models.CharField(max_length=20, choices=ModePaiement.choices)
+    # Optionnels : le client ne crée pas de compte (section 2.1), mais peut
+    # renseigner ces informations au moment de la commande (utile pour le
+    # contact, et nécessaire de toute façon pour initier un paiement mobile
+    # money). Absents pour les commandes existantes créées avant cet ajout.
+    nom_client = models.CharField(max_length=100, blank=True)
+    telephone_client = models.CharField(max_length=30, blank=True)
     # est_payee (bool) retiré : le paiement est tracé exclusivement via le modèle
     # Paiement, pour n'avoir qu'une seule source de vérité (cf. propriété ci-dessous)
     date_commande = models.DateTimeField(auto_now_add=True)
@@ -197,6 +282,10 @@ class Commande(models.Model):
     @property
     def est_payee(self):
         return hasattr(self, "paiement") and self.paiement.statut == Paiement.Statut.REUSSI
+
+    @property
+    def montant_total(self):
+        return sum((ligne.sous_total for ligne in self.lignes.all()), start=0)
 
     def clean(self):
         if self.table_id and self.table.restaurant_id != self.restaurant_id:
@@ -299,3 +388,26 @@ class Paiement(models.Model):
             else f"abonnement {self.abonnement_id}"
         )
         return f"Paiement {self.reference} ({cible})"
+
+
+
+# ---------------------------------------------------------------------------
+# Messagerie- Email
+# ---------------------------------------------------------------------------
+
+class MessageContact(models.Model):
+    nom = models.CharField(max_length=150)
+    restaurant = models.CharField(max_length=150, blank=True, null=True)
+    email = models.EmailField()
+    message = models.TextField()
+    date_envoi = models.DateTimeField(auto_now_add=True)
+    lu = models.BooleanField(default=False)  # Pratique pour marquer les messages traités
+
+    class Meta:
+        ordering = ["-date_envoi"]
+        verbose_name = "Message de contact"
+
+    def __str__(self):
+        return f"Message de {self.nom} ({self.restaurant or 'Sans restaurant'})"
+
+

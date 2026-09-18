@@ -1,3 +1,13 @@
-dans ce contenu
+{% extends "front_super_admin/base.html" %}
+{% block title %}Statistiques — Super admin{% endblock %}
+{% block page_title %}Statistiques globales{% endblock %}
+{% block nav_statistiques %}active{% endblock %}
 
-Statistiques globales de la plateforme (nombre de restaurants actifs, revenus des abonnements)
+{% block content %}
+<div class="panel-grid">
+  <div class="stat-card"><span class="stat-label">Restaurants inscrits</span><span class="stat-value">{{ total_restaurants }}</span></div>
+  <div class="stat-card"><span class="stat-label">Restaurants actifs</span><span class="stat-value">{{ restaurants_actifs }}</span></div>
+  <div class="stat-card"><span class="stat-label">Revenus abonnements (actifs)</span><span class="stat-value">{{ revenus_abonnements }} FCFA</span></div>
+  <div class="stat-card"><span class="stat-label">Répartition mensuel / annuel</span><span class="stat-value">{{ nombre_mensuel }} / {{ nombre_annuel }}</span></div>
+</div>
+{% endblock %}

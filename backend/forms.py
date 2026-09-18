@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
-from .models import Abonnement, Categorie, Produit, Restaurant
+from .models import Abonnement, Categorie, Produit, Restaurant, RestaurantPhoto
 
 
 class RestaurantForm(forms.ModelForm):
@@ -9,9 +9,26 @@ class RestaurantForm(forms.ModelForm):
 
     class Meta:
         model = Restaurant
-        fields = ["nom", "logo", "adresse", "telephone"]
+        fields = [
+            "nom", "logo", "adresse", "telephone", "couleur_principale",
+            "type_cuisine", "description", "heure_ouverture", "heure_fermeture",
+        ]
+        widgets = {
+            "couleur_principale": forms.TextInput(attrs={"type": "color"}),
+            "description": forms.Textarea(attrs={"rows": 3}),
+            "heure_ouverture": forms.TimeInput(attrs={"type": "time"}),
+            "heure_fermeture": forms.TimeInput(attrs={"type": "time"}),
+        }
         # slug et actif ne sont pas modifiables directement par l'admin restaurant :
         # le slug est généré automatiquement, "actif" est réservé au Super Administrateur
+
+
+class RestaurantPhotoForm(forms.ModelForm):
+    """Ajout d'une photo à la galerie du restaurant (fiche vue par le client)."""
+
+    class Meta:
+        model = RestaurantPhoto
+        fields = ["image"]
 
 
 class CategorieForm(forms.ModelForm):
@@ -21,9 +38,14 @@ class CategorieForm(forms.ModelForm):
 
     def __init__(self, *args, restaurant=None, **kwargs):
         # le restaurant est fixé par la vue (à partir de request.user), jamais saisi
-        # dans le formulaire lui-même : évite qu'un admin modifie un autre restaurant
+        # dans le formulaire lui-même : évite qu'un admin modifie un autre restaurant.
+        # Assigné dès __init__ (pas seulement à la sauvegarde) car Categorie n'a pas
+        # de validation croisée, mais Produit si (cf. ProduitForm) - même pattern ici
+        # par cohérence.
         self.restaurant = restaurant
         super().__init__(*args, **kwargs)
+        if restaurant is not None:
+            self.instance.restaurant = restaurant
 
     def save(self, commit=True):
         instance = super().save(commit=False)
@@ -40,13 +62,25 @@ class ProduitForm(forms.ModelForm):
             "categorie", "nom", "description", "prix", "image", "disponible",
             "ordre", "prix_promo", "promo_debut", "promo_fin",
         ]
+        widgets = {
+            "promo_debut": forms.DateTimeInput(
+                attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"
+            ),
+            "promo_fin": forms.DateTimeInput(
+                attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"
+            ),
+        }
 
     def __init__(self, *args, restaurant=None, **kwargs):
         self.restaurant = restaurant
         super().__init__(*args, **kwargs)
         if restaurant is not None:
-            # n'autoriser que les catégories du restaurant connecté (isolation stricte)
             self.fields["categorie"].queryset = Categorie.objects.filter(restaurant=restaurant)
+            self.instance.restaurant = restaurant
+        # nécessaire pour que le widget accepte ET réaffiche le format envoyé
+        # par le navigateur (datetime-local envoie "2025-01-01T10:00")
+        self.fields["promo_debut"].input_formats = ["%Y-%m-%dT%H:%M"]
+        self.fields["promo_fin"].input_formats = ["%Y-%m-%dT%H:%M"]
 
     def clean(self):
         cleaned_data = super().clean()
@@ -69,6 +103,7 @@ class ProduitForm(forms.ModelForm):
         if commit:
             instance.save()
         return instance
+
 
 
 class RestaurantTableCountForm(forms.Form):

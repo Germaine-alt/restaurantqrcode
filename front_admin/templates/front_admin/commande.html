@@ -1,3 +1,90 @@
-dans ce contenu
+{% extends "front_admin/base.html" %}
+{% block title %}Commandes — MenuKlik{% endblock %}
+{% block page_title %}Commandes{% endblock %}
+{% block nav_commandes %}active{% endblock %}
 
-gestion de commande
+{% block content %}
+<div class="page-head">
+  <p style="margin:0;">Suivez et gérez toutes les commandes. Pour le changement de statut en un clic sans rechargement, utilisez le <a href="{% url 'front_admin:tableau_de_bord' %}">tableau de bord</a>.</p>
+</div>
+
+<div class="panel-grid">
+  <div class="stat-card"><span class="stat-label">Total commandes</span><span class="stat-value">{{ total_commandes }}</span></div>
+  <div class="stat-card"><span class="stat-label">En attente</span><span class="stat-value">{{ nombre_en_attente }}</span></div>
+  <div class="stat-card"><span class="stat-label">En préparation</span><span class="stat-value">{{ nombre_en_preparation }}</span></div>
+  <div class="stat-card"><span class="stat-label">Servies</span><span class="stat-value">{{ nombre_servies }}</span></div>
+  <div class="stat-card"><span class="stat-label">Payées</span><span class="stat-value">{{ nombre_payees }}</span></div>
+</div>
+
+<div class="panel" style="margin-bottom: 16px;">
+  <form method="get" style="display:flex; gap:12px; align-items:end; flex-wrap:wrap;">
+    <div class="field" style="margin-bottom:0;">
+      <label for="statut">Statut</label>
+      <select name="statut" id="statut">
+        <option value="">Tous</option>
+        {% for valeur, libelle in statuts %}
+          <option value="{{ valeur }}" {% if statut_actif == valeur %}selected{% endif %}>{{ libelle }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:0;">
+      <label for="table">Table</label>
+      <select name="table" id="table">
+        <option value="">Toutes</option>
+        {% for table in tables %}
+          <option value="{{ table.id }}" {% if table_active == table.id|stringformat:"s" %}selected{% endif %}>Table {{ table.numero }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field" style="margin-bottom:0; flex:1; min-width:200px;">
+      <label for="q">Recherche</label>
+      <input type="text" name="q" id="q" value="{{ recherche }}" placeholder="N° commande, table...">
+    </div>
+    <button type="submit" class="btn btn-outline btn-sm">Filtrer</button>
+  </form>
+</div>
+
+<table class="data-table">
+  <thead>
+    <tr>
+      <th>N° commande</th>
+      <th>Table</th>
+      <th>Produits</th>
+      <th>Montant</th>
+      <th>Statut</th>
+      <th>Payée</th>
+      <th>Heure</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for commande in commandes %}
+      <tr>
+        <td>{{ commande.numero_commande }}</td>
+        <td>{{ commande.table.numero }}</td>
+        <td>
+          {% for ligne in commande.lignes.all %}{{ ligne.quantite }}× {{ ligne.produit.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}
+        </td>
+        <td>{{ commande.montant_total|floatformat:0 }} FCFA</td>
+        <td><span class="badge badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span></td>
+        <td><span class="badge badge-{% if commande.est_payee %}oui{% else %}non{% endif %}">{% if commande.est_payee %}Oui{% else %}Non{% endif %}</span></td>
+        <td>{{ commande.date_commande|date:"d/m/Y H:i" }}</td>
+        <td><a href="{% url 'front_admin:commande_detail' commande.pk %}" class="btn btn-outline btn-sm">Voir</a></td>
+      </tr>
+    {% empty %}
+      <tr class="empty-row"><td colspan="8">Aucune commande pour l'instant.</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% if page_obj.has_other_pages %}
+  <div style="margin-top:16px; display:flex; gap:10px;">
+    {% if page_obj.has_previous %}
+      <a class="btn btn-outline btn-sm" href="?page={{ page_obj.previous_page_number }}{% if statut_actif %}&statut={{ statut_actif }}{% endif %}{% if table_active %}&table={{ table_active }}{% endif %}{% if recherche %}&q={{ recherche }}{% endif %}">Précédent</a>
+    {% endif %}
+    {% if page_obj.has_next %}
+      <a class="btn btn-outline btn-sm" href="?page={{ page_obj.next_page_number }}{% if statut_actif %}&statut={{ statut_actif }}{% endif %}{% if table_active %}&table={{ table_active }}{% endif %}{% if recherche %}&q={{ recherche }}{% endif %}">Suivant</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

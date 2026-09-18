@@ -12,6 +12,11 @@
 
 <section style="padding-top: 0;">
   <div class="wrap" style="max-width: 420px;">
+    {% if messages %}
+      {% for message in messages %}
+        <p class="message message-{{ message.tags }}">{{ message }}</p>
+      {% endfor %}
+    {% endif %}
     {% if form.errors %}
       <p class="message message-error">Nom d'utilisateur ou mot de passe incorrect.</p>
     {% endif %}

@@ -1,6 +1,40 @@
-dans ce contenu
+{% extends "front_admin/base.html" %}
+{% block title %}Statistiques — MenuKlik{% endblock %}
+{% block page_title %}Statistiques{% endblock %}
+{% block nav_statistiques %}active{% endblock %}
 
-Nombre de commandes (par jour / semaine / mois) 
-Produits les plus vendus 
-Chiffre d'affaires 
-Statut de son propre abonnement (actif, date d'expiration)
+{% block content %}
+<div class="panel-grid">
+  <div class="stat-card"><span class="stat-label">Commandes aujourd'hui</span><span class="stat-value">{{ commandes_jour }}</span></div>
+  <div class="stat-card"><span class="stat-label">Commandes cette semaine</span><span class="stat-value">{{ commandes_semaine }}</span></div>
+  <div class="stat-card"><span class="stat-label">Commandes ce mois</span><span class="stat-value">{{ commandes_mois }}</span></div>
+  <div class="stat-card"><span class="stat-label">Chiffre d'affaires (commandes payées)</span><span class="stat-value">{{ chiffre_affaires }} FCFA</span></div>
+</div>
+
+<div class="panel">
+  <h2>Produits les plus vendus</h2>
+  <table class="data-table">
+    <thead><tr><th>Produit</th><th>Quantité vendue</th></tr></thead>
+    <tbody>
+      {% for ligne in produits_populaires %}
+        <tr><td>{{ ligne.produit__nom }}</td><td>{{ ligne.total_quantite }}</td></tr>
+      {% empty %}
+        <tr class="empty-row"><td colspan="2">Pas encore assez de commandes pour établir un classement.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel" style="max-width:480px;">
+  <h2>Abonnement</h2>
+  {% if abonnement %}
+    <p>
+      Type : {{ abonnement.get_type_abonnement_display }}<br>
+      Statut : <span class="badge badge-{% if abonnement.actif %}oui{% else %}non{% endif %}">{% if abonnement.actif %}Actif{% else %}Inactif{% endif %}</span><br>
+      Expire le : {{ abonnement.date_expiration|date:"d/m/Y" }}
+    </p>
+  {% else %}
+    <p>Aucun abonnement enregistré pour l'instant — vous êtes sur l'offre découverte.</p>
+  {% endif %}
+</div>
+{% endblock %}

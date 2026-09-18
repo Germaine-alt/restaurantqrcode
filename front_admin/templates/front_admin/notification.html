@@ -1,7 +1,24 @@
-dans ce contenu
+{% extends "front_admin/base.html" %}
+{% block title %}Notifications — MenuKlik{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+{% block nav_notifications %}active{% endblock %}
 
-quand il y a une nouvelle commande
-quand le client choisit de payer sa commande à table ou en ligne(quand c'est en ligne l'heure et la date à laquelle le payement a ete effectuer)
-quand son abonement est entrain de fini 
-quand son abonement est fini
- 
+{% block content %}
+<p style="max-width:600px;">Ces notifications sont calculées à partir de vos commandes, paiements et de votre abonnement — il n'y a pas encore de historique stocké séparément (à prévoir si vous voulez les marquer comme lues, les archiver, etc.).</p>
+
+<div class="panel">
+  <ul class="notif-list">
+    {% for notif in notifications %}
+      <li>
+        <span class="notif-dot {% if notif.type == 'avertissement' %}is-warning{% endif %}"></span>
+        <div>
+          <div>{{ notif.texte }}</div>
+          <span class="notif-time">{{ notif.date|date:"d/m/Y H:i" }}</span>
+        </div>
+      </li>
+    {% empty %}
+      <li>Aucune notification pour l'instant.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

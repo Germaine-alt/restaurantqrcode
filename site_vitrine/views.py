@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.conf import settings
 from django.core.mail import EmailMessage
 from django.shortcuts import redirect, render
-
+from backend.models import MessageContact
 from django.core.mail import send_mail
 
 from .forms import ContactForm
@@ -33,6 +33,16 @@ def contact(request):
         form = ContactForm(request.POST)
         if form.is_valid():
             data = form.cleaned_data
+
+            # 1. Sauvegarde en Base de Données (MySQL)
+            message_bdd = MessageContact.objects.create(
+                nom=data['nom'],
+                restaurant=data['restaurant'],
+                email=data['email'],
+                message=data['message']
+            )
+
+            # 2. Préparation de l'e-mail
             email = EmailMessage(
                 subject=f"Nouveau message de contact de {data['nom']}",
                 body=(
@@ -51,8 +61,9 @@ def contact(request):
                 logger.exception("Impossible d'envoyer le message de contact.")
                 messages.error(
                     request,
-                    "L'envoi a échoué. Réessayez plus tard ou contactez-nous par e-mail.",
+                    "L'envoi par e-mail a échoué, mais votre message a été enregistré. Nous reviendrons vers vous.",
                 )
+                return redirect("site_vitrine:contact")
             else:
                 messages.success(
                     request,

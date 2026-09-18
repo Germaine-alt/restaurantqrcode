@@ -1,5 +1,352 @@
-dans ce contenu
+{% extends "front_admin/base.html" %}
+{% load humanize %}
+{% block title %}Tableau de bord — MenuKlik{% endblock %}
+{% block page_title %}Tableau de bord{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
 
-Visualisation des commandes en temps réel, groupées par statut 
-Changement de statut : en attente → en préparation → servie → payée 
-Notification (visuelle) à chaque nouvelle commande 
+{% block content %}
+<p class="page-lead">Suivez vos commandes et la performance de votre restaurant</p>
+
+<!-- Cartes de synthèse -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-icon kpi-icon-blue">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11h6M9 15h6M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/></svg>
+    </span>
+    <div class="kpi-value">{{ commandes_jour }}</div>
+    <div class="kpi-label">Commandes aujourd'hui</div>
+    {% if variation_commandes is not None %}
+      <span class="kpi-trend {% if variation_commandes < 0 %}kpi-trend-down{% endif %}">
+        {% if variation_commandes >= 0 %}↑{% else %}↓{% endif %} {{ variation_commandes|cut:"-" }}%
+      </span> <span class="kpi-trend-note">par rapport à hier</span>
+    {% endif %}
+  </div>
+
+  <div class="kpi-card">
+    <span class="kpi-icon kpi-icon-orange">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+    </span>
+    <div class="kpi-value">{{ en_attente }}</div>
+    <div class="kpi-label">En attente</div>
+    {% if en_attente_longue %}
+      <span class="kpi-trend-note">dont {{ en_attente_longue }} depuis plus de 10 min</span>
+    {% endif %}
+  </div>
+
+  <div class="kpi-card">
+    <span class="kpi-icon kpi-icon-green">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
+    </span>
+    <div class="kpi-value">{{ en_preparation }}</div>
+    <div class="kpi-label">En préparation</div>
+    {% if en_preparation %}
+      <span class="kpi-trend-note">dont 1 en cours de préparation</span>
+    {% endif %}
+  </div>
+
+  <div class="kpi-card">
+    <span class="kpi-icon kpi-icon-purple">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+    </span>
+    <div class="kpi-value">{{ servies_jour }}</div>
+    <div class="kpi-label">Servies</div>
+    <span class="kpi-trend-note">aujourd'hui</span>
+  </div>
+
+  <div class="kpi-card">
+    <span class="kpi-icon kpi-icon-teal">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg>
+    </span>
+    <div class="kpi-value">{{ ca_jour|floatformat:0|intcomma }} FCFA</div>
+    <div class="kpi-label">Chiffre d'affaires aujourd'hui</div>
+    {% if variation_ca is not None %}
+      <span class="kpi-trend {% if variation_ca < 0 %}kpi-trend-down{% endif %}">
+        {% if variation_ca >= 0 %}↑{% else %}↓{% endif %} {{ variation_ca|cut:"-" }}%
+      </span> <span class="kpi-trend-note">par rapport à hier</span>
+    {% endif %}
+  </div>
+  
+    <div class="kpi-card">
+    <span class="kpi-icon kpi-icon-indigo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    </span>
+    <div class="kpi-value">{{ total_categories }}</div>
+    <div class="kpi-label">Total catégories</div>
+  </div>
+
+  <div class="kpi-card">
+    <span class="kpi-icon kpi-icon-pink">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11h6M9 15h6M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/></svg>
+    </span>
+    <div class="kpi-value">{{ total_produits }}</div>
+    <div class="kpi-label">Total produits</div>
+    {% if produits_indisponibles %}
+      <span class="kpi-trend-note">dont {{ produits_indisponibles }} indisponible{{ produits_indisponibles|pluralize }}</span>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Graphique, top produits, abonnement -->
+<div class="dash-row">
+  <div class="panel dash-chart">
+    <div class="panel-head">
+      <h2><span class="panel-icon">📋</span> Évolution des commandes</h2>
+      <span class="panel-tag">Cette semaine</span>
+    </div>
+    <canvas id="graphEvolution" height="170"></canvas>
+  </div>
+
+  <div class="panel dash-top">
+    <div class="panel-head">
+      <h2><span class="panel-icon">🏆</span> Produits les plus vendus</h2>
+    </div>
+    {% if top_produits %}
+      <div class="donut-wrap">
+        <canvas id="graphTop" width="160" height="160"></canvas>
+        <div class="donut-center">Top {{ top_produits|length }}</div>
+      </div>
+      <ul class="legend-list">
+        {% for produit in top_produits %}
+          <li><span class="legend-dot legend-dot-{{ forloop.counter }}"></span>{{ produit.produit__nom }}<span class="legend-value">{{ produit.pourcentage }}%</span></li>
+        {% endfor %}
+        {% if autres_pourcentage %}
+          <li><span class="legend-dot legend-dot-autres"></span>Autres<span class="legend-value">{{ autres_pourcentage }}%</span></li>
+        {% endif %}
+      </ul>
+    {% else %}
+      <p>Aucune vente enregistrée pour l'instant.</p>
+    {% endif %}
+  </div>
+
+  <div class="panel dash-abonnement">
+    <div class="panel-head">
+      <h2><span class="panel-icon">👑</span> Statut de votre abonnement</h2>
+    </div>
+    {% if abonnement %}
+      <span class="badge {% if abonnement.actif %}badge-oui{% else %}badge-non{% endif %}">{% if abonnement.actif %}Actif{% else %}Inactif{% endif %}</span>
+      <p class="abo-type">Abonnement {{ abonnement.get_type_abonnement_display }}</p>
+      <p class="abo-date">Date d'expiration : {{ abonnement.date_expiration|date:"d/m/Y" }}</p>
+      <div class="progress-bar"><div class="progress-bar-fill" style="width: {{ abonnement_progression }}%;"></div></div>
+      <p class="abo-jours">{{ abonnement_jours_restants }} jours restants</p>
+      <a href="{% url 'front_admin:statistiques' %}" class="btn btn-primary" style="width:100%; justify-content:center;">Voir les détails</a>
+    {% else %}
+      <p>Aucun abonnement actif pour le moment.</p>
+      <a href="{% url 'front_admin:restaurant' %}" class="btn btn-primary" style="width:100%; justify-content:center;">Gérer mon abonnement</a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Commandes récentes -->
+<div class="panel">
+  <div class="panel-head">
+    <h2><span class="panel-icon">📋</span> Commandes récentes</h2>
+    <a href="{% url 'front_admin:commandes' %}" class="panel-link">Voir toutes les commandes →</a>
+  </div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>N° Commande</th><th>Table</th><th>Produits</th><th>Montant</th><th>Statut</th><th>Heure</th><th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for commande in commandes_recentes %}
+        <tr>
+          <td>{{ commande.numero_commande }}</td>
+          <td>Table {{ commande.table.numero }}</td>
+          <td>{% for ligne in commande.lignes.all %}{{ ligne.produit.nom }} (x{{ ligne.quantite }}){% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          <td>{{ commande.montant_total|default:0|floatformat:0|intcomma }} FCFA</td>
+          <td><span class="badge badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span></td>
+          <td>{{ commande.date_commande|date:"H:i" }}</td>
+          <td><a href="{% url 'front_admin:commandes' %}" class="btn btn-outline btn-sm">Voir</a></td>
+        </tr>
+      {% empty %}
+        <tr class="empty-row"><td colspan="7">Aucune commande pour le moment.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Raccourcis -->
+<div class="quick-grid">
+  <a class="quick-tile" href="{% url 'front_admin:produits' %}">
+    <span class="quick-icon quick-icon-orange">🍽️</span>
+    <span><strong>Gérer le menu</strong><small>Ajouter, modifier ou désactiver des produits</small></span>
+  </a>
+  <a class="quick-tile" href="{% url 'front_admin:tables_qr_pdf' %}">
+    <span class="quick-icon quick-icon-purple">▦</span>
+    <span><strong>Générer les QR codes</strong><small>Télécharger les QR codes de vos tables</small></span>
+  </a>
+  <a class="quick-tile" href="{% url 'front_admin:statistiques' %}">
+    <span class="quick-icon quick-icon-green">📊</span>
+    <span><strong>Voir les statistiques</strong><small>Détails des ventes et performances</small></span>
+  </a>
+  <a class="quick-tile" href="{% url 'front_admin:restaurant' %}">
+    <span class="quick-icon quick-icon-grey">⚙️</span>
+    <span><strong>Paramètres du restaurant</strong><small>Logo, infos, horaires, etc.</small></span>
+  </a>
+</div>
+
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<style>
+  .page-lead { margin-top: -10px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .kpi-card { background: #FFFFFF; border: 1px solid var(--color-line); border-radius: 10px; padding: 18px 20px; position: relative; }
+  .kpi-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; margin-bottom: 14px; color: #fff; }
+  .kpi-icon-blue { background: #2F80ED; }
+  .kpi-icon-orange { background: #F2994A; }
+  .kpi-icon-green { background: #27AE60; }
+  .kpi-icon-purple { background: #9B51E0; }
+  .kpi-icon-teal { background: #14B8A6; }
+  .kpi-value { font-family: var(--font-display); font-size: 1.7rem; font-weight: 700; line-height: 1; }
+  .kpi-label { color: var(--color-ink-soft); font-size: 0.85rem; margin: 6px 0 10px; }
+  .kpi-trend { background: #E7F3E4; color: #2E7D32; font-size: 0.78rem; font-weight: 600; padding: 2px 7px; border-radius: 20px; }
+  .kpi-trend-down { background: var(--color-orange-pale); color: var(--color-orange-deep); }
+  .kpi-trend-note { font-size: 0.78rem; color: var(--color-ink-soft); }
+  .kpi-icon-indigo { background: #4C51BF; }
+  .kpi-icon-pink { background: #EB5757; }
+
+  .dash-row { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 18px; align-items: stretch; }
+  @media (max-width: 1100px) { .dash-row { grid-template-columns: 1fr; } }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .panel-head h2 { font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .panel-icon { font-size: 0.95rem; }
+  .panel-tag { font-size: 0.78rem; color: var(--color-ink-soft); }
+  .panel-link { font-size: 0.82rem; text-decoration: none; }
+
+  .donut-wrap { position: relative; width: 160px; height: 160px; margin: 0 auto 14px; }
+  .donut-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 600; color: var(--color-ink-soft); font-size: 0.85rem; }
+  .legend-list { list-style: none; margin: 0; padding: 0; font-size: 0.85rem; }
+  .legend-list li { display: flex; align-items: center; gap: 8px; padding: 5px 0; }
+  .legend-list .legend-value { margin-left: auto; font-family: var(--font-mono); color: var(--color-ink-soft); }
+  .legend-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .legend-dot-1 { background: #2F80ED; } .legend-dot-2 { background: #4B4B4B; } .legend-dot-3 { background: #F2994A; }
+  .legend-dot-4 { background: #9B51E0; } .legend-dot-5 { background: #14B8A6; } .legend-dot-autres { background: #27AE60; }
+
+  .abo-type { font-weight: 600; margin: 10px 0 2px; }
+  .abo-date { font-size: 0.85rem; margin-bottom: 12px; }
+  .progress-bar { background: var(--color-line); border-radius: 20px; height: 8px; overflow: hidden; margin-bottom: 8px; }
+  .progress-bar-fill { background: var(--color-orange); height: 100%; border-radius: 20px; }
+  .abo-jours { font-size: 0.8rem; margin-bottom: 14px; }
+
+  .quick-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 24px 0; }
+  .quick-tile { display: flex; align-items: center; gap: 12px; background: #FFFFFF; border: 1px solid var(--color-line); border-radius: 10px; padding: 16px 18px; text-decoration: none; color: var(--color-ink); }
+  .quick-tile:hover { border-color: var(--color-orange); }
+  .quick-tile strong { display: block; font-size: 0.92rem; }
+  .quick-tile small { display: block; color: var(--color-ink-soft); font-size: 0.78rem; margin-top: 2px; }
+  .quick-icon { font-size: 1.3rem; width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .quick-icon-orange { background: var(--color-orange-pale); }
+  .quick-icon-purple { background: #F1E7FB; }
+  .quick-icon-green { background: #E7F3E4; }
+  .quick-icon-grey { background: #EDEDED; }
+
+  .realtime-note { max-width: 640px; }
+  .commandes-colonnes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 8px; }
+  @media (max-width: 900px) { .commandes-colonnes { grid-template-columns: 1fr; } }
+  .commande-carte { border: 1px solid var(--color-line); border-radius: 6px; padding: 12px 14px; margin-bottom: 10px; background: #FFFFFF; }
+  .commande-carte h3 { font-size: 0.95rem; margin: 0 0 6px; }
+  .commande-carte ul { list-style: none; padding: 0; margin: 0 0 10px; font-size: 0.85rem; color: var(--color-ink-soft); }
+</style>
+
+<script>
+  // Graphique "Évolution des commandes" (données calculées côté serveur)
+  new Chart(document.getElementById("graphEvolution"), {
+    type: "line",
+    data: {
+      labels: {{ evolution_labels|safe }},
+      datasets: [{
+        data: {{ evolution_valeurs|safe }},
+        borderColor: "#2F80ED",
+        backgroundColor: "rgba(47,128,237,0.12)",
+        fill: true,
+        tension: 0.35,
+        pointRadius: 4,
+        pointBackgroundColor: "#2F80ED",
+      }],
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { stepSize: 5 } } },
+    },
+  });
+
+  {% if top_produits %}
+  // Graphique "Produits les plus vendus"
+  new Chart(document.getElementById("graphTop"), {
+    type: "doughnut",
+    data: {
+      labels: [{% for p in top_produits %}"{{ p.produit__nom|escapejs }}",{% endfor %}{% if autres_pourcentage %}"Autres"{% endif %}],
+      datasets: [{
+        data: [{% for p in top_produits %}{{ p.pourcentage }},{% endfor %}{% if autres_pourcentage %}{{ autres_pourcentage }}{% endif %}],
+        backgroundColor: ["#2F80ED", "#4B4B4B", "#F2994A", "#9B51E0", "#14B8A6", "#27AE60"],
+        borderWidth: 0,
+      }],
+    },
+    options: { plugins: { legend: { display: false } }, cutout: "68%" },
+  });
+  {% endif %}
+</script>
+
+<script>
+// URL de base de l'API : à ajuster si vous incluez backend.urls sous un autre
+// préfixe que /api/ dans restaurantqrcode/urls.py
+const API_BASE = "/api/";
+
+function getCookie(name) {
+  const match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
+  return match ? match.pop() : '';
+}
+
+const PROCHAIN_STATUT = { EN_ATTENTE: "EN_PREPARATION", EN_PREPARATION: "SERVIE" };
+const LIBELLE_ACTION = { EN_ATTENTE: "Passer en préparation", EN_PREPARATION: "Marquer servie" };
+
+function carteCommande(commande) {
+  const lignes = commande.lignes.map(l => `<li>${l.quantite} × ${l.produit_nom}</li>`).join("");
+  const prochain = PROCHAIN_STATUT[commande.statut];
+  const bouton = prochain
+    ? `<button class="btn btn-outline btn-sm" data-id="${commande.id}" data-statut="${prochain}">${LIBELLE_ACTION[commande.statut]}</button>`
+    : `<span class="badge badge-oui">Payée : ${commande.est_payee ? "oui" : "non"}</span>`;
+  return `
+    <div class="commande-carte">
+      <h3>Table ${commande.numero_table} — ${commande.numero_commande}</h3>
+      <ul>${lignes}</ul>
+      ${bouton}
+    </div>`;
+}
+
+async function chargerCommandes() {
+  try {
+    const reponse = await fetch(`${API_BASE}admin/commandes/`, { credentials: "same-origin" });
+    if (!reponse.ok) throw new Error("Impossible de charger les commandes.");
+    const commandes = await reponse.json();
+
+    const parStatut = { EN_ATTENTE: [], EN_PREPARATION: [], SERVIE: [] };
+    commandes.forEach(c => { if (parStatut[c.statut]) parStatut[c.statut].push(c); });
+
+    document.getElementById("colonne-en-attente").innerHTML = parStatut.EN_ATTENTE.map(carteCommande).join("") || "<p>Aucune commande en attente.</p>";
+    document.getElementById("colonne-en-preparation").innerHTML = parStatut.EN_PREPARATION.map(carteCommande).join("") || "<p>Rien en préparation.</p>";
+    document.getElementById("colonne-servie").innerHTML = parStatut.SERVIE.slice(0, 10).map(carteCommande).join("") || "<p>Aucune commande servie récemment.</p>";
+
+    document.querySelectorAll("[data-statut]").forEach(bouton => {
+      bouton.addEventListener("click", () => changerStatut(bouton.dataset.id, bouton.dataset.statut));
+    });
+  } catch (erreur) {
+    document.getElementById("colonne-en-attente").innerHTML = `<p>${erreur.message}</p>`;
+  }
+}
+
+async function changerStatut(id, statut) {
+  await fetch(`${API_BASE}admin/commandes/${id}/statut/`, {
+    method: "PATCH",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
+    body: JSON.stringify({ statut }),
+  });
+  chargerCommandes();
+}
+
+chargerCommandes();
+setInterval(chargerCommandes, 15000);
+</script>
+{% endblock %}

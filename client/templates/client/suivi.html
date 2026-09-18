@@ -1,0 +1,56 @@
+{% extends "client/base.html" %}
+{% block title %}Suivi de commande — {{ restaurant.nom }}{% endblock %}
+{% block nav_suivi %}active{% endblock %}
+
+{% block content %}
+<div class="suivi-liste" id="suivi-liste"></div>
+<p class="empty-state" id="suivi-vide" hidden>Aucune commande passée depuis cet appareil pour l'instant.</p>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const API_BASE = "/api/";
+  const LIBELLES = { EN_ATTENTE: "En attente", EN_PREPARATION: "En préparation", SERVIE: "Servie" };
+  const ETAPES = ["EN_ATTENTE", "EN_PREPARATION", "SERVIE"];
+
+  function carteCommande(commande) {
+    const indexEtape = ETAPES.indexOf(commande.statut);
+    const etapes = ETAPES.map((_, i) => `<div class="suivi-etape${i <= indexEtape ? " is-atteinte" : ""}"></div>`).join("");
+    const lignes = commande.lignes.map((l) => `${l.quantite} × ${l.produit_nom}`).join(", ");
+
+    return `
+      <div class="suivi-carte">
+        <div class="suivi-carte-head">
+          <h3>${commande.numero_commande}</h3>
+          <span class="statut-pill statut-${commande.statut}">${LIBELLES[commande.statut] || commande.statut}</span>
+        </div>
+        <div class="suivi-etapes">${etapes}</div>
+        <p style="margin-top:10px; font-size:0.85rem;">${lignes}</p>
+      </div>`;
+  }
+
+  async function chargerSuivi() {
+    const numeros = Panier.listerCommandes();
+    const conteneur = document.getElementById("suivi-liste");
+    const vide = document.getElementById("suivi-vide");
+
+    if (!numeros.length) {
+      vide.hidden = false;
+      return;
+    }
+    vide.hidden = true;
+
+    const commandes = await Promise.all(
+      numeros.map((numero) =>
+        fetch(`${API_BASE}commandes/suivi/${numero}/`).then((r) => (r.ok ? r.json() : null))
+      )
+    );
+
+    conteneur.innerHTML = commandes.filter(Boolean).map(carteCommande).join("") ||
+      "<p class=\"empty-state\">Aucune commande trouvée.</p>";
+  }
+
+  chargerSuivi();
+  setInterval(chargerSuivi, 10000);
+</script>
+{% endblock %}

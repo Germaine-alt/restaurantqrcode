@@ -512,3 +512,90 @@ form p { max-width: none; }
 @media (max-width: 820px) {
   .about-values { grid-template-columns: 1fr; }
 }
+
+
+
+
+
+/* Statut utilisateur */
+
+/* Conteneur principal du menu déroulant */
+.nav-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+/* Bouton affichant le nom du restaurant */
+.dropdown-toggle {
+  background: none;
+  border: none;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--text-color, #333);
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+}
+
+/* Le menu caché par défaut */
+.dropdown-menu {
+  display: none;
+  position: absolute;
+  right: 0;
+  background-color: #ffffff;
+  min-width: 180px;
+  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.1);
+  z-index: 100;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+
+/* Liens à l'intérieur du menu déroulant */
+.dropdown-menu a {
+  color: #2d3748 !important;
+  padding: 12px 16px;
+  text-decoration: none;
+  display: block;
+  font-size: 0.9rem;
+}
+
+/* Changement de couleur au survol des liens */
+.dropdown-menu a:hover {
+  background-color: #f7fafc;
+}
+
+/* Séparateur avant la déconnexion */
+.dropdown-menu hr {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid #edf2f7;
+}
+
+/* Style cosmétique pour le lien de déconnexion */
+.dropdown-menu a.text-danger {
+  color: #e53e3e !important;
+}
+
+/* Affichage du menu lors du survol */
+.nav-dropdown:hover .dropdown-menu {
+  display: block;
+}
+
+
+
+
+
+
+
+
+
+.messages { padding-top: 24px; }
+.message {
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  font-size: 0.92rem;
+}
+.message-success { background: var(--color-blue-pale); color: var(--color-blue); }
+.message-error { background: var(--color-orange-pale); color: var(--color-orange-deep); }
+.message-info { background: var(--color-orange-pale); color: var(--color-orange-deep); }
