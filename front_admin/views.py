@@ -17,7 +17,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
 from django.views import View
-from django.views.generic import CreateView, ListView, TemplateView, UpdateView
+from django.views.generic import CreateView, ListView, TemplateView, UpdateView, DeleteView, DetailView
 
 from backend.forms import (
     CategorieForm, ProduitForm, RestaurantForm, RestaurantPhotoForm, RestaurantTableCountForm,
@@ -35,7 +35,7 @@ from backend.models import (
 )
 
 from .forms import ConnexionAdminForm, InscriptionAdminForm
-from .mixins import RestaurantActifRequiredMixin
+from .mixins import RestaurantActifRequiredMixin, ErreursFormulaireMixin
 from .utils import generer_pdf_qr_codes, generer_qr_code
 
 
@@ -354,14 +354,29 @@ class CommandeEncaisserView(RestaurantActifRequiredMixin, View):
 class CategorieListView(RestaurantActifRequiredMixin, ListView):
     template_name = "front_admin/categorie.html"
     context_object_name = "categories"
+    paginate_by = 6
 
     def get_queryset(self):
-        return Categorie.objects.filter(restaurant=self.restaurant)
+        qs = Categorie.objects.filter(restaurant=self.restaurant).order_by("ordre")
+        q = self.request.GET.get("q")
+        if q:
+            qs = qs.filter(nom__icontains=q)
+        return qs
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        base_qs = Categorie.objects.filter(restaurant=self.restaurant)
+        context["total_categories"] = base_qs.count()
+        context["categories_actives"] = base_qs.filter(active=True).count()
+        context["categories_inactives"] = base_qs.filter(active=False).count()
+        context.setdefault("form", CategorieForm(restaurant=self.restaurant))  # ← ligne ajoutée
+        return context
+
+    
 
 class CategorieCreateView(RestaurantActifRequiredMixin, CreateView):
     form_class = CategorieForm
-    template_name = "front_admin/categorie_form.html"
+    http_method_names = ["post"]  # créée uniquement via la modale d'ajout
     success_url = reverse_lazy("front_admin:categories")
 
     def get_form_kwargs(self):
@@ -369,73 +384,246 @@ class CategorieCreateView(RestaurantActifRequiredMixin, CreateView):
         kwargs["restaurant"] = self.restaurant
         return kwargs
 
+    def form_invalid(self, form):
+        for field, errors in form.errors.items():
+            for error in errors:
+                prefix = "" if field == "__all__" else f"{form.fields[field].label} : "
+                messages.error(self.request, f"{prefix}{error}")
+        return redirect("front_admin:categories")
+
 
 class CategorieUpdateView(RestaurantActifRequiredMixin, UpdateView):
     form_class = CategorieForm
-    template_name = "front_admin/categorie_form.html"
+    http_method_names = ["post"]  # modifiée uniquement via la modale d'édition
     success_url = reverse_lazy("front_admin:categories")
+
+    def get_queryset(self):
+        return Categorie.objects.filter(restaurant=self.restaurant)
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["restaurant"] = self.restaurant
+        return kwargs
+
+    def form_invalid(self, form):
+        for field, errors in form.errors.items():
+            for error in errors:
+                prefix = "" if field == "__all__" else f"{form.fields[field].label} : "
+                messages.error(self.request, f"{prefix}{error}")
+        return redirect("front_admin:categories")
+
+
+class CategorieDeleteView(RestaurantActifRequiredMixin, DeleteView):
+    model = Categorie
+    success_url = reverse_lazy("front_admin:categories")
+    http_method_names = ["post"]  # pas de page de confirmation, tout passe par la modale
 
     def get_queryset(self):
         # 404 si la catégorie n'appartient pas au restaurant connecté (isolation stricte)
         return Categorie.objects.filter(restaurant=self.restaurant)
 
-    def get_form_kwargs(self):
-        kwargs = super().get_form_kwargs()
-        kwargs["restaurant"] = self.restaurant
-        return kwargs
+    def post(self, request, *args, **kwargs):
+        messages.success(request, "Catégorie supprimée avec succès.")
+        return super().post(request, *args, **kwargs)
+   
+
+
 
 
 # ---------------------------------------------------------------------------
 # Menu : produits
 # ---------------------------------------------------------------------------
 
+
+
+
+
 class ProduitListView(RestaurantActifRequiredMixin, ListView):
     template_name = "front_admin/produit.html"
     context_object_name = "produits"
+    paginate_by = 6
+
+    # Une couleur de pastille par catégorie (répartie selon l'id de la catégorie)
+    COULEURS_CATEGORIES = ["orange", "blue", "red", "green", "purple"]
 
     def get_queryset(self):
-        return Produit.objects.filter(restaurant=self.restaurant).select_related("categorie")
+        qs = (
+            Produit.objects.filter(restaurant=self.restaurant)
+            .select_related("categorie")
+            .order_by("ordre")
+        )
+        q = self.request.GET.get("q", "").strip()
+        if q:
+            qs = qs.filter(nom__icontains=q)
+
+        categorie = self.request.GET.get("categorie", "")
+        if categorie.isdigit():
+            qs = qs.filter(categorie_id=categorie)
+
+        statut = self.request.GET.get("statut", "")
+        if statut == "disponible":
+            qs = qs.filter(disponible=True)
+        elif statut == "indisponible":
+            qs = qs.filter(disponible=False)
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        # Cartes de synthèse : calculées sur TOUS les produits du restaurant
+        # (pas sur la page ni sur le filtre en cours)
+        base_qs = Produit.objects.filter(restaurant=self.restaurant)
+        aujourd_hui = timezone.localdate()
+        context["total_produits"] = base_qs.count()
+        context["produits_disponibles"] = base_qs.filter(disponible=True).count()
+        context["produits_indisponibles"] = base_qs.filter(disponible=False).count()
+        context["promotions_actives"] = base_qs.filter(
+            prix_promo__isnull=False,
+            promo_debut__lte=aujourd_hui,
+            promo_fin__gte=aujourd_hui,
+        ).count()
+
+        # Liste des catégories (filtre + select des modales)
+        context["categories"] = Categorie.objects.filter(restaurant=self.restaurant).order_by("ordre")
+
+        # Couleur de la pastille "catégorie" pour chaque ligne
+        produits = list(context["produits"])
+        for produit in produits:
+            produit.couleur = self.COULEURS_CATEGORIES[produit.categorie_id % len(self.COULEURS_CATEGORIES)]
+        context["produits"] = produits
+
+        # Valeurs actives des filtres + querystring pour la pagination
+        context["categorie_active"] = self.request.GET.get("categorie", "")
+        context["statut_actif"] = self.request.GET.get("statut", "")
+        context["recherche"] = self.request.GET.get("q", "")
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        context["querystring"] = params.urlencode()
+        return context
 
 
-class ProduitCreateView(RestaurantActifRequiredMixin, CreateView):
+class ProduitCreateView(ErreursFormulaireMixin, RestaurantActifRequiredMixin, CreateView):
     form_class = ProduitForm
-    template_name = "front_admin/produit_form.html"
+    http_method_names = ["post"]  # créé uniquement via la modale d'ajout
     success_url = reverse_lazy("front_admin:produits")
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["restaurant"] = self.restaurant
         return kwargs
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["a_categorie"] = Categorie.objects.filter(restaurant=self.restaurant).exists()
-        return context
 
     def post(self, request, *args, **kwargs):
         if not Categorie.objects.filter(restaurant=self.restaurant).exists():
             messages.error(request, "Créez d'abord une catégorie avant d'ajouter un produit.")
-            return redirect("front_admin:categorie_creer")
+            return redirect("front_admin:categories")
         return super().post(request, *args, **kwargs)
 
+    def form_valid(self, form):
+        form.instance.restaurant = self.restaurant
+        messages.success(self.request, "Produit ajouté avec succès.")
+        return super().form_valid(form)
 
-class ProduitUpdateView(RestaurantActifRequiredMixin, UpdateView):
+
+
+class ProduitUpdateView(ErreursFormulaireMixin, RestaurantActifRequiredMixin, UpdateView):
     form_class = ProduitForm
-    template_name = "front_admin/produit_form.html"
-    success_url = reverse_lazy("front_admin:produits")
-
+    http_method_names = ["post"]  # modifié uniquement via une modale de modification
+ 
     def get_queryset(self):
         return Produit.objects.filter(restaurant=self.restaurant)
-
+ 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["restaurant"] = self.restaurant
         return kwargs
+ 
+    def get_success_url(self):
+        return self.url_retour()
+ 
+    def form_valid(self, form):
+        messages.success(self.request, "Produit modifié avec succès.")
+        return super().form_valid(form)        
 
+
+class ProduitDeleteView(RestaurantActifRequiredMixin, DeleteView):
+    model = Produit
+    success_url = reverse_lazy("front_admin:produits")
+    http_method_names = ["post"]
+
+    def get_queryset(self):
+        return Produit.objects.filter(restaurant=self.restaurant)
+
+    def post(self, request, *args, **kwargs):
+        messages.success(request, "Produit supprimé avec succès.")
+        return super().post(request, *args, **kwargs)
+
+
+
+
+def _en_date(valeur):
+    """Accepte un DateField ou un DateTimeField et renvoie toujours une date."""
+    return valeur.date() if hasattr(valeur, "date") else valeur
+ 
+ 
+class ProduitDetailView(RestaurantActifRequiredMixin, DetailView):
+    """Fiche détail d'un produit (page à part)."""
+    template_name = "front_admin/produit_detail.html"
+    context_object_name = "produit"
+ 
+    def get_queryset(self):
+        # 404 si le produit n'appartient pas au restaurant connecté
+        return Produit.objects.filter(restaurant=self.restaurant).select_related("categorie")
+ 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["a_categorie"] = True
+        produit = self.object
+ 
+        couleurs = ProduitListView.COULEURS_CATEGORIES
+        context["couleur"] = couleurs[produit.categorie_id % len(couleurs)]
+        context["categories"] = Categorie.objects.filter(restaurant=self.restaurant).order_by("ordre")
+ 
+        # Promotion : réduction et état (à venir / en cours / terminée)
+        context["reduction"] = None
+        context["reduction_pourcentage"] = None
+        context["statut_promo"] = None
+        if produit.prix_promo:
+            reduction = produit.prix - produit.prix_promo
+            context["reduction"] = reduction
+            context["reduction_pourcentage"] = round(reduction / produit.prix * 100) if produit.prix else 0
+ 
+            debut = _en_date(produit.promo_debut)
+            fin = _en_date(produit.promo_fin)
+            if debut and fin:
+                aujourd_hui = timezone.localdate()
+                if aujourd_hui < debut:
+                    context["statut_promo"] = "a_venir"
+                elif aujourd_hui > fin:
+                    context["statut_promo"] = "terminee"
+                else:
+                    context["statut_promo"] = "en_cours"
         return context
+ 
+ 
+class ProduitBasculerDisponibiliteView(RestaurantActifRequiredMixin, View):
+    """Bouton "Disponible / Indisponible" de la fiche produit."""
+ 
+    def post(self, request, pk):
+        produit = get_object_or_404(Produit, pk=pk, restaurant=self.restaurant)
+        produit.disponible = not produit.disponible
+        produit.save(update_fields=["disponible"])
+        etat = "disponible" if produit.disponible else "indisponible"
+        messages.success(request, f"« {produit.nom} » est maintenant {etat}.")
+        return redirect("front_admin:produit_detail", pk=produit.pk)
+ 
+
+
+
+
+
+
+
+
+
 
 
 # ---------------------------------------------------------------------------

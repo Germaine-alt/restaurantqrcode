@@ -42,6 +42,7 @@ const Panier = {
         produit_id: produit.id,
         nom: produit.nom,
         prix: produit.prix,
+        prix_original: produit.prix_original ?? produit.prix,
         image: produit.image || null,
         quantite: quantite,
       });

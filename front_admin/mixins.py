@@ -10,6 +10,9 @@ from django.shortcuts import redirect
 
 from backend.models import Commande, RestaurantUtilisateur
 
+from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
+
 
 class RestaurantActifRequiredMixin(LoginRequiredMixin):
     login_url = "front_admin:connexion"
@@ -58,3 +61,29 @@ class RestaurantActifRequiredMixin(LoginRequiredMixin):
             ).count(),
         )
         return context
+
+
+
+class ErreursFormulaireMixin:
+    """
+    Renvoie les erreurs d'un formulaire de modale via le système de messages,
+    et sait revenir à la page d'où vient la soumission (liste OU fiche produit)
+    grâce au champ caché "next".
+    """
+ 
+    def url_retour(self):
+        suivant = self.request.POST.get("next", "")
+        if suivant and url_has_allowed_host_and_scheme(
+            suivant,
+            allowed_hosts={self.request.get_host()},
+            require_https=self.request.is_secure(),
+        ):
+            return suivant
+        return reverse("front_admin:produits")
+ 
+    def form_invalid(self, form):
+        for field, errors in form.errors.items():
+            for error in errors:
+                prefix = "" if field == "__all__" else f"{form.fields[field].label} : "
+                messages.error(self.request, f"{prefix}{error}")
+        return redirect(self.url_retour())

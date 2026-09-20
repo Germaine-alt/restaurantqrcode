@@ -26,16 +26,24 @@
           <div class="produit-image"></div>
         {% endif %}
         <div class="produit-infos">
-          <h3>{{ produit.nom }}</h3>
-          <p>{{ produit.description }}</p>
-          <span class="produit-prix">{{ produit.prix_actuel|floatformat:0 }} FCFA</span>
+          <h3>{{ produit.nom }}{% if produit.en_promotion %}<span class="badge-promo">PROMO</span>{% endif %}</h3>
+  <p>{{ produit.description }}</p>
+  <span class="produit-prix">
+    {% if produit.en_promotion %}
+      <span class="produit-prix-original">{{ produit.prix|floatformat:0 }} FCFA</span><span class="produit-prix-promo">{{ produit.prix_actuel|floatformat:0 }} FCFA</span>
+    {% else %}
+      {{ produit.prix_actuel|floatformat:0 }} FCFA
+    {% endif %}
+  </span>
         </div>
         <button type="button" class="produit-ajout"
-                data-produit-id="{{ produit.id }}"
-                data-produit-nom="{{ produit.nom }}"
-                data-produit-prix="{{ produit.prix_actuel }}"
-                data-produit-image="{% if produit.image %}{{ produit.image.url }}{% endif %}"
-                aria-label="Ajouter {{ produit.nom }} au panier">+</button>
+        data-produit-id="{{ produit.id }}"
+        data-produit-nom="{{ produit.nom }}"
+        data-produit-prix="{{ produit.prix_actuel }}"
+        data-produit-prix-original="{{ produit.prix }}"
+        data-produit-image="{% if produit.image %}{{ produit.image.url }}{% endif %}"
+        aria-label="Ajouter {{ produit.nom }} au panier">+</button>
+
       </a>
     {% empty %}
       <p class="empty-state">Aucun produit disponible dans cette catégorie pour l'instant.</p>
@@ -75,6 +83,7 @@
         id: parseInt(bouton.dataset.produitId, 10),
         nom: bouton.dataset.produitNom,
         prix: parseFloat(bouton.dataset.produitPrix),
+        prix_original: parseFloat(bouton.dataset.produitPrixOriginal),
         image: bouton.dataset.produitImage || null,
       }, 1);
     });

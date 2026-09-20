@@ -1,0 +1,315 @@
+{% extends "front_admin/base.html" %}
+{% load l10n %}
+{% block title %}{{ produit.nom }} — MenuKlik{% endblock %}
+{% block page_title %}Détail du produit{% endblock %}
+{% block nav_produits %}active{% endblock %}
+
+{% block content %}
+<div class="produits-page produit-fiche">
+
+  <a href="{% url 'front_admin:produits' %}" class="fiche-retour">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Retour à la liste des produits
+  </a>
+
+  <!-- ===================== En-tête de la fiche ===================== -->
+  <section class="fiche-hero">
+
+    <!-- Image -->
+    <div class="fiche-image">
+      {% if produit.image %}
+        <img src="{{ produit.image.url }}" alt="{{ produit.nom }}">
+        <button type="button" class="fiche-agrandir" onclick="document.getElementById('image-agrandie').showModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          Agrandir
+        </button>
+      {% else %}
+        <div class="fiche-image-vide">Pas d'image</div>
+      {% endif %}
+    </div>
+
+    <!-- Titre + 4 indicateurs -->
+    <div class="fiche-hero-main">
+      <span class="pill pill-blue">{{ produit.categorie.nom }}</span>
+      <h1>{{ produit.nom }}</h1>
+      <p class="fiche-resume">{{ produit.description|truncatechars:140 }}</p>
+
+      <div class="fiche-kpis">
+        <div class="fiche-kpi">
+          <span class="fiche-kpi-label"><span class="fiche-kpi-ico ico-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>Prix</span>
+          <span class="fiche-kpi-value">{{ produit.prix|floatformat:"0g" }} FCFA</span>
+        </div>
+        <div class="fiche-kpi">
+          <span class="fiche-kpi-label"><span class="fiche-kpi-ico ico-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/></svg></span>Prix promo</span>
+          <span class="fiche-kpi-value {% if produit.prix_promo %}is-green{% endif %}">{% if produit.prix_promo %}{{ produit.prix_promo|floatformat:"0g" }} FCFA{% else %}—{% endif %}</span>
+        </div>
+        <div class="fiche-kpi">
+          <span class="fiche-kpi-label"><span class="fiche-kpi-ico ico-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></span>Catégorie</span>
+          <span class="fiche-kpi-value">{{ produit.categorie.nom }}</span>
+        </div>
+        <div class="fiche-kpi">
+          <span class="fiche-kpi-label"><span class="fiche-kpi-ico ico-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>Ordre</span>
+          <span class="fiche-kpi-value">{{ produit.ordre }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions + période de promotion -->
+    <div class="fiche-hero-side">
+      <div class="fiche-actions">
+        <form method="post" action="{% url 'front_admin:produit_basculer' produit.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="fiche-toggle {% if produit.disponible %}is-on{% else %}is-off{% endif %}" title="Cliquer pour changer la disponibilité">
+            <span class="fiche-toggle-track"></span>
+            {% if produit.disponible %}Disponible{% else %}Indisponible{% endif %}
+          </button>
+        </form>
+        <button type="button" class="btn btn-navy" onclick="document.getElementById('edit-produit-{{ produit.pk }}').showModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          Modifier
+        </button>
+        <button type="button" class="btn btn-remove" onclick="document.getElementById('del-produit-{{ produit.pk }}').showModal()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          Supprimer
+        </button>
+      </div>
+
+      {% if produit.prix_promo and produit.promo_debut %}
+        <div class="fiche-promo">
+          <div class="fiche-promo-head">
+            <span class="fiche-promo-titre">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              Période de promotion
+            </span>
+            {% if statut_promo == "en_cours" %}<span class="pill pill-green">En cours</span>
+            {% elif statut_promo == "a_venir" %}<span class="pill pill-blue">À venir</span>
+            {% elif statut_promo == "terminee" %}<span class="pill pill-red">Terminée</span>{% endif %}
+          </div>
+          <p class="fiche-promo-dates">{{ produit.promo_debut|date:"d/m/Y" }} → {{ produit.promo_fin|date:"d/m/Y" }}</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- ===================== Corps en deux colonnes ===================== -->
+  <div class="fiche-grid">
+
+    <!-- Colonne principale -->
+    <div>
+      <section class="fiche-card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+          Description
+        </h2>
+        <p class="fiche-texte">{{ produit.description|linebreaksbr }}</p>
+      </section>
+
+      <section class="fiche-card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+          Détails supplémentaires
+        </h2>
+        <div class="fiche-details">
+          <div>
+            <div class="fiche-row"><span>Catégorie</span><span class="pill pill-{{ couleur }}">{{ produit.categorie.nom }}</span></div>
+            <div class="fiche-row"><span>Ordre d'affichage</span><strong>{{ produit.ordre }}</strong></div>
+            {# Champs de date : adapte les noms si besoin (date_creation / date_modification), sinon supprime ces 2 lignes #}
+            {% if produit.date_creation %}<div class="fiche-row"><span>Créé le</span><strong>{{ produit.date_creation|date:"d/m/Y à H:i" }}</strong></div>{% endif %}
+            {% if produit.date_modification %}<div class="fiche-row"><span>Dernière modification</span><strong>{{ produit.date_modification|date:"d/m/Y à H:i" }}</strong></div>{% endif %}
+          </div>
+          <div class="fiche-details-droite">
+            <div class="fiche-row"><span>Prix promotionnel</span>{% if produit.prix_promo %}<span class="pill pill-green">{{ produit.prix_promo|floatformat:"0g" }} FCFA</span>{% else %}<strong>—</strong>{% endif %}</div>
+            <div class="fiche-row"><span>Période promotion</span>{% if produit.prix_promo and produit.promo_debut %}<strong>{{ produit.promo_debut|date:"d/m/Y" }} → {{ produit.promo_fin|date:"d/m/Y" }}</strong>{% else %}<strong>—</strong>{% endif %}</div>
+            <div class="fiche-row"><span>Statut</span><span class="dispo {% if produit.disponible %}dispo-oui{% else %}dispo-non{% endif %}"><i></i>{% if produit.disponible %}Disponible{% else %}Indisponible{% endif %}</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Colonne latérale -->
+    <div>
+      <section class="fiche-card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v12M15 9.5a2.5 2 0 0 0-2.5-1.5h-1.5a2.5 2 0 0 0 0 4h2a2.5 2 0 0 1 0 4H10a2.5 2 0 0 1-2.5-1.5"/></svg>
+          Informations tarifaires
+        </h2>
+        <div class="fiche-row"><span>Prix de base</span><strong>{{ produit.prix|floatformat:"0g" }} FCFA</strong></div>
+        <div class="fiche-row"><span>Prix promotionnel</span>{% if produit.prix_promo %}<strong class="is-green">{{ produit.prix_promo|floatformat:"0g" }} FCFA</strong>{% else %}<strong>—</strong>{% endif %}</div>
+        <div class="fiche-row"><span>Réduction</span>{% if reduction %}<strong class="is-green">- {{ reduction|floatformat:"0g" }} FCFA ({{ reduction_pourcentage }}%)</strong>{% else %}<strong>—</strong>{% endif %}</div>
+      </section>
+
+      <section class="fiche-card fiche-dispo {% if produit.disponible %}is-on{% else %}is-off{% endif %}">
+        <div class="fiche-dispo-head">
+          <h2>
+            {% if produit.disponible %}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m8 12 3 3 5-6"/></svg>
+            {% else %}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>
+            {% endif %}
+            Disponibilité
+          </h2>
+          <span class="pill {% if produit.disponible %}pill-green{% else %}pill-red{% endif %}">{% if produit.disponible %}Disponible{% else %}Indisponible{% endif %}</span>
+        </div>
+        <p class="fiche-dispo-texte">{% if produit.disponible %}Le produit est actuellement disponible à la vente.{% else %}Le produit n'est pas visible dans le menu pour le moment.{% endif %}</p>
+      </section>
+
+      <section class="fiche-card">
+        <h2>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+          Actions rapides
+        </h2>
+        <div class="fiche-rapides">
+          <button type="button" class="btn btn-primary btn-block" onclick="document.getElementById('edit-produit-{{ produit.pk }}').showModal()">Modifier le produit</button>
+          <a href="{% url 'front_admin:produits' %}" class="btn btn-outline btn-block">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg>
+              Voir dans le menu
+          </a>
+          <button type="button" class="btn btn-remove btn-block" onclick="document.getElementById('del-produit-{{ produit.pk }}').showModal()">Supprimer le produit</button>
+
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================== Modales ===================== -->
+
+  {% if produit.image %}
+    <dialog id="image-agrandie" class="image-viewer" onclick="if (event.target === this) this.close()">
+      <img src="{{ produit.image.url }}" alt="{{ produit.nom }}">
+    </dialog>
+  {% endif %}
+
+  <!-- Modification (retour sur cette fiche après enregistrement grâce au champ "next") -->
+  <dialog id="edit-produit-{{ produit.pk }}" class="category-modal produit-modal">
+    <div class="modal-header">
+      <span class="page-icon">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      </span>
+      <div class="modal-header-text">
+        <h2>Modifier le produit</h2>
+        <p>Mettez à jour les informations de ce produit.</p>
+      </div>
+      <button type="button" class="modal-close" aria-label="Fermer" onclick="this.closest('dialog').close()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" action="{% url 'front_admin:produit_modifier' produit.pk %}">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <div class="modal-grid">
+
+        <!-- Colonne gauche -->
+        <div>
+          <div class="dz-row">
+            <div class="image-dropzone">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="m12 4-4 4m4-4 4 4m-4-4v12"/></svg>
+              <div class="dz-title">Glissez une image ici</div>
+              <div class="dz-sub">ou cliquez pour sélectionner</div>
+              <div class="dz-hint">PNG, JPG, JPEG (max 2 Mo)</div>
+              <input type="file" name="image" accept="image/png,image/jpeg">
+            </div>
+            <div class="dz-preview-wrap">
+              <img class="dz-preview" alt="Aperçu du produit" {% if produit.image %}src="{{ produit.image.url }}" style="display:block"{% endif %}>
+              <span class="dz-preview-label">Aperçu</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="prod-categorie-{{ produit.pk }}">Catégorie <span class="req">*</span></label>
+            <select id="prod-categorie-{{ produit.pk }}" name="categorie" required>
+              {% for c in categories %}
+                <option value="{{ c.pk }}" {% if produit.categorie_id == c.pk %}selected{% endif %}>{{ c.nom }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="prod-nom-{{ produit.pk }}">Nom du produit <span class="req">*</span></label>
+            <input type="text" id="prod-nom-{{ produit.pk }}" name="nom" value="{{ produit.nom }}" required>
+          </div>
+
+          <div class="field">
+            <label for="prod-desc-{{ produit.pk }}">Description <span class="req">*</span></label>
+            <textarea id="prod-desc-{{ produit.pk }}" name="description" required>{{ produit.description }}</textarea>
+          </div>
+
+          <div class="field">
+            <label for="prod-ordre-{{ produit.pk }}">Ordre d'affichage <span class="req">*</span></label>
+            <input type="number" min="0" id="prod-ordre-{{ produit.pk }}" name="ordre" value="{{ produit.ordre }}" required>
+            <p class="switch-hint">Plus le numéro est petit, plus le produit apparaît en premier.</p>
+          </div>
+        </div>
+
+        <!-- Colonne droite -->
+        <div>
+          <div class="field">
+            <label for="prod-prix-{{ produit.pk }}">Prix (FCFA) <span class="req">*</span></label>
+            <input type="number" min="0" step="1" id="prod-prix-{{ produit.pk }}" name="prix" value="{{ produit.prix|unlocalize }}" required>
+          </div>
+
+          <div class="field">
+            <label for="prod-promo-{{ produit.pk }}">Prix promotionnel (FCFA)</label>
+            <input type="number" min="0" step="1" id="prod-promo-{{ produit.pk }}" name="prix_promo" value="{% if produit.prix_promo %}{{ produit.prix_promo|unlocalize }}{% endif %}">
+          </div>
+
+          <div class="field">
+            <label>Période de promotion</label>
+            <div class="date-row">
+              <div>
+                <span class="sub-label">Début</span>
+                <input type="date" name="promo_debut" value="{{ produit.promo_debut|date:'Y-m-d' }}">
+              </div>
+              <div>
+                <span class="sub-label">Fin</span>
+                <input type="date" name="promo_fin" value="{{ produit.promo_fin|date:'Y-m-d' }}">
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Disponible</label>
+            <div class="switch-row">
+              <input type="checkbox" class="switch" name="disponible" {% if produit.disponible %}checked{% endif %}>
+              <span class="switch-label-text">Oui</span>
+            </div>
+            <p class="switch-hint">Le produit est visible dans le menu.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="this.closest('dialog').close()">Annuler</button>
+        <button type="submit" class="btn btn-primary">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Suppression (retour à la liste après suppression) -->
+  <dialog id="del-produit-{{ produit.pk }}" class="confirm-modal">
+    <form method="post" action="{% url 'front_admin:produit_supprimer' produit.pk %}">
+      {% csrf_token %}
+      <h2>Supprimer ce produit ?</h2>
+      <p>« {{ produit.nom }} » sera définitivement retiré du menu. Cette action est irréversible.</p>
+      <div class="confirm-modal-actions">
+        <button type="button" class="btn btn-outline btn-sm" onclick="this.closest('dialog').close()">Annuler</button>
+        <button type="submit" class="btn btn-primary btn-sm confirm-danger">Supprimer</button>
+      </div>
+    </form>
+  </dialog>
+
+</div>
+
+<script>
+  // Aperçu instantané de la nouvelle image choisie dans la modale de modification
+  document.querySelectorAll('.produit-modal input[type=file]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      var file = input.files[0];
+      if (!file) return;
+      var img = input.closest('.dz-row').querySelector('.dz-preview');
+      img.src = URL.createObjectURL(file);
+      img.style.display = 'block';
+    });
+  });
+</script>
+{% endblock %}

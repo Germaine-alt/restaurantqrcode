@@ -164,6 +164,26 @@ button { font-family: inherit; }
   margin-top: 6px;
   display: block;
 }
+.produit-prix-original {
+  text-decoration: line-through;
+  color: var(--ink-soft);
+  font-weight: 400;
+  margin-right: 6px;
+}
+.produit-prix-promo { color: var(--accent); }
+
+.badge-promo {
+  display: inline-block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--accent);
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin-left: 6px;
+  vertical-align: middle;
+  letter-spacing: 0.02em;
+}
 
 .produit-ajout {
   align-self: center;
@@ -194,6 +214,13 @@ button { font-family: inherit; }
 .detail-body { padding: 20px 16px 100px; }
 .detail-body h2 { font-size: 1.3rem; margin-bottom: 6px; }
 .detail-prix { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 600; color: var(--accent); display: block; margin-bottom: 12px; }
+.detail-prix-original {
+  text-decoration: line-through;
+  color: var(--ink-soft);
+  font-weight: 400;
+  font-size: 1rem;
+  margin-right: 8px;
+}
 .detail-description { font-size: 0.92rem; line-height: 1.6; margin-bottom: 16px; }
 
 .disponibilite { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; margin-bottom: 20px; }

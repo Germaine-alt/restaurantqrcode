@@ -145,7 +145,6 @@ EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "true").lower() == "true"
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "germainetchalla@gmail.com")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "acdh fiqx dcan efsj")
-# DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "no-reply@menuklik.tg")
 CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "germainetchalla@gmail.com")
 
 

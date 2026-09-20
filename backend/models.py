@@ -231,6 +231,17 @@ class Produit(models.Model):
                 return self.prix_promo
         return self.prix
 
+    @property
+    def en_promotion(self):
+        """True si une promo est définie ET actuellement dans sa fenêtre de dates."""
+        maintenant = timezone.now()
+        return bool(
+            self.prix_promo
+            and self.promo_debut
+            and self.promo_fin
+            and self.promo_debut <= maintenant <= self.promo_fin
+        )
+
     def clean(self):
         if self.categorie_id and self.categorie.restaurant_id != self.restaurant_id:
             raise ValidationError(

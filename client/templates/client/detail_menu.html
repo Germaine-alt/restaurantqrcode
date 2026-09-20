@@ -10,8 +10,14 @@
 {% endif %}
 
 <div class="detail-body">
-  <h2>{{ produit.nom }}</h2>
-  <span class="detail-prix">{{ produit.prix_actuel|floatformat:0 }} FCFA</span>
+  <h2>{{ produit.nom }}{% if produit.en_promotion %}<span class="badge-promo">PROMO</span>{% endif %}</h2>
+  <span class="detail-prix">
+    {% if produit.en_promotion %}
+      <span class="detail-prix-original">{{ produit.prix|floatformat:0 }} FCFA</span>{{ produit.prix_actuel|floatformat:0 }} FCFA
+    {% else %}
+      {{ produit.prix_actuel|floatformat:0 }} FCFA
+    {% endif %}
+  </span>
   <p class="detail-description">{{ produit.description }}</p>
 
   <div class="disponibilite {% if not produit.disponible %}indisponible{% endif %}">
@@ -58,6 +64,7 @@
       id: {{ produit.id }},
       nom: "{{ produit.nom|escapejs }}",
       prix: {{ produit.prix_actuel }},
+      prix_original: {{ produit.prix }},
       image: {% if produit.image %}"{{ produit.image.url|escapejs }}"{% else %}null{% endif %},
     }, quantite);
 

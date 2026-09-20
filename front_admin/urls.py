@@ -28,10 +28,15 @@ urlpatterns = [
     path("categories/", views.CategorieListView.as_view(), name="categories"),
     path("categories/ajouter/", views.CategorieCreateView.as_view(), name="categorie_creer"),
     path("categories/<int:pk>/modifier/", views.CategorieUpdateView.as_view(), name="categorie_modifier"),
+    path("categories/<int:pk>/supprimer/", views.CategorieDeleteView.as_view(), name="categorie_supprimer"),  # ← à ajouter
     path("produits/", views.ProduitListView.as_view(), name="produits"),
     path("produits/ajouter/", views.ProduitCreateView.as_view(), name="produit_creer"),
     path("produits/<int:pk>/modifier/", views.ProduitUpdateView.as_view(), name="produit_modifier"),
-
+    path("produits/<int:pk>/supprimer/", views.ProduitDeleteView.as_view(), name="produit_supprimer"),  # ← à ajouter
+    path("produits/<int:pk>/", views.ProduitDetailView.as_view(), name="produit_detail"),
+    path("produits/<int:pk>/disponibilite/", views.ProduitBasculerDisponibiliteView.as_view(), name="produit_basculer"),
+    
+    
     # Restaurant, tables, QR codes
     path("restaurant/", views.RestaurantSettingsView.as_view(), name="restaurant"),
     path("restaurant/tables/qr-codes.pdf", views.TablesQrPdfView.as_view(), name="tables_qr_pdf"),

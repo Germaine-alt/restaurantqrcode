@@ -1,30 +1,396 @@
 {% extends "front_admin/base.html" %}
 {% block title %}Catégories — MenuKlik{% endblock %}
-{% block page_title %}Catégories du menu{% endblock %}
+{% block page_title %}Catégories{% endblock %}
 {% block nav_categories %}active{% endblock %}
 
 {% block content %}
 <div class="page-head">
-  <p style="margin:0;">Organisez votre menu par catégories (plats, boissons, desserts...). Décochez "Active" pour la masquer sans la supprimer.</p>
-  <a href="{% url 'front_admin:categorie_creer' %}" class="btn btn-primary">Ajouter une catégorie</a>
+  <div class="page-head-title">
+    <span class="page-icon">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>
+      </svg>
+    </span>
+    <div>
+      <h1>Catégories</h1>
+      <p>Gérez les catégories de votre menu. Vous pouvez ajouter, modifier ou désactiver une catégorie à tout moment.</p>
+    </div>
+  </div>
+  <div class="page-head-actions">
+    <form method="get" class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Rechercher une catégorie...">
+    </form>
+
+    <button type="button" class="btn btn-primary" onclick="document.getElementById('categorie-modal').showModal()">
+      + Ajouter une catégorie
+    </button>
+  </div>
+</div>
+
+<div class="panel-grid">
+  <div class="stat-card">
+    <div class="stat-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+    <div><span class="stat-label">Total des catégories</span><span class="stat-value">{{ total_categories }}</span></div>
+  </div>
+  <div class="stat-card stat-card-success">
+    <div class="stat-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
+    <div><span class="stat-label">Catégories actives</span><span class="stat-value">{{ categories_actives }}</span></div>
+  </div>
+  <div class="stat-card stat-card-danger">
+    <div class="stat-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+    <div><span class="stat-label">Catégories désactivées</span><span class="stat-value">{{ categories_inactives }}</span></div>
+  </div>
 </div>
 
 <table class="data-table">
   <thead>
-    <tr><th>Nom</th><th>Ordre</th><th>Active</th><th>Produits</th><th></th></tr>
+    <tr>
+      <th>#</th><th>Nom</th><th>Image</th><th>Ordre</th><th>Statut</th><th>Produits</th><th>Actions</th>
+    </tr>
   </thead>
   <tbody>
     {% for categorie in categories %}
       <tr>
-        <td>{{ categorie.nom }}</td>
+        <td>{{ page_obj.start_index|add:forloop.counter0 }}</td>
+        <td><strong>{{ categorie.nom }}</strong></td>
+        <td>
+          {% if categorie.image %}
+            <img src="{{ categorie.image.url }}" alt="{{ categorie.nom }}" class="table-thumb">
+          {% else %}
+            —
+          {% endif %}
+        </td>
         <td>{{ categorie.ordre }}</td>
-        <td><span class="badge badge-{% if categorie.active %}oui{% else %}non{% endif %}">{% if categorie.active %}Oui{% else %}Non{% endif %}</span></td>
+        <td>
+          <span class="badge {% if categorie.active %}badge-active{% else %}badge-inactive{% endif %}">
+            {% if categorie.active %}Active{% else %}Inactive{% endif %}
+          </span>
+        </td>
         <td>{{ categorie.produits.count }}</td>
-        <td><a href="{% url 'front_admin:categorie_modifier' categorie.pk %}" class="btn btn-outline btn-sm">Modifier</a></td>
+        <td class="table-actions">
+
+          <button type="button" class="btn btn-info btn-sm btn-icon-text" onclick="document.getElementById('edit-categorie-{{ categorie.pk }}').showModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          </button>
+
+          <button type="button" class="btn btn-delete btn-sm btn-icon-text" onclick="document.getElementById('del-categorie-{{ categorie.pk }}').showModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>            
+          </button>
+
+          <!-- Ouvre la modale d'ajout de produit propre à CETTE catégorie -->
+          <button type="button" class="btn btn-primary btn-sm btn-icon-text" onclick="document.getElementById('produit-modal-ajout-{{ categorie.pk }}').showModal()" title="Ajouter un produit dans « {{ categorie.nom }} »">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>            
+          </button>
+
+          <!-- Modale de modification (une par ligne, à l'intérieur de la boucle) -->
+          <dialog id="edit-categorie-{{ categorie.pk }}" class="category-modal">
+            <div class="modal-header">
+              <span class="page-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>
+                </svg>
+              </span>
+              <div class="modal-header-text">
+                <h2>Modifier une catégorie</h2>
+                <p>Modifiez les informations de « {{ categorie.nom }} ».</p>
+              </div>
+              <button type="button" class="modal-close" onclick="document.getElementById('edit-categorie-{{ categorie.pk }}').close()" aria-label="Fermer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <form method="post" action="{% url 'front_admin:categorie_modifier' categorie.pk %}" enctype="multipart/form-data" novalidate>
+              {% csrf_token %}
+              <div class="modal-grid">
+                <div>
+                  <div class="field">
+                    <label for="nom-{{ categorie.pk }}">Nom de la catégorie *</label>
+                    <input type="text" id="nom-{{ categorie.pk }}" name="nom" value="{{ categorie.nom }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="ordre-{{ categorie.pk }}">Ordre d'affichage *</label>
+                    <input type="number" id="ordre-{{ categorie.pk }}" name="ordre" value="{{ categorie.ordre }}" required>
+                    <p class="switch-hint">Plus le numéro est petit, plus la catégorie apparaît en premier.</p>
+                  </div>
+                  <div class="field">
+                    <label>Statut *</label>
+                    <div class="switch-row">
+                      <input type="checkbox" class="switch" name="active" id="active-{{ categorie.pk }}" {% if categorie.active %}checked{% endif %}>
+                      <span class="switch-label-text">Active</span>
+                    </div>
+                    <p class="switch-hint">La catégorie sera visible dans le menu.</p>
+                  </div>
+                </div>
+
+                <div>
+                  <label>Image de la catégorie</label>
+                  <div class="image-dropzone">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 3v2"/>
+                      <path d="M4 15a8 8 0 0 1 16 0"/>
+                      <path d="M2 15h20"/>
+                      <path d="M2 19h20"/>
+                    </svg>
+                    <div class="dz-title">Cliquez pour changer l'image</div>
+                    <div class="dz-hint">ou glissez-déposez<br>(PNG, JPG, JPEG — max 2 Mo)</div>
+                    <input type="file" name="image" accept="image/png,image/jpeg">
+                  </div>
+                  <img class="dz-preview" {% if categorie.image %}src="{{ categorie.image.url }}" style="display:block;"{% endif %} alt="Aperçu">
+                </div>
+              </div>
+
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="document.getElementById('edit-categorie-{{ categorie.pk }}').close()">Annuler</button>
+                <button type="submit" class="btn btn-primary btn-icon-text">
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+                  Enregistrer
+                </button>
+              </div>
+            </form>
+          </dialog>
+
+          <!-- Modale de suppression (une par ligne, à l'intérieur de la boucle) -->
+          <dialog id="del-categorie-{{ categorie.pk }}" class="confirm-modal">
+            <form method="post" action="{% url 'front_admin:categorie_supprimer' categorie.pk %}">
+              {% csrf_token %}
+              <h2>Supprimer cette catégorie ?</h2>
+              <p>« {{ categorie.nom }} » sera définitivement retiré du menu. Cette action est irréversible.</p>
+              <div class="confirm-modal-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('del-categorie-{{ categorie.pk }}').close()">Annuler</button>
+                <button type="submit" class="btn btn-primary btn-sm confirm-danger">Supprimer</button>
+              </div>
+            </form>
+          </dialog>
+
+          <!-- Modale d'ajout de produit pour CETTE catégorie (une par ligne, à l'intérieur de la boucle) -->
+          <dialog id="produit-modal-ajout-{{ categorie.pk }}" class="category-modal produit-modal">
+            <div class="modal-header">
+              <span class="page-icon">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+              </span>
+              <div class="modal-header-text">
+                <h2>Ajouter un produit</h2>
+                <p>Ce produit sera ajouté dans la catégorie « {{ categorie.nom }} ».</p>
+              </div>
+              <button type="button" class="modal-close" aria-label="Fermer" onclick="this.closest('dialog').close()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" action="{% url 'front_admin:produit_creer' %}">
+              {% csrf_token %}
+              <div class="modal-grid">
+
+                <!-- Colonne gauche -->
+                <div>
+                  <div class="dz-row">
+                    <div class="image-dropzone">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="m12 4-4 4m4-4 4 4m-4-4v12"/></svg>
+                      <div class="dz-title">Glissez une image ici</div>
+                      <div class="dz-sub">ou cliquez pour sélectionner</div>
+                      <div class="dz-hint">PNG, JPG, JPEG (max 2 Mo)</div>
+                      <input type="file" name="image" accept="image/png,image/jpeg">
+                    </div>
+                    <div class="dz-preview-wrap">
+                      <img class="dz-preview" alt="Aperçu du produit">
+                      <span class="dz-preview-label">Aperçu</span>
+                    </div>
+                  </div>
+
+                  <!-- Catégorie déjà connue : affichée en lecture seule, envoyée via un champ caché -->
+                  <div class="field">
+                    <label for="prod-categorie-{{ categorie.pk }}">Catégorie</label>
+                    <input type="text" id="prod-categorie-{{ categorie.pk }}" value="{{ categorie.nom }}" disabled>
+                    <input type="hidden" name="categorie" value="{{ categorie.pk }}">
+                  </div>
+
+                  <div class="field">
+                    <label for="prod-nom-{{ categorie.pk }}">Nom du produit <span class="req">*</span></label>
+                    <input type="text" id="prod-nom-{{ categorie.pk }}" name="nom" required>
+                  </div>
+
+                  <div class="field">
+                    <label for="prod-desc-{{ categorie.pk }}">Description <span class="req">*</span></label>
+                    <textarea id="prod-desc-{{ categorie.pk }}" name="description" required></textarea>
+                  </div>
+
+                  <div class="field">
+                    <label for="prod-ordre-{{ categorie.pk }}">Ordre d'affichage <span class="req">*</span></label>
+                    <input type="number" min="0" id="prod-ordre-{{ categorie.pk }}" name="ordre" value="1" required>
+                    <p class="switch-hint">Plus le numéro est petit, plus le produit apparaît en premier.</p>
+                  </div>
+                </div>
+
+                <!-- Colonne droite -->
+                <div>
+                  <div class="field">
+                    <label for="prod-prix-{{ categorie.pk }}">Prix (FCFA) <span class="req">*</span></label>
+                    <input type="number" min="0" step="1" id="prod-prix-{{ categorie.pk }}" name="prix" required>
+                  </div>
+
+                  <div class="field">
+                    <label for="prod-promo-{{ categorie.pk }}">Prix promotionnel (FCFA)</label>
+                    <input type="number" min="0" step="1" id="prod-promo-{{ categorie.pk }}" name="prix_promo">
+                  </div>
+
+                  <div class="field">
+                    <label>Période de promotion</label>
+                    <div class="date-row">
+                      <div>
+                        <span class="sub-label">Début</span>
+                        <input type="date" name="promo_debut">
+                      </div>
+                      <div>
+                        <span class="sub-label">Fin</span>
+                        <input type="date" name="promo_fin">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label>Disponible</label>
+                    <div class="switch-row">
+                      <input type="checkbox" class="switch" name="disponible" checked>
+                      <span class="switch-label-text">Oui</span>
+                    </div>
+                    <p class="switch-hint">Le produit est visible dans le menu.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline" onclick="this.closest('dialog').close()">Annuler</button>
+                <button type="submit" class="btn btn-primary">Enregistrer</button>
+              </div>
+            </form>
+          </dialog>
+
+        </td>
       </tr>
     {% empty %}
-      <tr class="empty-row"><td colspan="5">Aucune catégorie pour l'instant.</td></tr>
+      <tr class="empty-row"><td colspan="6">Aucune catégorie pour l'instant.</td></tr>
     {% endfor %}
   </tbody>
 </table>
+
+<div class="table-footer">
+  <span class="table-footer-info">
+    Affichage de {{ page_obj.start_index }} à {{ page_obj.end_index }} sur {{ paginator.count }} catégories
+  </span>
+  {% if page_obj.has_other_pages %}
+  <div class="pagination">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="page-btn">←</a>
+    {% else %}<span class="page-btn is-disabled">←</span>{% endif %}
+    {% for num in paginator.page_range %}
+      <a href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="page-btn {% if num == page_obj.number %}is-current{% endif %}">{{ num }}</a>
+    {% endfor %}
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}" class="page-btn">→</a>
+    {% else %}<span class="page-btn is-disabled">→</span>{% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<!-- Modale d'ajout de catégorie (unique, hors boucle) -->
+<dialog id="categorie-modal" class="category-modal">
+  <div class="modal-header">
+    <span class="page-icon">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/>
+      </svg>
+    </span>
+    <div class="modal-header-text">
+      <h2>Ajouter une catégorie</h2>
+      <p>Remplissez les informations ci-dessous pour créer une nouvelle catégorie.</p>
+    </div>
+    <button type="button" class="modal-close" onclick="document.getElementById('categorie-modal').close()" aria-label="Fermer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <form method="post" action="{% url 'front_admin:categorie_creer' %}" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="modal-grid">
+      <div>
+        <div class="field">
+          <label for="{{ form.nom.id_for_label }}">Nom de la catégorie *</label>
+          {{ form.nom }}
+          {{ form.nom.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.ordre.id_for_label }}">Ordre d'affichage *</label>
+          {{ form.ordre }}
+          <p class="switch-hint">Plus le numéro est petit, plus la catégorie apparaît en premier.</p>
+          {{ form.ordre.errors }}
+        </div>
+        <div class="field">
+          <label>Statut *</label>
+          <div class="switch-row">
+            <input type="checkbox" class="switch" name="{{ form.active.html_name }}" id="{{ form.active.id_for_label }}" {% if form.active.value %}checked{% endif %}>
+            <span class="switch-label-text">Active</span>
+          </div>
+          <p class="switch-hint">La catégorie sera visible dans le menu.</p>
+          {{ form.active.errors }}
+        </div>
+      </div>
+
+      <div>
+        <label>Image de la catégorie *</label>
+        <div class="image-dropzone" id="dz-categorie">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v2"/>
+            <path d="M4 15a8 8 0 0 1 16 0"/>
+            <path d="M2 15h20"/>
+            <path d="M2 19h20"/>
+          </svg>
+          <div class="dz-title">Cliquez pour ajouter une image</div>
+          <div class="dz-hint">ou glissez-déposez<br>(PNG, JPG, JPEG — max 2 Mo)</div>
+          {{ form.image }}
+        </div>
+        <img id="dz-preview" class="dz-preview" alt="Aperçu">
+        {{ form.image.errors }}
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('categorie-modal').close()">Annuler</button>
+      <button type="submit" class="btn btn-primary btn-icon-text">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        Enregistrer
+      </button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  (function () {
+    // Délégation : fonctionne pour TOUTES les zones de dépôt d'image,
+    // qu'il y en ait une (ajout catégorie) ou plusieurs (une par catégorie
+    // en édition, une par catégorie pour l'ajout de produit).
+    document.addEventListener('change', function (e) {
+      if (!e.target.matches('.image-dropzone input[type="file"]')) return;
+
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      var dropzone = e.target.closest('.image-dropzone');
+      // Cas "dz-row" (modale produit) : l'aperçu est dans le conteneur voisin.
+      // Cas simple (modale catégorie) : l'aperçu suit directement la dropzone.
+      var preview = dropzone.closest('.dz-row')
+        ? dropzone.closest('.dz-row').querySelector('.dz-preview')
+        : dropzone.nextElementSibling;
+
+      if (preview && preview.classList.contains('dz-preview')) {
+        preview.src = URL.createObjectURL(file);
+        preview.style.display = 'block';
+      } else {
+        console.warn('Aperçu introuvable pour', e.target);
+      }
+    });
+
+    {% if form.errors %}
+      document.getElementById('categorie-modal').showModal();
+    {% endif %}
+  })();
+</script>
+
 {% endblock %}
