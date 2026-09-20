@@ -51,6 +51,10 @@ from django.core.mail import send_mail
 from django.db.models import F, Sum
 
 
+import calendar
+from django.db.models import Count
+from django.db.models.functions import TruncDate
+
 # ---------------------------------------------------------------------------
 # Authentification
 # ---------------------------------------------------------------------------
@@ -146,6 +150,7 @@ class TableauDeBordView(RestaurantActifRequiredMixin, TemplateView):
     côté serveur, à partir des vraies commandes du restaurant connecté.
     """
     template_name = "front_admin/tableau_de_bord.html"
+    JOURS_COURTS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
@@ -192,18 +197,20 @@ class TableauDeBordView(RestaurantActifRequiredMixin, TemplateView):
         context["total_produits"] = produits_qs.count()
         context["produits_indisponibles"] = produits_qs.filter(disponible=False).count()
 
-        # Évolution des commandes sur la semaine en cours (Lun -> Dim)
-        jours_labels = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
-        evolution = []
-        for i in range(7):
-            jour_debut = debut_semaine + timedelta(days=i)
-            jour_fin = jour_debut + timedelta(days=1)
-            if jour_debut > maintenant:
-                evolution.append(0)
-            else:
-                evolution.append(commandes.filter(date_commande__gte=jour_debut, date_commande__lt=jour_fin).count())
-        context["evolution_labels"] = jours_labels
-        context["evolution_valeurs"] = evolution
+        # Évolution des commandes : toutes les périodes du menu déroulant
+        aujourd_hui = timezone.localdate()
+        lundi = aujourd_hui - timedelta(days=aujourd_hui.weekday())
+        premier_mois = aujourd_hui.replace(day=1)
+        premier_mois_passe = (premier_mois - timedelta(days=1)).replace(day=1)
+        nb_jours_mois = calendar.monthrange(premier_mois.year, premier_mois.month)[1]
+        nb_jours_mois_passe = calendar.monthrange(premier_mois_passe.year, premier_mois_passe.month)[1]
+
+        context["evolution_data"] = {
+            "semaine": self._serie_evolution(commandes, lundi, 7, True),
+            "semaine_passee": self._serie_evolution(commandes, lundi - timedelta(days=7), 7, True),
+            "mois": self._serie_evolution(commandes, premier_mois, nb_jours_mois, False),
+            "mois_passe": self._serie_evolution(commandes, premier_mois_passe, nb_jours_mois_passe, False),
+        }
 
         # Top 5 des produits les plus vendus (toutes commandes du restaurant)
         top_produits_qs = (
@@ -244,6 +251,30 @@ class TableauDeBordView(RestaurantActifRequiredMixin, TemplateView):
             .order_by("-date_commande")[:5]
         )
         return context
+
+        
+
+    def _serie_evolution(self, commandes, debut, nb_jours, label_semaine):
+        """Nombre de commandes par jour à partir de `debut` (date) sur `nb_jours` jours."""
+        aujourd_hui = timezone.localdate()
+        fin = debut + timedelta(days=nb_jours)
+        compteurs = {
+            ligne["jour"]: ligne["n"]
+            for ligne in (
+                commandes.filter(date_commande__date__gte=debut, date_commande__date__lt=fin)
+                .annotate(jour=TruncDate("date_commande"))
+                .values("jour")
+                .annotate(n=Count("id"))
+                .order_by()
+            )
+        }
+        labels, valeurs = [], []
+        for i in range(nb_jours):
+            jour = debut + timedelta(days=i)
+            labels.append(self.JOURS_COURTS[jour.weekday()] if label_semaine else str(jour.day))
+            # None = pas de point pour les jours à venir
+            valeurs.append(None if jour > aujourd_hui else compteurs.get(jour, 0))
+        return {"labels": labels, "valeurs": valeurs}    
 
 
 class CommandeHistoriqueView(RestaurantActifRequiredMixin, ListView):

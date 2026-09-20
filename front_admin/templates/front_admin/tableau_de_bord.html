@@ -33,38 +33,6 @@
     {% endif %}
   </div>
 
-  <div class="kpi-card">
-    <span class="kpi-icon kpi-icon-green">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>
-    </span>
-    <div class="kpi-value">{{ en_preparation }}</div>
-    <div class="kpi-label">En préparation</div>
-    {% if en_preparation %}
-      <span class="kpi-trend-note">dont 1 en cours de préparation</span>
-    {% endif %}
-  </div>
-
-  <div class="kpi-card">
-    <span class="kpi-icon kpi-icon-purple">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-    </span>
-    <div class="kpi-value">{{ servies_jour }}</div>
-    <div class="kpi-label">Servies</div>
-    <span class="kpi-trend-note">aujourd'hui</span>
-  </div>
-
-  <div class="kpi-card">
-    <span class="kpi-icon kpi-icon-teal">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg>
-    </span>
-    <div class="kpi-value">{{ ca_jour|floatformat:0|intcomma }} FCFA</div>
-    <div class="kpi-label">Chiffre d'affaires aujourd'hui</div>
-    {% if variation_ca is not None %}
-      <span class="kpi-trend {% if variation_ca < 0 %}kpi-trend-down{% endif %}">
-        {% if variation_ca >= 0 %}↑{% else %}↓{% endif %} {{ variation_ca|cut:"-" }}%
-      </span> <span class="kpi-trend-note">par rapport à hier</span>
-    {% endif %}
-  </div>
   
     <div class="kpi-card">
     <span class="kpi-icon kpi-icon-indigo">
@@ -84,17 +52,113 @@
       <span class="kpi-trend-note">dont {{ produits_indisponibles }} indisponible{{ produits_indisponibles|pluralize }}</span>
     {% endif %}
   </div>
+
+  <div class="kpi-card">
+    <span class="kpi-icon kpi-icon-teal">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg>
+    </span>
+    <div class="kpi-value">{{ ca_jour|floatformat:0|intcomma }} FCFA</div>
+    <div class="kpi-label">Chiffre d'affaires aujourd'hui</div>
+    {% if variation_ca is not None %}
+      <span class="kpi-trend {% if variation_ca < 0 %}kpi-trend-down{% endif %}">
+        {% if variation_ca >= 0 %}↑{% else %}↓{% endif %} {{ variation_ca|cut:"-" }}%
+      </span> <span class="kpi-trend-note">par rapport à hier</span>
+    {% endif %}
+  </div>
 </div>
 
 <!-- Graphique, top produits, abonnement -->
 <div class="dash-row">
-  <div class="panel dash-chart">
-    <div class="panel-head">
-      <h2><span class="panel-icon">📋</span> Évolution des commandes</h2>
-      <span class="panel-tag">Cette semaine</span>
-    </div>
-    <canvas id="graphEvolution" height="170"></canvas>
+
+
+
+  <!-- INTEGRATION REUSSIE DU PANNEAU ET DU GRAPHIQUE -->
+<div class="panel dash-chart">
+  <div class="panel-head">
+    <h2><span class="panel-icon">📋</span> Évolution des commandes</h2>
+    <label class="periode-select">
+      <span aria-hidden="true">📅</span>
+      <select id="evolutionPeriode" aria-label="Période">
+        <option value="semaine" selected>Cette semaine</option>
+        <option value="semaine_passee">Semaine passée</option>
+        <option value="mois">Ce mois-ci</option>
+        <option value="mois_passe">Mois passé</option>
+      </select>
+    </label>
   </div>
+  <div style="position: relative; height: 340px; width: 100%;">
+    <canvas id="graphEvolution"></canvas>
+  </div>
+</div>
+
+{{ evolution_data|json_script:"evolution-data" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const donnees = JSON.parse(document.getElementById("evolution-data").textContent);
+    const select = document.getElementById("evolutionPeriode");
+    const ctx = document.getElementById("graphEvolution").getContext("2d");
+    const initial = donnees[select.value];
+
+    const graph = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: initial.labels,
+        datasets: [{
+          label: "Commandes",
+          data: initial.valeurs,
+          borderColor: "#2F80ED",
+          backgroundColor: "rgba(47, 128, 237, 0.10)",
+          borderWidth: 2,
+          tension: 0.4,
+          fill: true,
+          pointRadius: 4,
+          pointBackgroundColor: "#2F80ED",
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { autoSkip: true, maxTicksLimit: 12 } },
+          y: { beginAtZero: true, ticks: { precision: 0 } },
+        },
+      },
+    });
+
+    select.addEventListener("change", function () {
+      const d = donnees[select.value];
+      graph.data.labels = d.labels;
+      graph.data.datasets[0].data = d.valeurs;
+      graph.update();
+    });
+  });
+</script>
+
+<!-- FIN DE L'INTEGRATION -->
+
+{% if top_produits %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    new Chart(document.getElementById("graphTop"), {
+      type: "doughnut",
+      data: {
+        labels: [{% for p in top_produits %}"{{ p.produit__nom|escapejs }}",{% endfor %}{% if autres_pourcentage %}"Autres"{% endif %}],
+        datasets: [{
+          data: [{% for p in top_produits %}{{ p.pourcentage }},{% endfor %}{% if autres_pourcentage %}{{ autres_pourcentage }}{% endif %}],
+          backgroundColor: ["#2F80ED", "#4B4B4B", "#F2994A", "#9B51E0", "#14B8A6", "#27AE60"],
+          borderWidth: 0,
+        }],
+      },
+      options: { plugins: { legend: { display: false } }, cutout: "68%" },
+    });
+  });
+</script>
+{% endif %}
+
+
 
   <div class="panel dash-top">
     <div class="panel-head">
@@ -118,22 +182,6 @@
     {% endif %}
   </div>
 
-  <div class="panel dash-abonnement">
-    <div class="panel-head">
-      <h2><span class="panel-icon">👑</span> Statut de votre abonnement</h2>
-    </div>
-    {% if abonnement %}
-      <span class="badge {% if abonnement.actif %}badge-oui{% else %}badge-non{% endif %}">{% if abonnement.actif %}Actif{% else %}Inactif{% endif %}</span>
-      <p class="abo-type">Abonnement {{ abonnement.get_type_abonnement_display }}</p>
-      <p class="abo-date">Date d'expiration : {{ abonnement.date_expiration|date:"d/m/Y" }}</p>
-      <div class="progress-bar"><div class="progress-bar-fill" style="width: {{ abonnement_progression }}%;"></div></div>
-      <p class="abo-jours">{{ abonnement_jours_restants }} jours restants</p>
-      <a href="{% url 'front_admin:statistiques' %}" class="btn btn-primary" style="width:100%; justify-content:center;">Voir les détails</a>
-    {% else %}
-      <p>Aucun abonnement actif pour le moment.</p>
-      <a href="{% url 'front_admin:restaurant' %}" class="btn btn-primary" style="width:100%; justify-content:center;">Gérer mon abonnement</a>
-    {% endif %}
-  </div>
 </div>
 
 <!-- Commandes récentes -->
@@ -188,7 +236,6 @@
 
 
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
 <style>
   .page-lead { margin-top: -10px; }
   .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-bottom: 22px; }
@@ -207,7 +254,9 @@
   .kpi-icon-indigo { background: #4C51BF; }
   .kpi-icon-pink { background: #EB5757; }
 
-  .dash-row { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 18px; align-items: stretch; }
+  /* Le contenu occupe toute la largeur (comme la page Produits) */
+  .app-content:has(.dash-row) { max-width: none; }
+  .dash-row { display: grid; grid-template-columns: 2fr 1fr; gap: 18px; align-items: stretch; }
   @media (max-width: 1100px) { .dash-row { grid-template-columns: 1fr; } }
   .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .panel-head h2 { font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 8px; }
@@ -247,106 +296,17 @@
   .commande-carte { border: 1px solid var(--color-line); border-radius: 6px; padding: 12px 14px; margin-bottom: 10px; background: #FFFFFF; }
   .commande-carte h3 { font-size: 0.95rem; margin: 0 0 6px; }
   .commande-carte ul { list-style: none; padding: 0; margin: 0 0 10px; font-size: 0.85rem; color: var(--color-ink-soft); }
+
+  .dash-chart { background: #fff; }
+  .periode-select { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--color-ink-soft); }
+  .periode-select select { border: 0; background: transparent; font: inherit; color: var(--color-ink); cursor: pointer; outline: none; }
 </style>
 
-<script>
-  // Graphique "Évolution des commandes" (données calculées côté serveur)
-  new Chart(document.getElementById("graphEvolution"), {
-    type: "line",
-    data: {
-      labels: {{ evolution_labels|safe }},
-      datasets: [{
-        data: {{ evolution_valeurs|safe }},
-        borderColor: "#2F80ED",
-        backgroundColor: "rgba(47,128,237,0.12)",
-        fill: true,
-        tension: 0.35,
-        pointRadius: 4,
-        pointBackgroundColor: "#2F80ED",
-      }],
-    },
-    options: {
-      plugins: { legend: { display: false } },
-      scales: { y: { beginAtZero: true, ticks: { stepSize: 5 } } },
-    },
-  });
 
-  {% if top_produits %}
-  // Graphique "Produits les plus vendus"
-  new Chart(document.getElementById("graphTop"), {
-    type: "doughnut",
-    data: {
-      labels: [{% for p in top_produits %}"{{ p.produit__nom|escapejs }}",{% endfor %}{% if autres_pourcentage %}"Autres"{% endif %}],
-      datasets: [{
-        data: [{% for p in top_produits %}{{ p.pourcentage }},{% endfor %}{% if autres_pourcentage %}{{ autres_pourcentage }}{% endif %}],
-        backgroundColor: ["#2F80ED", "#4B4B4B", "#F2994A", "#9B51E0", "#14B8A6", "#27AE60"],
-        borderWidth: 0,
-      }],
-    },
-    options: { plugins: { legend: { display: false } }, cutout: "68%" },
-  });
-  {% endif %}
-</script>
 
-<script>
-// URL de base de l'API : à ajuster si vous incluez backend.urls sous un autre
-// préfixe que /api/ dans restaurantqrcode/urls.py
-const API_BASE = "/api/";
+<!-- ============================================================= -->
 
-function getCookie(name) {
-  const match = document.cookie.match('(^|;)\\s*' + name + '\\s*=\\s*([^;]+)');
-  return match ? match.pop() : '';
-}
 
-const PROCHAIN_STATUT = { EN_ATTENTE: "EN_PREPARATION", EN_PREPARATION: "SERVIE" };
-const LIBELLE_ACTION = { EN_ATTENTE: "Passer en préparation", EN_PREPARATION: "Marquer servie" };
 
-function carteCommande(commande) {
-  const lignes = commande.lignes.map(l => `<li>${l.quantite} × ${l.produit_nom}</li>`).join("");
-  const prochain = PROCHAIN_STATUT[commande.statut];
-  const bouton = prochain
-    ? `<button class="btn btn-outline btn-sm" data-id="${commande.id}" data-statut="${prochain}">${LIBELLE_ACTION[commande.statut]}</button>`
-    : `<span class="badge badge-oui">Payée : ${commande.est_payee ? "oui" : "non"}</span>`;
-  return `
-    <div class="commande-carte">
-      <h3>Table ${commande.numero_table} — ${commande.numero_commande}</h3>
-      <ul>${lignes}</ul>
-      ${bouton}
-    </div>`;
-}
 
-async function chargerCommandes() {
-  try {
-    const reponse = await fetch(`${API_BASE}admin/commandes/`, { credentials: "same-origin" });
-    if (!reponse.ok) throw new Error("Impossible de charger les commandes.");
-    const commandes = await reponse.json();
-
-    const parStatut = { EN_ATTENTE: [], EN_PREPARATION: [], SERVIE: [] };
-    commandes.forEach(c => { if (parStatut[c.statut]) parStatut[c.statut].push(c); });
-
-    document.getElementById("colonne-en-attente").innerHTML = parStatut.EN_ATTENTE.map(carteCommande).join("") || "<p>Aucune commande en attente.</p>";
-    document.getElementById("colonne-en-preparation").innerHTML = parStatut.EN_PREPARATION.map(carteCommande).join("") || "<p>Rien en préparation.</p>";
-    document.getElementById("colonne-servie").innerHTML = parStatut.SERVIE.slice(0, 10).map(carteCommande).join("") || "<p>Aucune commande servie récemment.</p>";
-
-    document.querySelectorAll("[data-statut]").forEach(bouton => {
-      bouton.addEventListener("click", () => changerStatut(bouton.dataset.id, bouton.dataset.statut));
-    });
-  } catch (erreur) {
-    document.getElementById("colonne-en-attente").innerHTML = `<p>${erreur.message}</p>`;
-  }
-}
-
-async function changerStatut(id, statut) {
-  await fetch(`${API_BASE}admin/commandes/${id}/statut/`, {
-    method: "PATCH",
-    credentials: "same-origin",
-    headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken") },
-    body: JSON.stringify({ statut }),
-  });
-  chargerCommandes();
-}
-
-chargerCommandes();
-setInterval(chargerCommandes, 15000);
-</script>
 {% endblock %}
