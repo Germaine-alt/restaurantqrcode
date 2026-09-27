@@ -13,6 +13,8 @@ urlpatterns = [
     # Admin (authentifié, isolé par restaurant)
     path("admin/commandes/", views.CommandesAdminListAPIView.as_view(), name="commandes-admin-list"),
     path("admin/commandes/<int:pk>/statut/", views.CommandeStatutUpdateAPIView.as_view(), name="commande-statut"),
+    path("admin/paiement/configurer/", views.RestaurantFedaPayConfigAPIView.as_view(), name="paiement-configurer"),
+    path("admin/abonnement/paiement/", views.AbonnementPaiementInitierAPIView.as_view(), name="abonnement-paiement"),
 
     # Paiement
     path("paiements/webhook/", views.PaiementWebhookAPIView.as_view(), name="paiement-webhook"),

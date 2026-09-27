@@ -1,17 +1,28 @@
 {% extends "client/base.html" %}
 {% block title %}Panier — {{ restaurant.nom }}{% endblock %}
-{% block nav_panier %}active{% endblock %}
+{% block body_class %}page-panier{% endblock %}
+
+{# Pas de header du restaurant ni de barre du bas sur cette page, comme sur la maquette #}
+{% block header %}
+<header class="page-topbar">
+  <button type="button" class="topbar-btn" onclick="history.back()" aria-label="Retour">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+  </button>
+  <h1>Mon panier</h1>
+  <button type="button" class="topbar-btn" id="btn-vider-panier" aria-label="Vider le panier" hidden>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+  </button>
+</header>
+{% endblock %}
+{% block bottom_nav %}{% endblock %}
 
 {% block content %}
-<div class="panier-entete">
-  <h2>Mon panier</h2>
-  <button type="button" class="icon-round" id="btn-vider-panier" aria-label="Vider le panier" hidden>
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-  </button>
-</div>
-
 <div class="panier-liste" id="panier-liste"></div>
-<p class="empty-state" id="panier-vide" hidden>Votre panier est vide. Retournez au menu pour ajouter des plats.</p>
+
+<div class="empty-state" id="panier-vide" hidden>
+  <p>Votre panier est vide. Retournez au menu pour ajouter des plats.</p>
+  <a class="btn-ajouter-panier panier-btn-menu" href="{% url 'client:menu' table.token %}">Voir le menu</a>
+</div>
 
 <div class="panier-recap" id="panier-recap" hidden>
   <div class="panier-recap-ligne"><span>Sous-total</span><span id="panier-sous-total">0 FCFA</span></div>
@@ -25,9 +36,6 @@
     <label class="mode-paiement-carte">
       <input type="radio" name="mode_paiement" value="MOBILE_MONEY" checked>
       <span class="mode-paiement-check"></span>
-      <span class="mode-paiement-icone">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
-      </span>
       <span class="mode-paiement-corps">
         <strong>Mobile Money</strong>
         <span class="mode-paiement-badges">
@@ -40,7 +48,7 @@
       <input type="radio" name="mode_paiement" value="TABLE">
       <span class="mode-paiement-check"></span>
       <span class="mode-paiement-icone">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
       </span>
       <span class="mode-paiement-corps"><strong>Paiement à table</strong></span>
     </label>
@@ -49,7 +57,7 @@
   <button type="button" class="btn-ajouter-panier" id="btn-valider-commande" style="margin-bottom:0;">
     Valider la commande
   </button>
-  <p id="panier-erreur" style="color:var(--accent); font-size:0.85rem; margin-top:8px;" hidden></p>
+  <p id="panier-erreur" style="color:#DC2626; font-size:0.85rem; margin-top:8px;" hidden></p>
 </div>
 {% endblock %}
 
@@ -86,25 +94,21 @@
           ? `<img class="panier-carte-image" src="${ligne.image}" alt="${ligne.nom}">`
           : `<div class="panier-carte-image"></div>`}
         <div class="panier-carte-corps">
-          <div class="panier-carte-haut">
-            <div>
-              <h3>${ligne.nom}</h3>
-              <span class="panier-carte-prix">
-                ${ligne.prix_original && ligne.prix_original > ligne.prix
-                  ? `<span class="produit-prix-original">${formaterPrix(ligne.prix_original)}</span> ${formaterPrix(ligne.prix)}`
-                  : formaterPrix(ligne.prix)}
-              </span>
-            </div>
-            <button type="button" class="panier-carte-suppr" data-suppr-id="${ligne.produit_id}" aria-label="Retirer ${ligne.nom}">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-            </button>
-          </div>
-          <div class="quantite-stepper" style="margin-bottom:0;">
-            <button type="button" data-action="moins" data-id="${ligne.produit_id}">−</button>
+          <h3>${ligne.nom}</h3>
+          <span class="panier-carte-prix">
+            ${ligne.prix_original && ligne.prix_original > ligne.prix
+              ? `<span class="produit-prix-original">${formaterPrix(ligne.prix_original)}</span> ${formaterPrix(ligne.prix)}`
+              : formaterPrix(ligne.prix)}
+          </span>
+          <div class="quantite-stepper quantite-stepper--flat">
+            <button type="button" data-action="moins" data-id="${ligne.produit_id}" aria-label="Diminuer la quantité">−</button>
             <span>${ligne.quantite}</span>
-            <button type="button" data-action="plus" data-id="${ligne.produit_id}">+</button>
+            <button type="button" data-action="plus" data-id="${ligne.produit_id}" aria-label="Augmenter la quantité">+</button>
           </div>
         </div>
+        <button type="button" class="panier-carte-suppr" data-suppr-id="${ligne.produit_id}" aria-label="Retirer ${ligne.nom}">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
       </div>
     `).join("");
 
@@ -155,40 +159,37 @@
 
       if (!reponse.ok) {
         const detail = await reponse.json().catch(() => ({}));
-        throw new Error(detail.lignes ? detail.lignes[0] : "Impossible d'envoyer la commande. Réessayez.");
+        throw new Error(
+          detail.detail || (detail.lignes ? detail.lignes[0] : "Impossible d'envoyer la commande. Réessayez.")
+        );
       }
 
       const commande = await reponse.json();
 
-Panier.ajouterCommande(commande.numero_commande);
-Panier.vider();
+      Panier.ajouterCommande(commande.numero_commande);
+      Panier.enregistrerDerniereCommande({
+        numero_commande: commande.numero_commande,
+        mode_paiement: modePaiement,
+        // adapte le nom du champ à ton serializer ; sinon on prend l'heure actuelle
+        date: commande.date_creation || commande.created_at || new Date().toISOString(),
+      });
+      Panier.vider();
 
-if (modePaiement === "MOBILE_MONEY") {
+      // Mobile Money : redirection vers la page de paiement FedaPay si le
+      // backend en a fourni une (cf. CommandeCreateAPIView / fedapay_client.py).
+      if (modePaiement === "MOBILE_MONEY") {
+        const paymentUrl = commande.paiement?.url_paiement;
+        if (paymentUrl) {
+          window.location.href = paymentUrl;
+          return;
+        }
+        // Le restaurant n'a pas encore configuré FedaPay, ou l'API n'a pas
+        // renvoyé de lien : on ne bloque pas le client, on le renvoie quand
+        // même vers la confirmation (le paiement restera "en attente" côté
+        // admin, à traiter manuellement).
+      }
 
-  const paygate = commande.paiement?.paygate;
-
-  /*
-   * Le format exact de la réponse dépend du guide PayGate.
-   * Nous récupérerons ensuite l'URL de paiement exacte.
-   */
-
-  const paymentUrl =
-    paygate?.payment_url ||
-    paygate?.url ||
-    paygate?.redirect_url;
-
-  if (paymentUrl) {
-    window.location.href = paymentUrl;
-    return;
-  }
-
-  window.location.href =
-    "{% url 'client:suivi' table.token %}";
-}
-
-window.location.href =
-  "{% url 'client:suivi' table.token %}";
-      
+      window.location.href = "{% url 'client:confirmation' table.token %}";
 
     } catch (erreur) {
       erreurEl.textContent = erreur.message;

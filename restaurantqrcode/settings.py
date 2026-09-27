@@ -12,21 +12,21 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Charge les variables du fichier .env AVANT de les lire ci-dessous.
+# Doit venir après la définition de BASE_DIR (utilisé pour localiser le .env).
+load_dotenv(BASE_DIR / ".env")
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-f@s4f(1m802ibe3cdw2aqg2(v&!6*j4%jgyxwvprfbdb&xm)74'
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
-
-ALLOWED_HOSTS = []
+# Ne jamais remettre de valeur en dur ici : uniquement via DJANGO_SECRET_KEY.
 
 
 # Application definition
@@ -71,6 +71,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
 
                 'front_super_admin.utils.notifications_super_admin',
+                "front_admin.utils.notifications_commandes",
 
             ],
         },
@@ -79,6 +80,12 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'restaurantqrcode.wsgi.application'
 
+SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = os.getenv("DJANGO_DEBUG", "false").lower() == "true"
+
+ALLOWED_HOSTS = [h for h in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
 
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
@@ -86,11 +93,11 @@ WSGI_APPLICATION = 'restaurantqrcode.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'restaurantqrcode',       
-        'USER': 'root',             
-        'PASSWORD': '92583865',     
-        'HOST': 'localhost',        
-        'PORT': '3306',  
+        'NAME': os.environ["DB_NAME"],
+        'USER': os.environ["DB_USER"],
+        'PASSWORD': os.environ["DB_PASSWORD"],
+        'HOST': os.getenv("DB_HOST", "localhost"),
+        'PORT': os.getenv("DB_PORT", "3306"),
     }
 }
 
@@ -143,9 +150,9 @@ EMAIL_BACKEND = os.getenv(
 EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
 EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "true").lower() == "true"
-EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "germainetchalla@gmail.com")
-EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "acdh fiqx dcan efsj")
-CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", "germainetchalla@gmail.com")
+EMAIL_HOST_USER = os.environ["EMAIL_HOST_USER"]
+EMAIL_HOST_PASSWORD = os.environ["EMAIL_HOST_PASSWORD"]
+CONTACT_EMAIL = os.getenv("CONTACT_EMAIL", EMAIL_HOST_USER)
 
 
 # Default primary key field type
@@ -155,32 +162,21 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
 # ---------------------------------------------------------------------------
-# PAYGATE
+# FedaPay
 # ---------------------------------------------------------------------------
+# Compte de LA PLATEFORME : reçoit uniquement le paiement des abonnements
+# restaurant. Les paiements de commandes clients utilisent la clé PROPRE à
+# chaque restaurant (stockée chiffrée sur Restaurant, jamais ici).
+FEDAPAY_SECRET_KEY = os.environ["FEDAPAY_SECRET_KEY"]
+FEDAPAY_ENV = os.getenv("FEDAPAY_ENV", "sandbox")  # "sandbox" ou "live"
 
-PAYGATE_API_URL = os.getenv(
-    "PAYGATE_API_URL",
-    ""
-)
+# Secret de l'endpoint webhook créé sur LE COMPTE DE LA PLATEFORME dans son
+# dashboard FedaPay (Webhooks > New webhook) - PAS l'URL du webhook elle-même,
+# le secret que FedaPay génère une fois le webhook créé (ex: wh_sandbox_...).
+FEDAPAY_WEBHOOK_SECRET = os.environ["FEDAPAY_WEBHOOK_SECRET"]
 
-PAYGATE_AUTH_TOKEN = os.getenv(
-    "PAYGATE_AUTH_TOKEN",
-    ""
-)
-
-PAYGATE_MERCHANT_ID = os.getenv(
-    "PAYGATE_MERCHANT_ID",
-    ""
-)
-
-PAYGATE_RETURN_URL = os.getenv(
-    "PAYGATE_RETURN_URL",
-    ""
-)
-
-PAYGATE_CALLBACK_URL = os.getenv(
-    "PAYGATE_CALLBACK_URL",
-    ""
-)
-
-PAYGATE_TIMEOUT = int(os.getenv("PAYGATE_TIMEOUT", "30"))
+# Clé de chiffrement des clés FedaPay des restaurants (cf. crypto_utils.py).
+# À générer UNE SEULE FOIS et à ne plus jamais changer sans migrer les
+# valeurs déjà stockées :
+#   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+FEDAPAY_ENCRYPTION_KEY = os.environ["FEDAPAY_ENCRYPTION_KEY"]

@@ -1,90 +1,345 @@
 {% extends "front_admin/base.html" %}
+{% load humanize %}
 {% block title %}Commandes — MenuKlik{% endblock %}
 {% block page_title %}Commandes{% endblock %}
 {% block nav_commandes %}active{% endblock %}
 
 {% block content %}
-<div class="page-head">
-  <p style="margin:0;">Suivez et gérez toutes les commandes. Pour le changement de statut en un clic sans rechargement, utilisez le <a href="{% url 'front_admin:tableau_de_bord' %}">tableau de bord</a>.</p>
-</div>
+<div class="commandes-page">
 
-<div class="panel-grid">
-  <div class="stat-card"><span class="stat-label">Total commandes</span><span class="stat-value">{{ total_commandes }}</span></div>
-  <div class="stat-card"><span class="stat-label">En attente</span><span class="stat-value">{{ nombre_en_attente }}</span></div>
-  <div class="stat-card"><span class="stat-label">En préparation</span><span class="stat-value">{{ nombre_en_preparation }}</span></div>
-  <div class="stat-card"><span class="stat-label">Servies</span><span class="stat-value">{{ nombre_servies }}</span></div>
-  <div class="stat-card"><span class="stat-label">Payées</span><span class="stat-value">{{ nombre_payees }}</span></div>
-</div>
-
-<div class="panel" style="margin-bottom: 16px;">
-  <form method="get" style="display:flex; gap:12px; align-items:end; flex-wrap:wrap;">
-    <div class="field" style="margin-bottom:0;">
-      <label for="statut">Statut</label>
-      <select name="statut" id="statut">
-        <option value="">Tous</option>
-        {% for valeur, libelle in statuts %}
-          <option value="{{ valeur }}" {% if statut_actif == valeur %}selected{% endif %}>{{ libelle }}</option>
-        {% endfor %}
-      </select>
+  <div class="cmd-head">
+    <svg class="cmd-head-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
+    <div>
+      <h1>Commandes</h1>
+      <p>Suivez et gérez toutes les commandes de votre restaurant.</p>
     </div>
-    <div class="field" style="margin-bottom:0;">
-      <label for="table">Table</label>
-      <select name="table" id="table">
-        <option value="">Toutes</option>
-        {% for table in tables %}
-          <option value="{{ table.id }}" {% if table_active == table.id|stringformat:"s" %}selected{% endif %}>Table {{ table.numero }}</option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="field" style="margin-bottom:0; flex:1; min-width:200px;">
-      <label for="q">Recherche</label>
-      <input type="text" name="q" id="q" value="{{ recherche }}" placeholder="N° commande, table...">
-    </div>
-    <button type="submit" class="btn btn-outline btn-sm">Filtrer</button>
-  </form>
-</div>
-
-<table class="data-table">
-  <thead>
-    <tr>
-      <th>N° commande</th>
-      <th>Table</th>
-      <th>Produits</th>
-      <th>Montant</th>
-      <th>Statut</th>
-      <th>Payée</th>
-      <th>Heure</th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for commande in commandes %}
-      <tr>
-        <td>{{ commande.numero_commande }}</td>
-        <td>{{ commande.table.numero }}</td>
-        <td>
-          {% for ligne in commande.lignes.all %}{{ ligne.quantite }}× {{ ligne.produit.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}
-        </td>
-        <td>{{ commande.montant_total|floatformat:0 }} FCFA</td>
-        <td><span class="badge badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span></td>
-        <td><span class="badge badge-{% if commande.est_payee %}oui{% else %}non{% endif %}">{% if commande.est_payee %}Oui{% else %}Non{% endif %}</span></td>
-        <td>{{ commande.date_commande|date:"d/m/Y H:i" }}</td>
-        <td><a href="{% url 'front_admin:commande_detail' commande.pk %}" class="btn btn-outline btn-sm">Voir</a></td>
-      </tr>
-    {% empty %}
-      <tr class="empty-row"><td colspan="8">Aucune commande pour l'instant.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
-
-{% if page_obj.has_other_pages %}
-  <div style="margin-top:16px; display:flex; gap:10px;">
-    {% if page_obj.has_previous %}
-      <a class="btn btn-outline btn-sm" href="?page={{ page_obj.previous_page_number }}{% if statut_actif %}&statut={{ statut_actif }}{% endif %}{% if table_active %}&table={{ table_active }}{% endif %}{% if recherche %}&q={{ recherche }}{% endif %}">Précédent</a>
-    {% endif %}
-    {% if page_obj.has_next %}
-      <a class="btn btn-outline btn-sm" href="?page={{ page_obj.next_page_number }}{% if statut_actif %}&statut={{ statut_actif }}{% endif %}{% if table_active %}&table={{ table_active }}{% endif %}{% if recherche %}&q={{ recherche }}{% endif %}">Suivant</a>
-    {% endif %}
   </div>
-{% endif %}
+
+  <div class="cmd-layout">
+    <div class="cmd-main">
+
+      <!-- Cartes de synthèse -->
+      <div class="cmd-stats">
+        <div class="cmd-stat cmd-stat--total">
+          <span class="cmd-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span>
+          <span class="cmd-stat-label">Total commandes</span>
+          <span class="cmd-stat-value">{{ total_commandes }}</span>
+          <span class="cmd-stat-foot">toutes périodes</span>
+        </div>
+
+        <div class="cmd-stat cmd-stat--orange">
+          <span class="cmd-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          <span class="cmd-stat-label">En attente</span>
+          <span class="cmd-stat-value">{{ nombre_en_attente }}</span>
+          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_en_attente total_commandes 100 %}%</span> à traiter</span>
+        </div>
+
+        <div class="cmd-stat cmd-stat--blue">
+          <span class="cmd-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></svg></span>
+          <span class="cmd-stat-label">En préparation</span>
+          <span class="cmd-stat-value">{{ nombre_en_preparation }}</span>
+          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_en_preparation total_commandes 100 %}%</span> en cours</span>
+        </div>
+
+        <div class="cmd-stat cmd-stat--green">
+          <span class="cmd-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="cmd-stat-label">Servies</span>
+          <span class="cmd-stat-value">{{ nombre_servies }}</span>
+          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_servies total_commandes 100 %}%</span> prêtes à être payées</span>
+        </div>
+
+        <div class="cmd-stat cmd-stat--purple">
+          <span class="cmd-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></span>
+          <span class="cmd-stat-label">Payées</span>
+          <span class="cmd-stat-value">{{ nombre_payees }}</span>
+          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_payees total_commandes 100 %}%</span> encaissées</span>
+        </div>
+      </div>
+
+      <!-- Filtres + tableau -->
+      <div class="cmd-card">
+        <form method="get" class="cmd-filters">
+          <label class="cmd-select">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>
+            <select name="statut" id="statut" onchange="this.form.submit()" aria-label="Statut">
+              <option value="">Tous les statuts</option>
+              {% for valeur, libelle in statuts %}
+                <option value="{{ valeur }}" {% if statut_actif == valeur %}selected{% endif %}>{{ libelle }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <label class="cmd-select">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
+            <select name="table" id="table" onchange="this.form.submit()" aria-label="Table">
+              <option value="">Toutes les tables</option>
+              {% for table in tables %}
+                <option value="{{ table.id }}" {% if table_active == table.id|stringformat:"s" %}selected{% endif %}>Table {{ table.numero }}</option>
+              {% endfor %}
+            </select>
+          </label>
+
+          <div class="cmd-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" name="q" id="q" value="{{ recherche }}" placeholder="Rechercher (n° commande, client, table...)">
+          </div>
+
+          <button type="button" class="cmd-refresh" onclick="window.location.reload()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            Rafraîchir
+          </button>
+        </form>
+
+        <div class="cmd-table-wrap">
+          <table class="data-table cmd-table">
+            <thead>
+              <tr>
+                <th>N° commande</th>
+                <th>Table</th>
+                <th>Client</th>
+                <th>Produits</th>
+                <th>Montant</th>
+                <th>Statut</th>
+                <th>Heure</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for commande in commandes %}
+                <tr class="cmd-row" data-id="{{ commande.pk }}">
+                  <td class="cmd-num">
+                    <strong>#{{ commande.numero_commande }}</strong>
+                    <small>{{ commande.date_commande|date:"d M Y • H:i" }}</small>
+                  </td>
+                  <td><span class="cmd-tag">T{{ commande.table.numero }}</span></td>
+                  <td>
+  <div class="cmd-client">
+    <span class="cmd-avatar">{% if commande.nom_client %}{{ commande.nom_client|slice:":1"|upper }}{% else %}<svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>{% endif %}</span>
+    <div>
+      <strong>{{ commande.nom_client|default:"Client" }}</strong>
+      {% if commande.telephone_client %}<small>{{ commande.telephone_client }}</small>{% endif %}
+    </div>
+  </div>
+</td>
+                  <td>
+                    {% with lignes=commande.lignes.all %}
+                    <div class="cmd-produits">
+                      {% with premiere=lignes.0 %}
+                        {% if premiere.produit.image %}
+                          <img class="cmd-thumb" src="{{ premiere.produit.image.url }}" alt="">
+                        {% else %}
+                          <span class="cmd-thumb cmd-thumb--vide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>
+                        {% endif %}
+                      {% endwith %}
+                      <div class="cmd-produits-liste">
+                        {% for ligne in lignes|slice:":2" %}<span>{{ ligne.produit.nom }} (x{{ ligne.quantite }})</span>{% endfor %}
+                        {% if lignes|length > 2 %}<span>+{{ lignes|length|add:"-2" }} autres</span>{% endif %}
+                      </div>
+                    </div>
+                    {% endwith %}
+                  </td>
+                  <td class="cmd-montant">{{ commande.montant_total|default:0|floatformat:0|intcomma }} FCFA</td>
+                  <td>
+                    <div class="cmd-statuts">
+                      <span class="badge badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span>
+                      {% if commande.est_payee %}<span class="badge badge-payee">Payée</span>{% endif %}
+                    </div>
+                  </td>
+                  <td>{{ commande.date_commande|date:"H:i" }}</td>
+                  <td>
+                    <div class="cmd-actions">
+                      <a class="btn-voir" href="{% url 'front_admin:commande_detail' commande.pk %}" data-select="{{ commande.pk }}">Voir</a>
+                      <details class="row-menu">
+                        <summary aria-label="Plus d'actions">&#8942;</summary>
+                        <div class="row-menu-list">
+                          <a href="{% url 'front_admin:commande_detail' commande.pk %}">Voir le détail</a>
+                        </div>
+                      </details>
+                    </div>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr class="empty-row"><td colspan="8">Aucune commande pour l'instant.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if page_obj.paginator.count %}
+        <div class="table-footer">
+          <span>Affichage de {{ page_obj.start_index }} à {{ page_obj.end_index }} sur {{ page_obj.paginator.count }} commande{{ page_obj.paginator.count|pluralize }}</span>
+          {% if page_obj.has_other_pages %}
+          <div class="pagination">
+            {% if page_obj.has_previous %}
+              <a class="page-btn" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" aria-label="Page précédente">‹</a>
+            {% else %}
+              <span class="page-btn is-disabled">‹</span>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+              {% if num == page_obj.number %}
+                <span class="page-btn is-current">{{ num }}</span>
+              {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %}
+                <a class="page-btn" href="?page={{ num }}{% if querystring %}&{{ querystring }}{% endif %}">{{ num }}</a>
+              {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+              <a class="page-btn" href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" aria-label="Page suivante">›</a>
+            {% else %}
+              <span class="page-btn is-disabled">›</span>
+            {% endif %}
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Panneau de détail (rempli par le JS ci-dessous) -->
+    <aside class="cmd-side">
+      <div id="detail-panel" class="cmd-panel"></div>
+    </aside>
+  </div>
+
+  <!-- Contenu du panneau, un modèle par commande -->
+  {% for commande in commandes %}
+  <template id="detail-{{ commande.pk }}">
+    <div class="dp-head">
+      <h3>Commande {{ commande.numero_commande }}</h3>
+      <button type="button" class="dp-close" data-close aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="cmd-statuts">
+      <span class="badge badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span>
+      {% if commande.est_payee %}<span class="badge badge-payee">Payée</span>{% endif %}
+    </div>
+    <div class="dp-meta">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Table {{ commande.table.numero }}</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>{{ commande.date_commande|date:"H:i" }}</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>{{ commande.date_commande|date:"d M Y" }}</span>
+    </div>
+
+    <div class="dp-section">
+      <h4>Client</h4>
+      <div class="dp-client">
+        <span class="cmd-avatar cmd-avatar--lg">{% if commande.nom_client %}{{ commande.nom_client|slice:":1"|upper }}{% else %}<svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>{% endif %}</span>
+        <div>
+          <strong>{{ commande.nom_client|default:"Client" }}</strong>
+          <small>{{ commande.telephone_client|default:"Téléphone non renseigné" }}</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="dp-section">
+      <h4>Produits ({{ commande.lignes.all|length }})</h4>
+      <ul class="dp-produits">
+        {% for ligne in commande.lignes.all %}
+          <li>
+            {% if ligne.produit.image %}
+              <img class="cmd-thumb" src="{{ ligne.produit.image.url }}" alt="">
+            {% else %}
+              <span class="cmd-thumb cmd-thumb--vide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>
+            {% endif %}
+            <div class="dp-prod-info">
+              <strong>{{ ligne.produit.nom }}</strong>
+              <small>{{ ligne.prix_unitaire|floatformat:0|intcomma }} FCFA</small>
+            </div>
+            <span class="dp-qty">x{{ ligne.quantite }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="dp-section dp-total">
+      <span>Montant total</span>
+      <strong>{{ commande.montant_total|default:0|floatformat:0|intcomma }} FCFA</strong>
+    </div>
+
+    <div class="dp-actions">
+      {% if commande.statut == "EN_ATTENTE" %}
+        <form method="post" action="{% url 'front_admin:commande_changer_statut' commande.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="dp-btn dp-btn--blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></svg>
+            Marquer en préparation
+          </button>
+        </form>
+      {% elif commande.statut == "EN_PREPARATION" %}
+        <form method="post" action="{% url 'front_admin:commande_changer_statut' commande.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="dp-btn dp-btn--green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+            Marquer comme servie
+          </button>
+        </form>
+      {% endif %}
+
+      {% if commande.mode_paiement == "TABLE" and not commande.est_payee and commande.statut != "ANNULEE" %}
+        <form method="post" action="{% url 'front_admin:commande_encaisser' commande.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="dp-btn dp-btn--purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+            Encaisser
+          </button>
+        </form>
+      {% endif %}
+
+      <a class="dp-link" href="{% url 'front_admin:commande_detail' commande.pk %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+        Voir les détails
+      </a>
+    </div>
+  </template>
+  {% endfor %}
+
+</div>
+
+<script>
+  (function () {
+    const panel = document.getElementById("detail-panel");
+    const lignes = document.querySelectorAll(".cmd-row");
+
+    // Le panneau est masqué sur petit écran : "Voir" mène alors à la fiche
+    const panneauVisible = () => panel.offsetParent !== null;
+
+    function vider() {
+      panel.innerHTML = '<p class="dp-vide">Sélectionnez une commande pour voir son détail.</p>';
+      lignes.forEach((l) => l.classList.remove("is-selected"));
+    }
+
+    function selectionner(id) {
+      const modele = document.getElementById("detail-" + id);
+      if (!modele) return;
+      panel.innerHTML = "";
+      panel.appendChild(modele.content.cloneNode(true));
+      lignes.forEach((l) => l.classList.toggle("is-selected", l.dataset.id === id));
+      const fermer = panel.querySelector("[data-close]");
+      if (fermer) fermer.addEventListener("click", vider);
+    }
+
+    document.querySelectorAll("[data-select]").forEach((lien) => {
+      lien.addEventListener("click", (e) => {
+        if (!panneauVisible()) return;
+        e.preventDefault();
+        selectionner(lien.dataset.select);
+      });
+    });
+
+    lignes.forEach((ligne) => {
+      ligne.addEventListener("click", (e) => {
+        if (!panneauVisible() || e.target.closest("a, summary, .row-menu")) return;
+        selectionner(ligne.dataset.id);
+      });
+    });
+
+    // Ferme le menu ⋮ quand on clique ailleurs
+    document.addEventListener("click", (e) => {
+      document.querySelectorAll(".row-menu[open]").forEach((d) => {
+        if (!d.contains(e.target)) d.removeAttribute("open");
+      });
+    });
+
+    if (lignes.length) selectionner(lignes[0].dataset.id); else vider();
+  })();
+</script>
 {% endblock %}

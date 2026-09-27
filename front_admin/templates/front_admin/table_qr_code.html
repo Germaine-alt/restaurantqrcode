@@ -1,0 +1,316 @@
+{% extends "front_admin/base.html" %}
+{% block title %}Tables & QR codes — MenuKlik{% endblock %}
+{% block page_title %}Tables & QR codes{% endblock %}
+{% block nav_tables %}active{% endblock %}
+
+{% block content %}
+<div class="tables-qr-page">
+
+  <div class="page-head">
+    <div class="page-head-title">
+      <div class="page-icon tqr-page-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+      </div>
+      <div>
+        <h1>Tables &amp; QR codes</h1>
+        <p>Gérez vos tables et accédez aux QR codes pour permettre à vos clients de consulter le menu digital.</p>
+      </div>
+    </div>
+    <div class="page-head-actions">
+      <a class="btn btn-outline" href="{% url 'front_admin:tables_qr_pdf' %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+        Télécharger tous les QR codes (PDF)
+      </a>
+      
+      <button type="button" class="btn btn-primary" data-open="tables-dialog">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        
+        Ajouter des tables</button>
+    </div>
+  </div>
+
+  <div class="tqr-stats">
+    <div class="tqr-stat">
+      <span class="tqr-stat-icon tqr-icon-purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </span>
+      <div><strong>{{ total_tables }}</strong><span>Total des tables</span></div>
+    </div>
+    <div class="tqr-stat">
+      <span class="tqr-stat-icon tqr-icon-green">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+      <div><strong>{{ tables_libres }}</strong><span>Tables libres</span></div>
+    </div>
+    <div class="tqr-stat">
+      <span class="tqr-stat-icon tqr-icon-purple">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14.5" y="14.5" width="2.5" height="2.5"/><rect x="18.5" y="14.5" width="2.5" height="2.5"/><rect x="14.5" y="18.5" width="2.5" height="2.5"/><rect x="18.5" y="18.5" width="2.5" height="2.5"/></svg>
+      </span>
+      <div><strong>{{ qr_generes }}</strong><span>QR codes générés</span></div>
+    </div>
+    <div class="tqr-stat">
+      <span class="tqr-stat-icon tqr-icon-orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+      </span>
+      <div><strong>{{ qr_manquants }}</strong><span>QR codes manquants</span></div>
+    </div>
+  </div>
+
+  <div class="tqr-layout">
+    <div class="tqr-main">
+      <div class="tqr-list-head">
+        <h2>Liste des tables</h2>
+        <div class="tqr-list-filters">
+          <div class="filter-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="tqr-search" placeholder="Rechercher une table">
+          </div>
+          <select id="tqr-filter-statut">
+            <option value="toutes">Toutes</option>
+            <option value="LIBRE">Libres</option>
+            <option value="OCCUPEE">Occupées</option>
+          </select>
+        </div>
+      </div>
+
+      {% if tables %}
+        <div class="tqr-grid" id="tqr-grid">
+          {% for table in tables %}
+            <button type="button" class="tqr-card {% if forloop.first %}is-selected{% endif %}"
+                    data-table-target="table-detail-{{ table.pk }}"
+                    data-numero="{{ table.numero }}"
+                    data-statut="{{ table.statut }}">
+              <span class="tqr-card-number">{{ table.numero }}</span>
+              <span class="tqr-card-qr">
+                {% if table.qr_code %}
+                  <img src="{{ table.qr_code.url }}" alt="QR code table {{ table.numero }}">
+                {% else %}
+                  <span class="tqr-card-qr-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                  </span>
+                {% endif %}
+              </span>
+              <strong class="tqr-card-name">Table {{ table.numero }}</strong>
+              <span class="pill {% if table.statut == 'LIBRE' %}pill-green{% else %}pill-orange{% endif %}">
+                {{ table.get_statut_display }}
+              </span>
+              <span class="btn btn-outline btn-sm tqr-card-btn">Voir le QR code</span>
+            </button>
+          {% endfor %}
+        </div>
+
+<div class="tqr-footer">
+  <span class="tqr-count">
+    Affichage de {{ page_obj.start_index }} à {{ page_obj.end_index }}
+    sur {{ paginator.count }} table{{ paginator.count|pluralize }}
+  </span>
+
+  {% if page_obj.has_other_pages %}
+    <nav class="pagination" aria-label="Pagination des tables">
+      {% if page_obj.has_previous %}
+        <a class="page-btn" href="?page={{ page_obj.previous_page_number }}" aria-label="Page précédente">&#8249;</a>
+      {% else %}
+        <span class="page-btn is-disabled">&#8249;</span>
+      {% endif %}
+
+      {% for n in page_range %}
+        {% if n == paginator.ELLIPSIS %}
+          <span class="page-btn is-disabled">…</span>
+        {% elif n == page_obj.number %}
+          <span class="page-btn is-current">{{ n }}</span>
+        {% else %}
+          <a class="page-btn" href="?page={{ n }}">{{ n }}</a>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+        <a class="page-btn" href="?page={{ page_obj.next_page_number }}" aria-label="Page suivante">&#8250;</a>
+      {% else %}
+        <span class="page-btn is-disabled">&#8250;</span>
+      {% endif %}
+    </nav>
+  {% endif %}
+</div>      
+      
+      
+      
+      
+        {% else %}
+        <div class="tqr-empty">
+          <p>Aucune table pour l'instant.</p>
+        <button type="button" class="btn btn-primary" data-open="tables-dialog">Ajouter des tables</button>        </div>
+      {% endif %}
+    </div>
+
+    {% if tables %}
+      <aside class="tqr-side">
+        <div class="tqr-detail-stack">
+          {% for table in tables %}
+            <div class="tqr-detail {% if forloop.first %}is-active{% endif %}" id="table-detail-{{ table.pk }}">
+              <h3>Table {{ table.numero }}</h3>
+
+              <div class="tqr-detail-qr">
+                {% if table.qr_code %}
+                  <img src="{{ table.qr_code.url }}" alt="QR code table {{ table.numero }}">
+                {% else %}
+                  <div class="tqr-detail-qr-empty">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                    <span>QR code non généré</span>
+                  </div>
+                {% endif %}
+              </div>
+
+              <span class="pill {% if table.statut == 'LIBRE' %}pill-green{% else %}pill-orange{% endif %} tqr-detail-badge">
+                {{ table.get_statut_display }}
+              </span>
+              <p class="tqr-detail-hint">Scannez ce QR code pour accéder au menu</p>
+
+              <div class="tqr-detail-info">
+                <div class="tqr-detail-info-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 3"/></svg>
+                  Détails de la table
+                </div>
+                <div class="tqr-detail-row"><span>Numéro de table</span><strong>{{ table.numero }}</strong></div>
+                <div class="tqr-detail-row"><span>Statut</span><strong>{{ table.get_statut_display }}</strong></div>
+              </div>
+
+              <div class="tqr-detail-actions">
+                <div class="tqr-detail-actions-title">Actions</div>
+                {% if table.qr_code %}
+                  <a class="btn btn-primary btn-block" href="{{ table.qr_code.url }}" download>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                    Télécharger le QR code
+                  </a>
+                {% endif %}
+                <button type="button" class="btn btn-outline btn-block tqr-copy-link" data-lien="{{ table.lien_menu }}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.5"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07L12.5 19.5"/></svg>
+                  Copier le lien du menu
+                </button>
+                <a class="btn btn-outline btn-block" href="{% url 'front_admin:restaurant' %}#tables">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  Gérer les tables
+                </a>
+              </div>
+
+              <p class="tqr-detail-note">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+                Le QR code permet à vos clients de consulter le menu digital directement depuis leur téléphone.
+              </p>
+            </div>
+          {% endfor %}
+        </div>
+      </aside>
+    {% endif %}
+  </div>
+</div>
+
+
+<dialog id="tables-dialog" class="category-modal produit-modal tqr-modal">
+  <div class="modal-header">
+    <div class="page-icon tqr-page-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+      </svg>
+    </div>
+    <div class="modal-header-text">
+      <h2>Nombre de tables</h2>
+      <p>Indiquez le nombre total de tables de votre restaurant.</p>
+    </div>
+    <button type="button" class="modal-close" data-close aria-label="Fermer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="formulaire" value="tables">
+    <div class="field">
+      <label for="{{ table_count_form.nombre_tables.id_for_label }}">Nombre total de tables</label>
+      {{ table_count_form.nombre_tables }}
+      {{ table_count_form.nombre_tables.errors }}
+      <p class="switch-hint">Les nouvelles tables sont créées avec leur QR code. Pour en retirer, supprimez-les une à une.</p>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-outline" data-close>Annuler</button>
+      <button type="submit" class="btn btn-primary">Mettre à jour</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+  (function () {
+    var dialog = document.getElementById("tables-dialog");
+    if (!dialog) return;
+
+    document.querySelectorAll('[data-open="tables-dialog"]').forEach(function (btn) {
+      btn.addEventListener("click", function () { dialog.showModal(); });
+    });
+    dialog.querySelectorAll("[data-close]").forEach(function (btn) {
+      btn.addEventListener("click", function () { dialog.close(); });
+    });
+    // clic sur le fond sombre = fermeture
+    dialog.addEventListener("click", function (e) {
+      if (e.target === dialog) dialog.close();
+    });
+
+    {% if show_tables_modal %}
+    dialog.showModal();
+    {% endif %}
+  })();
+</script>
+
+
+
+
+<script>
+  (function () {
+    var grid = document.getElementById("tqr-grid");
+    if (!grid) return;
+    var cards = grid.querySelectorAll(".tqr-card");
+    var panels = document.querySelectorAll(".tqr-detail");
+
+    cards.forEach(function (card) {
+      card.addEventListener("click", function () {
+        cards.forEach(function (c) { c.classList.remove("is-selected"); });
+        card.classList.add("is-selected");
+        var targetId = card.getAttribute("data-table-target");
+        panels.forEach(function (p) { p.classList.toggle("is-active", p.id === targetId); });
+        var side = document.querySelector(".tqr-side");
+        if (side && window.innerWidth < 1150) side.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    var search = document.getElementById("tqr-search");
+    var filtreStatut = document.getElementById("tqr-filter-statut");
+    var appliquerFiltres = function () {
+      var texte = (search.value || "").trim().toLowerCase();
+      var statut = filtreStatut.value;
+      cards.forEach(function (card) {
+        var numero = (card.getAttribute("data-numero") || "").toLowerCase();
+        var matchTexte = !texte || numero.indexOf(texte) !== -1 || ("table " + numero).indexOf(texte) !== -1;
+        var matchStatut = statut === "toutes" || card.getAttribute("data-statut") === statut;
+        card.style.display = matchTexte && matchStatut ? "" : "none";
+      });
+    };
+    if (search) search.addEventListener("input", appliquerFiltres);
+    if (filtreStatut) filtreStatut.addEventListener("change", appliquerFiltres);
+
+    document.querySelectorAll(".tqr-copy-link").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var lien = btn.getAttribute("data-lien");
+        if (!lien) return;
+        navigator.clipboard.writeText(lien).then(function () {
+          var texteOriginal = btn.innerHTML;
+          btn.innerHTML = "Lien copié !";
+          setTimeout(function () { btn.innerHTML = texteOriginal; }, 1600);
+        });
+      });
+    });
+  })();
+</script>
+{% endblock %}

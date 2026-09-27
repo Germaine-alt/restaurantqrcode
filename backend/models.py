@@ -59,6 +59,43 @@ class Restaurant(models.Model):
     actif = models.BooleanField(default=False)  # activé par le super admin
     date_creation = models.DateTimeField(auto_now_add=True)
 
+    # -----------------------------------------------------------------
+    # Paiement en ligne des commandes clients (FedaPay)
+    # -----------------------------------------------------------------
+    # Modèle économique : l'abonnement est payé par le restaurant à LA
+    # PLATEFORME (via le compte FedaPay de la plateforme, cf. settings).
+    # La commande, elle, est payée par le client final DIRECTEMENT au
+    # restaurant : la plateforme ne prend aucune commission dessus. Pour que
+    # l'argent aille bien sur le compte du restaurant et jamais sur celui de
+    # la plateforme, chaque restaurant doit renseigner sa PROPRE clé secrète
+    # FedaPay (créée depuis son propre compte FedaPay, indépendant de celui
+    # de la plateforme) - un peu comme on renseignerait une clé API Stripe
+    # "Connect" dans un dashboard marchand. Chiffrées en base, jamais en
+    # clair (cf. crypto_utils.py) ; ne pas exposer ces champs bruts dans un
+    # serializer/formulaire consultable, seulement en écriture.
+    fedapay_cle_secrete_chiffree = models.BinaryField(blank=True, null=True)
+    fedapay_secret_webhook_chiffre = models.BinaryField(blank=True, null=True)
+    fedapay_configure_le = models.DateTimeField(null=True, blank=True)
+
+    def peut_recevoir_paiements_en_ligne(self):
+        return bool(self.fedapay_cle_secrete_chiffree)
+
+    def get_fedapay_cle_secrete(self):
+        from .crypto_utils import dechiffrer
+        return dechiffrer(self.fedapay_cle_secrete_chiffree)
+
+    def set_fedapay_cle_secrete(self, valeur_claire):
+        from .crypto_utils import chiffrer
+        self.fedapay_cle_secrete_chiffree = chiffrer(valeur_claire)
+
+    def get_fedapay_secret_webhook(self):
+        from .crypto_utils import dechiffrer
+        return dechiffrer(self.fedapay_secret_webhook_chiffre)
+
+    def set_fedapay_secret_webhook(self, valeur_claire):
+        from .crypto_utils import chiffrer
+        self.fedapay_secret_webhook_chiffre = chiffrer(valeur_claire)
+
     def __str__(self):
         return self.nom
 
@@ -217,6 +254,10 @@ class Produit(models.Model):
     promo_debut = models.DateTimeField(null=True, blank=True)
     promo_fin = models.DateTimeField(null=True, blank=True)
 
+    ingredients = models.CharField(max_length=255, blank=True)
+    date_creation = models.DateTimeField(auto_now_add=True, null=True, editable=False)
+    date_modification = models.DateTimeField(auto_now=True, null=True, editable=False)
+
     class Meta:
         ordering = ["ordre", "nom"]
 
@@ -249,6 +290,53 @@ class Produit(models.Model):
             )
 
 
+class ProduitPhoto(models.Model):
+    """
+    Galerie de photos supplémentaires pour un produit (fiche détail admin).
+    Distincte de Produit.image, qui reste la photo principale.
+    """
+    produit = models.ForeignKey(
+        Produit, on_delete=models.CASCADE, related_name="galerie"
+    )
+    image = models.ImageField(upload_to="produits/galerie/")
+    ordre = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["ordre", "id"]
+
+    def __str__(self):
+        return f"Photo {self.pk} - {self.produit}"
+
+
+class ProduitHistorique(models.Model):
+    """
+    Historique des modifications d'un produit (encart "Historique des
+    modifications"). Alimenté depuis les vues : création, changement de
+    prix/promo, changement de disponibilité.
+    """
+    class TypeEvenement(models.TextChoices):
+        CREATION = "CREATION", "Création"
+        PRIX = "PRIX", "Prix"
+        STATUT = "STATUT", "Statut"
+        AUTRE = "AUTRE", "Autre"
+
+    produit = models.ForeignKey(
+        Produit, on_delete=models.CASCADE, related_name="historique"
+    )
+    texte = models.CharField(max_length=255)
+    type_evenement = models.CharField(
+        max_length=20, choices=TypeEvenement.choices, default=TypeEvenement.AUTRE
+    )
+    date = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-date"]
+        verbose_name = "Historique de produit"
+        verbose_name_plural = "Historiques de produit"
+
+    def __str__(self):
+        return f"{self.produit} - {self.texte}"
+
 # ---------------------------------------------------------------------------
 # Commandes
 # ---------------------------------------------------------------------------
@@ -258,6 +346,7 @@ class Commande(models.Model):
         EN_ATTENTE = "EN_ATTENTE", "En attente"
         EN_PREPARATION = "EN_PREPARATION", "En préparation"
         SERVIE = "SERVIE", "Servie"
+        ANNULEE = "ANNULEE", "Annulée"
 
     class ModePaiement(models.TextChoices):
         MOBILE_MONEY = "MOBILE_MONEY", "Paiement mobile"
@@ -283,6 +372,8 @@ class Commande(models.Model):
     # est_payee (bool) retiré : le paiement est tracé exclusivement via le modèle
     # Paiement, pour n'avoir qu'une seule source de vérité (cf. propriété ci-dessous)
     date_commande = models.DateTimeField(auto_now_add=True)
+    date_preparation = models.DateTimeField(null=True, blank=True, editable=False)
+    date_service = models.DateTimeField(null=True, blank=True, editable=False)
 
     class Meta:
         ordering = ["-date_commande"]
@@ -303,6 +394,22 @@ class Commande(models.Model):
             raise ValidationError(
                 "La table doit appartenir au même restaurant que la commande."
             )
+
+
+    def save(self, *args, **kwargs):
+        maintenant = timezone.now()
+        champs_modifies = []
+        if self.statut == self.Statut.EN_PREPARATION and not self.date_preparation:
+            self.date_preparation = maintenant
+            champs_modifies.append("date_preparation")
+        if self.statut == self.Statut.SERVIE and not self.date_service:
+            self.date_service = maintenant
+            champs_modifies.append("date_service")
+
+        # Si save(update_fields=[...]) est utilisé, il faut y ajouter les dates
+        if champs_modifies and kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = list(kwargs["update_fields"]) + champs_modifies
+        super().save(*args, **kwargs)         
 
 
 class LigneCommande(models.Model):
@@ -381,6 +488,14 @@ class Paiement(models.Model):
     # payload brut du callback de l'agrégateur, utile pour audit/débogage
     details = models.JSONField(blank=True, null=True)
     date_creation = models.DateTimeField(auto_now_add=True)
+    date_paiement = models.DateTimeField(null=True, blank=True, editable=False)
+
+    def save(self, *args, **kwargs):
+        if self.statut == self.Statut.REUSSI and not self.date_paiement:
+            self.date_paiement = timezone.now()
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = list(kwargs["update_fields"]) + ["date_paiement"]
+        super().save(*args, **kwargs)
 
     class Meta:
         constraints = [
@@ -420,5 +535,3 @@ class MessageContact(models.Model):
 
     def __str__(self):
         return f"Message de {self.nom} ({self.restaurant or 'Sans restaurant'})"
-
-

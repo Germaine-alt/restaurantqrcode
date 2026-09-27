@@ -75,9 +75,12 @@
   <!-- INTEGRATION REUSSIE DU PANNEAU ET DU GRAPHIQUE -->
 <div class="panel dash-chart">
   <div class="panel-head">
-    <h2><span class="panel-icon">📋</span> Évolution des commandes</h2>
+    <h2><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span> Évolution des commandes</h2>
     <label class="periode-select">
-      <span aria-hidden="true">📅</span>
+      <span aria-hidden="true">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+
+      </span>
       <select id="evolutionPeriode" aria-label="Période">
         <option value="semaine" selected>Cette semaine</option>
         <option value="semaine_passee">Semaine passée</option>
@@ -162,7 +165,7 @@
 
   <div class="panel dash-top">
     <div class="panel-head">
-      <h2><span class="panel-icon">🏆</span> Produits les plus vendus</h2>
+      <h2><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span> Produits les plus vendus</h2>
     </div>
     {% if top_produits %}
       <div class="donut-wrap">
@@ -185,51 +188,70 @@
 </div>
 
 <!-- Commandes récentes -->
-<div class="panel">
+<div class="panel commandes-recentes">
   <div class="panel-head">
-    <h2><span class="panel-icon">📋</span> Commandes récentes</h2>
+    <h2>
+      <svg class="recent-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13h6"/></svg>
+      Commandes récentes
+    </h2>
     <a href="{% url 'front_admin:commandes' %}" class="panel-link">Voir toutes les commandes →</a>
   </div>
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>N° Commande</th><th>Table</th><th>Produits</th><th>Montant</th><th>Statut</th><th>Heure</th><th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for commande in commandes_recentes %}
+
+  <div class="table-scroll">
+    <table class="recent-table">
+      <thead>
         <tr>
-          <td>{{ commande.numero_commande }}</td>
-          <td>Table {{ commande.table.numero }}</td>
-          <td>{% for ligne in commande.lignes.all %}{{ ligne.produit.nom }} (x{{ ligne.quantite }}){% if not forloop.last %}, {% endif %}{% endfor %}</td>
-          <td>{{ commande.montant_total|default:0|floatformat:0|intcomma }} FCFA</td>
-          <td><span class="badge badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span></td>
-          <td>{{ commande.date_commande|date:"H:i" }}</td>
-          <td><a href="{% url 'front_admin:commandes' %}" class="btn btn-outline btn-sm">Voir</a></td>
+          <th>N° Commande</th><th>Table</th><th>Produits</th><th>Montant</th><th>Statut</th><th>Heure</th><th>Action</th>
         </tr>
-      {% empty %}
-        <tr class="empty-row"><td colspan="7">Aucune commande pour le moment.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {% for commande in commandes_recentes %}
+          <tr>
+            <td class="cell-num">#{{ commande.numero_commande }}</td>
+            <td>Table {{ commande.table.numero }}</td>
+            <td class="cell-produits">{% for ligne in commande.lignes.all %}{{ ligne.produit.nom }} (x{{ ligne.quantite }}){% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            <td class="cell-montant">{{ commande.montant_total|default:0|floatformat:0|intcomma }} FCFA</td>
+            <td><span class="badge badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span></td>
+            <td>{{ commande.date_commande|date:"H:i" }}</td>
+            <td>
+              <div class="cell-actions">
+                <a href="{% url 'front_admin:commande_detail' commande.pk %}" class="btn-voir">Voir</a>
+                <details class="row-menu">
+                  <summary aria-label="Plus d'actions">&#8942;</summary>
+                  <div class="row-menu-list">
+                    <a href="{% url 'front_admin:commande_detail' commande.pk %}">Voir le détail</a>
+                  </div>
+                </details>
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr class="empty-row"><td colspan="7">Aucune commande pour le moment.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
+
+
+
 
 <!-- Raccourcis -->
 <div class="quick-grid">
   <a class="quick-tile" href="{% url 'front_admin:produits' %}">
-    <span class="quick-icon quick-icon-orange">🍽️</span>
+    <span class="quick-icon quick-icon-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>
     <span><strong>Gérer le menu</strong><small>Ajouter, modifier ou désactiver des produits</small></span>
   </a>
-  <a class="quick-tile" href="{% url 'front_admin:tables_qr_pdf' %}">
-    <span class="quick-icon quick-icon-purple">▦</span>
+  <a class="quick-tile" href="{% url 'front_admin:tables_qrcode' %}">
+    <span class="quick-icon quick-icon-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg></span>
     <span><strong>Générer les QR codes</strong><small>Télécharger les QR codes de vos tables</small></span>
   </a>
   <a class="quick-tile" href="{% url 'front_admin:statistiques' %}">
-    <span class="quick-icon quick-icon-green">📊</span>
+    <span class="quick-icon quick-icon-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
     <span><strong>Voir les statistiques</strong><small>Détails des ventes et performances</small></span>
   </a>
   <a class="quick-tile" href="{% url 'front_admin:restaurant' %}">
-    <span class="quick-icon quick-icon-grey">⚙️</span>
+    <span class="quick-icon quick-icon-grey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
     <span><strong>Paramètres du restaurant</strong><small>Logo, infos, horaires, etc.</small></span>
   </a>
 </div>
@@ -260,7 +282,8 @@
   @media (max-width: 1100px) { .dash-row { grid-template-columns: 1fr; } }
   .panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .panel-head h2 { font-size: 1rem; margin: 0; display: flex; align-items: center; gap: 8px; }
-  .panel-icon { font-size: 0.95rem; }
+  .panel-icon { display: inline-flex; color: var(--color-ink); }
+  .panel-icon svg { width: 20px; height: 20px; }
   .panel-tag { font-size: 0.78rem; color: var(--color-ink-soft); }
   .panel-link { font-size: 0.82rem; text-decoration: none; }
 
@@ -285,10 +308,11 @@
   .quick-tile strong { display: block; font-size: 0.92rem; }
   .quick-tile small { display: block; color: var(--color-ink-soft); font-size: 0.78rem; margin-top: 2px; }
   .quick-icon { font-size: 1.3rem; width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .quick-icon-orange { background: var(--color-orange-pale); }
-  .quick-icon-purple { background: #F1E7FB; }
-  .quick-icon-green { background: #E7F3E4; }
-  .quick-icon-grey { background: #EDEDED; }
+  .quick-icon svg { width: 22px; height: 22px; }
+  .quick-icon-orange { background: var(--color-orange-pale); color: #E07B1A; }
+  .quick-icon-purple { background: #F1E7FB; color: #8A3FD1; }
+  .quick-icon-green { background: #E7F3E4; color: #1E8E4E; }
+  .quick-icon-grey { background: #EDEDED; color: #5B6470; }
 
   .realtime-note { max-width: 640px; }
   .commandes-colonnes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 8px; }
@@ -300,6 +324,47 @@
   .dash-chart { background: #fff; }
   .periode-select { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--color-ink-soft); }
   .periode-select select { border: 0; background: transparent; font: inherit; color: var(--color-ink); cursor: pointer; outline: none; }
+
+
+
+
+    /* ===== Commandes récentes (maquette) ===== */
+  .commandes-recentes { border-radius: 14px; box-shadow: 0 2px 12px rgba(30, 60, 120, 0.06); }
+  .commandes-recentes .panel-head h2 { font-size: 1.1rem; font-weight: 700; gap: 12px; }
+  .commandes-recentes .recent-icon { color: var(--color-ink); flex-shrink: 0; }
+  .commandes-recentes .panel-link { color: #2F6FED; font-weight: 600; }
+  .commandes-recentes .panel-link:hover { text-decoration: underline; }
+
+  .table-scroll { overflow-x: auto; }
+  .recent-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.86rem; }
+  .recent-table thead th { background: #F4F7FC; color: var(--color-ink); font-weight: 600; font-size: 0.82rem; text-align: left; padding: 12px 14px; white-space: nowrap; }
+  .recent-table thead th:first-child { border-radius: 10px 0 0 10px; }
+  .recent-table thead th:last-child { border-radius: 0 10px 10px 0; }
+  .recent-table tbody td { padding: 14px; border-bottom: 1px solid #EEF1F6; vertical-align: middle; color: var(--color-ink); }
+  .recent-table tbody tr:last-child td { border-bottom: 0; }
+  .recent-table tbody tr:hover td { background: #FAFBFE; }
+  .recent-table .cell-num { font-weight: 600; white-space: nowrap; }
+  .recent-table .cell-produits { color: var(--color-ink-soft); }
+  .recent-table .cell-montant { font-weight: 600; white-space: nowrap; }
+  .recent-table .empty-row td { text-align: center; color: var(--color-ink-soft); padding: 28px; }
+
+  /* Pastilles de statut */
+  .commandes-recentes .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+  .commandes-recentes .badge-en_attente { background: #FDE9C8; color: #B45F06; }
+  .commandes-recentes .badge-en_preparation { background: #DCE8FB; color: #2F6FED; }
+  .commandes-recentes .badge-servie { background: #DDF3E4; color: #1E8E4E; }
+
+  /* Bouton Voir + menu ⋮ */
+  .cell-actions { display: flex; align-items: center; gap: 14px; }
+  .btn-voir { background: #2F6FED; color: #fff; padding: 7px 20px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; text-decoration: none; }
+  .btn-voir:hover { background: #2459C7; }
+  .row-menu { position: relative; }
+  .row-menu summary { list-style: none; cursor: pointer; font-size: 1.2rem; line-height: 1; padding: 4px 6px; border-radius: 6px; color: var(--color-ink); }
+  .row-menu summary::-webkit-details-marker { display: none; }
+  .row-menu summary:hover { background: #EEF1F6; }
+  .row-menu-list { position: absolute; right: 0; top: 100%; z-index: 10; min-width: 160px; background: #fff; border: 1px solid #E3E8F0; border-radius: 8px; box-shadow: 0 6px 20px rgba(30, 60, 120, 0.12); padding: 6px; }
+  .row-menu-list a { display: block; padding: 8px 10px; border-radius: 6px; font-size: 0.84rem; color: var(--color-ink); text-decoration: none; }
+  .row-menu-list a:hover { background: #F4F7FC; }
 </style>
 
 
@@ -307,6 +372,13 @@
 <!-- ============================================================= -->
 
 
-
+<script>
+  // Ferme le menu ⋮ quand on clique ailleurs
+  document.addEventListener("click", function (e) {
+    document.querySelectorAll(".row-menu[open]").forEach(function (d) {
+      if (!d.contains(e.target)) d.removeAttribute("open");
+    });
+  });
+</script>
 
 {% endblock %}

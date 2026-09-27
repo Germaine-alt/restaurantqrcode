@@ -27,31 +27,43 @@
       <a href="{% url 'site_vitrine:services' %}" class="{% block nav_services %}{% endblock %}">Services</a>
       <a href="{% url 'site_vitrine:tarifs' %}" class="{% block nav_tarifs %}{% endblock %}">Tarifs</a>
       <a href="{% url 'site_vitrine:contact' %}" class="{% block nav_contact %}{% endblock %}">Contact</a>
-      <!-- <a href="{% url 'front_admin:connexion' %}" class="nav-connexion">Connexion</a>
-      <a href="{% url 'front_admin:inscription' %}" class="btn btn-primary btn-sm">S'inscrire</a>     -->
-    
+      
 
-      <!-- On vérifie si l'utilisateur est connecté ET si son restaurant est actif -->
-      {% if user.is_authenticated and user.restaurantutilisateur_set.first.restaurant.actif %}
-        <!-- Le restaurant est activé : Affichage de la barre déroulante -->
-        <div class="nav-dropdown">
-          <button class="dropdown-toggle">
-            {{ user.restaurantutilisateur_set.first.restaurant.nom }} ▾
-          </button>
-          <div class="dropdown-menu">
-            <a href="{% url 'front_admin:tableau_de_bord' %}">Tableau de bord</a>
-            <a href="#">Mon compte</a>
-            <hr>
-            <a href="{% url 'front_admin:deconnexion' %}" class="text-danger">Déconnexion</a>
-          </div>
-        </div>
-      {% else %}
-        <!-- Cas où l'utilisateur n'est pas connecté OU si son restaurant est en attente d'activation -->
-        <a href="{% url 'front_admin:connexion' %}" class="nav-connexion">Connexion</a>
-        <a href="{% url 'front_admin:inscription' %}" class="btn btn-primary btn-sm">S'inscrire</a>    
-      {% endif %}
-    
-    
+
+
+
+{% if user.is_authenticated and user.restaurants.first.restaurant.actif %}
+  <details class="nav-account">
+    <summary class="nav-account-chip">
+      <span class="nav-account-avatar" aria-hidden="true">
+        <svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>
+      </span>
+      <span class="nav-account-text">
+        <strong>{{ user.restaurants.first.restaurant.nom }}</strong>
+        <small>{{ user.username }}</small>
+      </span>
+      <svg class="nav-account-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="nav-account-menu">
+      <a href="{% url 'front_admin:tableau_de_bord' %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
+        Tableau de bord
+      </a>
+      <a href="{% url 'front_admin:profil' %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+        Mon compte
+      </a>
+      <hr>
+      <a href="{% url 'front_admin:deconnexion' %}" class="text-danger">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        Déconnexion
+      </a>
+    </div>
+  </details>
+{% else %}
+  <a href="{% url 'front_admin:connexion' %}" class="nav-connexion">Connexion</a>
+  <a href="{% url 'front_admin:inscription' %}" class="btn btn-primary btn-sm">S'inscrire</a>
+{% endif %}
     
     </nav>
   </div>
@@ -98,5 +110,15 @@
     <p>© {% now "Y" %} MenuKlik. Tous droits réservés.</p>
   </div>
 </footer>
+
+
+
+<script>
+  document.addEventListener("click", (evenement) => {
+    document.querySelectorAll(".nav-account[open]").forEach((menu) => {
+      if (!menu.contains(evenement.target)) menu.removeAttribute("open");
+    });
+  });
+</script>
 </body>
 </html>

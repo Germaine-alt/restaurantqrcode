@@ -6,10 +6,15 @@ commande sont gérés côté client (localStorage + fetch vers l'API DRF de
 l'app backend), puisqu'il n'y a pas de compte client.
 """
 from django.db.models import Prefetch
-from django.shortcuts import get_object_or_404, render
 from django.views import View
+import uuid
+from django.shortcuts import get_object_or_404, redirect, render
+from backend.models import Categorie, Commande, Produit, Restaurant, RestaurantTable
+from django.http import JsonResponse
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import ensure_csrf_cookie
 
-from backend.models import Categorie, Produit, RestaurantTable
+from backend.signals import get_commande_pour_ticket
 
 
 class MenuView(View):
@@ -63,7 +68,7 @@ class PanierView(View):
             "table": table,
         })
 
-
+@method_decorator(ensure_csrf_cookie, name="dispatch")   # pose le cookie csrftoken pour le fetch POST
 class SuiviView(View):
     """GET /menu/<token>/suivi/ - statut des commandes passées depuis cette table (localStorage + API)."""
 
@@ -74,6 +79,48 @@ class SuiviView(View):
             "table": table,
         })
 
+class ConfirmationView(View):
+    """
+    GET /menu/<token>/confirmation/ - page affichée après la validation d'une
+    commande. Le numéro, la date et le mode de paiement viennent du
+    localStorage (enregistrés par la page panier) ; la vue ne fournit que
+    le restaurant et la table.
+    """
+
+    def get(self, request, token):
+        table = get_object_or_404(RestaurantTable, token=token, restaurant__actif=True)
+        return render(request, "client/confirmation.html", {
+            "restaurant": table.restaurant,
+            "table": table,
+        })
+
+
+
+
+
+
+class CommandeAnnulerView(View):
+    """POST /menu/<token>/commandes/<numero>/annuler/ - annule une commande non payée, en attente ou en préparation."""
+
+    def post(self, request, token, numero):
+        table = get_object_or_404(RestaurantTable, token=token, restaurant__actif=True)
+        commande = get_object_or_404(
+            Commande, numero_commande=numero, restaurant=table.restaurant
+        )  # ajoute table=table si Commande a une FK vers la table
+
+        if commande.statut == Commande.Statut.ANNULEE:
+            return JsonResponse({"ok": True, "statut": commande.statut})
+        if commande.est_payee:
+            return JsonResponse({"erreur": "Cette commande est déjà payée."}, status=400)
+        if commande.statut not in (Commande.Statut.EN_ATTENTE, Commande.Statut.EN_PREPARATION):
+            return JsonResponse({"erreur": "Cette commande ne peut plus être annulée."}, status=400)
+
+        commande.statut = Commande.Statut.ANNULEE
+        commande.save(update_fields=["statut"])
+        return JsonResponse({"ok": True, "statut": commande.statut})
+
+
+        
 
 class RestaurantInfosView(View):
     """
@@ -89,3 +136,36 @@ class RestaurantInfosView(View):
             "restaurant": table.restaurant,
             "table": table,
         })
+
+
+
+
+
+
+class ApercuMenuView(View):
+    """
+    GET /menu/apercu/<restaurant_id>/ - vue réservée aux admins pour
+    prévisualiser le menu sans scanner de QR code. Récupère (ou crée) une
+    table "virtuelle" pour le restaurant, puis redirige vers l'URL client
+    normale avec son token, afin de réutiliser exactement le même rendu.
+    """
+
+    def get(self, request, restaurant_id):
+        restaurant = get_object_or_404(Restaurant, id=restaurant_id, actif=True)
+        table, _ = RestaurantTable.objects.get_or_create(
+            restaurant=restaurant,
+            numero=0,
+            defaults={"token": uuid.uuid4()},
+        )
+        return redirect("client:menu", token=table.token)
+
+
+
+
+
+def ticket_client(request, numero_commande):
+    commande = get_commande_pour_ticket(numero_commande=numero_commande)
+    return render(request, "tickets/ticket.html", {
+        "commande": commande,
+        "lignes": commande.lignes.all(),
+    })

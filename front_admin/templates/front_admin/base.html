@@ -10,20 +10,134 @@
 <link rel="stylesheet" href="{% static 'front_admin/css/style.css' %}">
 </head>
 <body>
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem("sidebarCollapsed") === "1") {
+        document.documentElement.classList.add("sidebar-collapsed");
+      }
+    } catch (e) {}
+  })();
+</script>
+
 <input type="checkbox" id="dash-toggle" class="dash-toggle">
 
 <aside class="sidebar">
-  <a class="logo" href="{% url 'front_admin:tableau_de_bord' %}">Menu<span>Klik</span></a>
-  <div class="restaurant-name">{{ restaurant.nom|default:"Votre restaurant" }}</div>
+  <div class="sidebar-top">
+    <a class="logo" href="{% url 'front_admin:tableau_de_bord' %}">Menu<span>Klik</span></a>
+    <span class="logo-mark" aria-hidden="true">M</span>
+    <button type="button" class="sidebar-collapse-btn" id="sidebar-collapse-btn" aria-label="Réduire le menu" aria-expanded="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+  </div>
+  <div class="restaurant-name nav-label">{{ restaurant.nom|default:"Votre restaurant" }}</div>
+
   <nav>
-    <a href="{% url 'front_admin:tableau_de_bord' %}" class="{% block nav_dashboard %}{% endblock %}">Tableau de bord</a>
-    <a href="{% url 'front_admin:commandes' %}" class="{% block nav_commandes %}{% endblock %}">Commandes</a>
-    <a href="{% url 'front_admin:categories' %}" class="{% block nav_categories %}{% endblock %}">Catégories</a>
-    <a href="{% url 'front_admin:produits' %}" class="{% block nav_produits %}{% endblock %}">Produits</a>
-    <a href="{% url 'front_admin:restaurant' %}" class="{% block nav_restaurant %}{% endblock %}">Restaurant &amp; tables</a>
-    <a href="{% url 'front_admin:statistiques' %}" class="{% block nav_statistiques %}{% endblock %}">Statistiques</a>
-    <a href="{% url 'front_admin:notifications' %}" class="{% block nav_notifications %}{% endblock %}">Notifications</a>
+    <a href="{% url 'front_admin:tableau_de_bord' %}" class="{% block nav_dashboard %}{% endblock %}" title="Tableau de bord">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>
+      </svg>
+      <span class="nav-label">Tableau de bord</span>
+    </a>
+
+    <a href="{% url 'front_admin:commandes' %}" class="{% block nav_commandes %}{% endblock %}" title="Commandes">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/>
+      </svg>
+      <span class="nav-label">Commandes</span>
+       {% if nombre_en_attente %}<span class="badge-count">{{ nombre_en_attente }}</span>{% endif %}
+
+    </a>
+
+    <div class="dash-menu">
+      <input type="checkbox" id="dash-menu-toggle" class="dash-menu-toggle" {% block menu_open %}{% endblock %}>
+      <label for="dash-menu-toggle" class="dash-menu-summary" title="Menu">
+        <span class="dash-menu-label">
+          <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 2v7a2 2 0 002 2 2 2 0 002-2V2"/><path d="M9 11v11"/>
+            <path d="M17 2c-1.7 0-3 1.7-3 4.5S15.3 10 17 10v11"/>
+          </svg>
+          <span class="nav-label">Menu</span>
+        </span>
+        <svg class="dash-menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </label>
+      <div class="dash-submenu">
+        <a href="{% url 'front_admin:categories' %}" class="{% block nav_categories %}{% endblock %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.59 13.41L11 3.83A2 2 0 009.59 3.24L4 3a1 1 0 00-1 1l.24 5.59a2 2 0 00.59 1.41l9.58 9.58a2 2 0 002.83 0l4.35-4.35a2 2 0 000-2.82z"/>
+            <circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/>
+          </svg>
+          Catégories
+        </a>
+        <a href="{% url 'front_admin:produits' %}" class="{% block nav_produits %}{% endblock %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8h12l-1 13H7L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>
+          </svg>
+          Produits
+        </a>
+      </div>
+    </div>
+
+    <a href="{% url 'front_admin:tables_qrcode' %}" class="{% block nav_tables %}{% endblock %}" title="Tables & QR codes">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14.5" y="14.5" width="2.5" height="2.5" rx="0.5"/>
+        <rect x="18.5" y="14.5" width="2.5" height="2.5" rx="0.5"/>
+        <rect x="14.5" y="18.5" width="2.5" height="2.5" rx="0.5"/>
+        <rect x="18.5" y="18.5" width="2.5" height="2.5" rx="0.5"/>
+      </svg>
+      <span class="nav-label">Tables &amp; QR codes</span>
+    </a>
+
+    <a href="{% url 'front_admin:statistiques' %}" class="{% block nav_statistiques %}{% endblock %}" title="Statistiques">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+      </svg>
+      <span class="nav-label">Statistiques</span>
+    </a>
+
+    <a href="{% url 'front_admin:restaurant' %}" class="{% block nav_restaurant %}{% endblock %}" title="Paramètres du restaurant">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>
+      </svg>
+      <span class="nav-label">Paramètres du restaurant</span>
+    </a>
+
+
+    <a href="{% url 'front_admin:paiement_en_ligne' %}" class="{% block nav_paiement_en_ligne %}{% endblock %}" title="Paiement en ligne">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>
+      </svg>
+      <span class="nav-label">Paiement en ligne</span>
+    </a>
+
+    <a href="{% url 'front_admin:profil' %}" class="{% block nav_profil %}{% endblock %}" title="Mon compte">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
+      </svg>
+      <span class="nav-label">Mon compte</span>
+    </a>
   </nav>
+
+  <div class="sidebar-bottom">
+    <a href="{% url 'front_admin:abonnement' %}" class="sidebar-sub-card {% block nav_abonnement %}{% endblock %}" title="Abonnement Premium">
+      <div class="sidebar-sub-card-top">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>
+        <span class="nav-label">Abonnement Premium</span>
+        <span class="sidebar-sub-badge nav-label">Actif</span>
+      </div>
+      <p class="nav-label">Expire le {{ abonnement.date_expiration|default:"—" }}</p>
+    </a>
+
+    <a href="{% url 'front_admin:deconnexion' %}" class="logout-link" title="Déconnexion">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      <span class="nav-label">Déconnexion</span>
+    </a>
+  </div>
 </aside>
 
 <div class="app-main">
@@ -41,15 +155,23 @@
         </svg>
         {% if notifications_count %}<span class="badge-count">{{ notifications_count }}</span>{% endif %}
       </a>
-      
 
       <details class="user-menu">
-        <summary class="avatar-btn" aria-label="Menu du compte">
-          <span class="avatar-circle">{{ request.user.username|slice:":1"|upper }}</span>
+        <summary class="user-chip" aria-label="Menu du compte">
+          <span class="user-avatar" aria-hidden="true">
+  <svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>
+</span>
+          <span class="user-text">
+            <strong>Admin Établissement</strong>
+            <small>{{ restaurant.nom|default:"—" }}</small>
+          </span>
+          <svg class="user-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="dropdown">
           <a href="{% url 'front_admin:profil' %}">Profil</a>
           <a href="{% url 'front_admin:deconnexion' %}">Se déconnecter</a>
+          <a href="{% url 'site_vitrine:accueil' %}">Site MenuKlik</a>
+
         </div>
       </details>
     </div>
@@ -73,6 +195,29 @@
       if (!menu.contains(evenement.target)) menu.removeAttribute("open");
     });
   });
+
+  (function () {
+    var btn = document.getElementById("sidebar-collapse-btn");
+    if (!btn) return;
+
+    var updateAria = function () {
+      var collapsed = document.documentElement.classList.contains("sidebar-collapsed");
+      btn.setAttribute("aria-expanded", String(!collapsed));
+      btn.setAttribute("aria-label", collapsed ? "Agrandir le menu" : "Réduire le menu");
+    };
+    updateAria();
+
+    btn.addEventListener("click", function () {
+      document.documentElement.classList.toggle("sidebar-collapsed");
+      try {
+        localStorage.setItem(
+          "sidebarCollapsed",
+          document.documentElement.classList.contains("sidebar-collapsed") ? "1" : "0"
+        );
+      } catch (e) {}
+      updateAria();
+    });
+  })();
 </script>
 </body>
 </html>

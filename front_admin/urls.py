@@ -23,7 +23,8 @@ urlpatterns = [
     path("commandes/<int:pk>/", views.CommandeDetailView.as_view(), name="commande_detail"),
     path("commandes/<int:pk>/statut/", views.CommandeChangerStatutView.as_view(), name="commande_changer_statut"),
     path("commandes/<int:pk>/encaisser/", views.CommandeEncaisserView.as_view(), name="commande_encaisser"),
-
+    path("commandes/<int:pk>/annuler/", views.CommandeAnnulerView.as_view(), name="commande_annuler"),
+    
     # Menu
     path("categories/", views.CategorieListView.as_view(), name="categories"),
     path("categories/ajouter/", views.CategorieCreateView.as_view(), name="categorie_creer"),
@@ -35,15 +36,25 @@ urlpatterns = [
     path("produits/<int:pk>/supprimer/", views.ProduitDeleteView.as_view(), name="produit_supprimer"),  # ← à ajouter
     path("produits/<int:pk>/", views.ProduitDetailView.as_view(), name="produit_detail"),
     path("produits/<int:pk>/disponibilite/", views.ProduitBasculerDisponibiliteView.as_view(), name="produit_basculer"),
-    
+    path("produits/<int:pk>/photos/ajouter/", views.ProduitPhotoAjouterView.as_view(), name="produit_photo_ajouter"),
+    path("produits/photos/<int:pk>/supprimer/", views.ProduitPhotoSupprimerView.as_view(), name="produit_photo_supprimer"),    
+    path("produits/photos/<int:pk>/definir-principale/", views.ProduitPhotoDefinirPrincipaleView.as_view(), name="produit_photo_definir_principale"),
     
     # Restaurant, tables, QR codes
     path("restaurant/", views.RestaurantSettingsView.as_view(), name="restaurant"),
     path("restaurant/tables/qr-codes.pdf", views.TablesQrPdfView.as_view(), name="tables_qr_pdf"),
     path("restaurant/galerie/<int:pk>/supprimer/", views.RestaurantPhotoDeleteView.as_view(), name="galerie_supprimer"),
 
-    # Statistiques, notifications, profil
+    # Statistiques, notifications, profil, abonnement, paiement en ligne
     path("statistiques/", views.StatistiqueView.as_view(), name="statistiques"),
+    path("statistiques/export/", views.StatistiqueExportView.as_view(), name="statistique_export"),
     path("notifications/", views.NotificationView.as_view(), name="notifications"),
     path("profil/", views.ProfilView.as_view(), name="profil"),
+    path("abonnement/", views.AbonnementView.as_view(), name="abonnement"),
+    path("paiement-en-ligne/", views.PaiementEnLigneView.as_view(), name="paiement_en_ligne"),
+    path("tables_qrcode/", views.TableQrCodeView.as_view(), name="tables_qrcode"),
+
+    # Tickets
+    path("commandes/<int:pk>/ticket/", views.CommandeTicketView.as_view(), name="ticket_admin"),
+
 ]

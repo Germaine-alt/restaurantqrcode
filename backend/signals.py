@@ -2,7 +2,10 @@ from django.db.models.signals import pre_save
 from django.dispatch import receiver
 from django.core.mail import send_mail
 from django.conf import settings
-from .models import Restaurant, RestaurantUtilisateur
+from .models import Restaurant, RestaurantUtilisateur,Commande
+from django.shortcuts import get_object_or_404
+
+
 
 @receiver(pre_save, sender=Restaurant)
 def notifier_activation_restaurant(sender, instance, **kwargs):
@@ -41,3 +44,13 @@ def notifier_activation_restaurant(sender, instance, **kwargs):
                     )
         except Restaurant.DoesNotExist:
             pass
+
+
+
+
+def get_commande_pour_ticket(**filtres):
+    return get_object_or_404(
+        Commande.objects.select_related("restaurant", "table", "paiement")
+                        .prefetch_related("lignes__produit"),
+        **filtres,
+    )

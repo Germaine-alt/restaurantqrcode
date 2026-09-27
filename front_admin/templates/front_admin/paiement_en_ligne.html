@@ -1,0 +1,112 @@
+{% extends "front_admin/base.html" %}
+{% block title %}Paiement en ligne — MenuKlik{% endblock %}
+{% block page_title %}Paiement en ligne{% endblock %}
+{% block nav_paiement_en_ligne %}active{% endblock %}
+
+{% block content %}
+<div class="abonnement-page">
+
+  <div class="page-head">
+    <div class="page-head-title">
+      <div class="page-icon abo-page-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      </div>
+      <div>
+        <h1>Paiement en ligne</h1>
+        <p>Connectez votre propre compte FedaPay pour que vos clients puissent payer en Mobile Money, directement sur votre compte.</p>
+      </div>
+    </div>
+  </div>
+
+  {% if configure %}
+  <div class="abo-current">
+    <span class="abo-current-badge">Paiement en ligne actif</span>
+    <div class="abo-current-body">
+      <div class="abo-current-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </div>
+      <div class="abo-current-info">
+        <h2>Compte FedaPay connecté</h2>
+        <p>Vos clients peuvent payer leurs commandes en Mobile Money (TMoney, Flooz...) directement sur votre compte.</p>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="abo-current" style="background:#FFFBEB; border-color:#FDE68A;">
+    <span class="abo-current-badge" style="background:#FEF3C7; color:#92400E;">Non configuré</span>
+    <div class="abo-current-body">
+      <div class="abo-current-icon" style="background:#F59E0B;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+      </div>
+      <div class="abo-current-info">
+        <h2>Vos clients ne peuvent pas encore payer en ligne</h2>
+        <p>Sans configuration, seul le paiement à table est proposé sur votre menu. Suivez les 3 étapes ci-dessous (5 minutes environ).</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="abo-bottom-grid">
+    <div class="abo-panel">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Comment ça marche</h2>
+      <ol style="padding-left: 20px; line-height: 1.9;">
+        <li>
+          Créez un compte sur
+          <a href="https://fedapay.com" target="_blank" rel="noopener">fedapay.com</a>
+          si vous n'en avez pas déjà un (c'est gratuit, ça prend quelques minutes).
+        </li>
+        <li>
+          Dans votre tableau de bord FedaPay, allez dans
+          <strong>Développeurs → Clés API</strong> et copiez votre
+          <strong>clé secrète</strong> (elle commence par <code>sk_</code>).
+        </li>
+        <li>
+          Toujours dans FedaPay, allez dans <strong>Webhooks → Créer un webhook</strong>,
+          collez l'URL ci-dessous comme destination, puis copiez le secret généré.
+        </li>
+      </ol>
+      <div class="abo-pay-method" style="margin-top:12px;">
+        <div class="abo-pay-method-left">
+          <div class="abo-pay-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <div>
+            <strong>URL du webhook à utiliser sur FedaPay</strong>
+            <small id="url-webhook-valeur">{{ url_webhook }}</small>
+          </div>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('url-webhook-valeur').textContent); this.textContent='Copié !'">Copier</button>
+      </div>
+    </div>
+
+    <div class="abo-panel">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg> Vos identifiants FedaPay</h2>
+      <form method="post" action="{% url 'front_admin:paiement_en_ligne' %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="id_fedapay_cle_secrete">{{ form.fedapay_cle_secrete.label }}</label>
+          {{ form.fedapay_cle_secrete }}
+          {% if form.fedapay_cle_secrete.errors %}
+            <p style="color:#DC2626; font-size:0.85rem;">{{ form.fedapay_cle_secrete.errors.0 }}</p>
+          {% endif %}
+        </div>
+        <div class="form-group" style="margin-top:12px;">
+          <label for="id_fedapay_secret_webhook">{{ form.fedapay_secret_webhook.label }}</label>
+          {{ form.fedapay_secret_webhook }}
+          <small>{{ form.fedapay_secret_webhook.help_text }}</small>
+          {% if form.fedapay_secret_webhook.errors %}
+            <p style="color:#DC2626; font-size:0.85rem;">{{ form.fedapay_secret_webhook.errors.0 }}</p>
+          {% endif %}
+        </div>
+        <button type="submit" class="btn btn-primary" style="margin-top:16px;">
+          {% if configure %}Mettre à jour mes identifiants{% else %}Activer le paiement en ligne{% endif %}
+        </button>
+      </form>
+      <p style="font-size:0.8rem; color:#6B7280; margin-top:12px;">
+        Vos identifiants sont chiffrés et ne sont jamais réaffichés une fois enregistrés.
+      </p>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -2,52 +2,195 @@
 {% block title %}Suivi de commande — {{ restaurant.nom }}{% endblock %}
 {% block nav_suivi %}active{% endblock %}
 
+{# Barre du haut de la maquette à la place du header du restaurant #}
+{% block header %}
+<header class="page-topbar">
+  <button type="button" class="topbar-btn" onclick="history.back()" aria-label="Retour">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+  </button>
+  <h1>Suivi de ma commande</h1>
+</header>
+{% endblock %}
+
 {% block content %}
-<div class="suivi-liste" id="suivi-liste"></div>
-<p class="empty-state" id="suivi-vide" hidden>Aucune commande passée depuis cet appareil pour l'instant.</p>
+<div class="suivi-liste" id="suivi-liste"
+     data-table="{{ table.numero }}"
+     data-annuler-url="{% url 'client:commande_annuler' table.token 'NUMERO' %}"></div>
+
+<div class="empty-state" id="suivi-vide" hidden>
+  <p>Aucune commande passée depuis cet appareil pour l'instant.</p>
+  <a class="btn-ajouter-panier panier-btn-menu" href="{% url 'client:menu' table.token %}">Voir le menu</a>
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
   const API_BASE = "/api/";
-  const LIBELLES = { EN_ATTENTE: "En attente", EN_PREPARATION: "En préparation", SERVIE: "Servie" };
-  const ETAPES = ["EN_ATTENTE", "EN_PREPARATION", "SERVIE"];
+  const conteneur = document.getElementById("suivi-liste");
+  const vide = document.getElementById("suivi-vide");
+  const TABLE = conteneur.dataset.table;
+
+  // Champs de l'API de suivi lus pour l'heure de chaque étape.
+  // Adapte ces noms à ton serializer : ce qui est absent n'est simplement pas affiché.
+  const CHAMPS_DATE = {
+    EN_ATTENTE: "date_commande",
+    EN_PREPARATION: "date_preparation",
+    SERVIE: "date_service",
+    PAYEE: "date_paiement",
+  };
+
+  // La commande est-elle réglée ? (à adapter à ton API)
+  function estPayee(commande) {
+    return commande.est_payee === true;
+  }
+
+  const ETAPES = [
+    { cle: "EN_ATTENTE",     classe: "attente",     titre: "En attente",     texte: "Votre commande est reçue." },
+    { cle: "EN_PREPARATION", classe: "preparation", titre: "En préparation", texte: "Le restaurant prépare votre commande." },
+    { cle: "SERVIE",         classe: "servie",      titre: "Servie",         texte: "Votre commande est prête." },
+    { cle: "PAYEE",          classe: "payee",       titre: "Payée",          texte: "Merci pour votre confiance !" },
+  ];
+
+  const ICONES = {
+    attente: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+    preparation: '<path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/>',
+    servie: '<path d="M3 20a1 1 0 0 1-1-1v-1a1 1 0 0 1 1-1h18a1 1 0 0 1 1 1v1a1 1 0 0 1-1 1Z"/><path d="M20 16a8 8 0 1 0-16 0"/><path d="M12 4v4"/><path d="M10 4h4"/>',
+    payee: '<path d="M21 10.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.5"/><path d="m9 11 3 3L22 4"/>',
+    table: '<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M12 11v9M8 20h8"/>',
+    couvert: '<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  };
+
+  function icone(nom) {
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONES[nom]}</svg>`;
+  }
+
+  function esc(valeur) {
+    return String(valeur ?? "").replace(/[&<>"']/g, (c) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
+  }
+
+  function versDate(valeur) {
+    const date = valeur ? new Date(valeur) : null;
+    return date && !isNaN(date) ? date : null;
+  }
+  const heure = (d) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const jour = (d) => d.toLocaleDateString("fr-FR");
+
+  
+
+
+
+
+
+
+
 
   function carteCommande(commande) {
-    const indexEtape = ETAPES.indexOf(commande.statut);
-    const etapes = ETAPES.map((_, i) => `<div class="suivi-etape${i <= indexEtape ? " is-atteinte" : ""}"></div>`).join("");
-    const lignes = commande.lignes.map((l) => `${l.quantite} × ${l.produit_nom}`).join(", ");
+  const indexStatut = ETAPES.findIndex((e) => e.cle === commande.statut);
+  const payee = estPayee(commande);
+  const annulee = commande.statut === "ANNULEE";
+  const atteintes = ETAPES.map((etape, i) => (etape.cle === "PAYEE" ? payee : i <= indexStatut));
+
+  const creation = versDate(commande[CHAMPS_DATE.EN_ATTENTE]);
+  const dateTexte = creation ? `${jour(creation)} à ${heure(creation)}` : "";
+
+  // Produit commandé : premier article de la commande (+ nombre d'autres articles)
+  const lignes = commande.lignes || [];
+  const premiere = lignes[0] || {};
+  const image = premiere.produit_image || premiere.image || premiere.produit?.image || "";
+  const nomProduit = premiere.produit_nom || premiere.nom || premiere.produit?.nom || "Commande";
+  const autres = lignes.length - 1;
+  const titre = autres > 0 ? `${nomProduit} +${autres}` : nomProduit;
+
+  const peutAnnuler = !annulee && !payee &&
+    ["EN_ATTENTE", "EN_PREPARATION"].includes(commande.statut);
+
+  const etapes = ETAPES.map((etape, i) => {
+    const date = versDate(commande[CHAMPS_DATE[etape.cle]]);
+    const classes = ["suivi-step", `suivi-step--${etape.classe}`];
+    if (atteintes[i]) classes.push("is-atteinte");
+    if (atteintes[i + 1]) classes.push("suite-atteinte");
 
     return `
-      <div class="suivi-carte">
-        <div class="suivi-carte-head">
-          <h3>${commande.numero_commande}</h3>
-          <span class="statut-pill statut-${commande.statut}">${LIBELLES[commande.statut] || commande.statut}</span>
+      <li class="${classes.join(" ")}">
+        <span class="suivi-pastille">${icone(etape.classe)}</span>
+        <div class="suivi-texte">
+          <strong>${etape.titre}</strong>
+          <p>${etape.texte}</p>
         </div>
-        <div class="suivi-etapes">${etapes}</div>
-        <p style="margin-top:10px; font-size:0.85rem;">${lignes}</p>
-      </div>`;
+        ${atteintes[i] && date ? `<time>${heure(date)}</time>` : ""}
+      </li>`;
+  }).join("");
+
+  return `
+    <section class="suivi-commande">
+      <div class="suivi-recap">
+        ${image
+          ? `<img class="suivi-recap-img" src="${esc(image)}" alt="">`
+          : `<span class="suivi-recap-img suivi-recap-img--vide">${icone("couvert")}</span>`}
+        <div class="suivi-recap-info">
+          <strong>${esc(titre)}</strong>
+          <span class="suivi-recap-table">${icone("table")} Table ${esc(TABLE)}</span>
+        </div>
+        <div class="suivi-recap-meta">
+          <strong>N° ${esc(commande.numero_commande)}</strong>
+          ${peutAnnuler
+            ? `<button type="button" class="suivi-annuler" data-numero="${esc(commande.numero_commande)}">Annuler</button>`
+            : ""}
+          ${annulee ? `<span class="suivi-badge-annulee">Annulée</span>` : ""}
+          ${dateTexte ? `<small>${dateTexte}</small>` : ""}
+        </div>
+      </div>
+      ${annulee ? "" : `<ol class="suivi-timeline">${etapes}</ol>`}
+    </section>`;
+}
+
+
+conteneur.addEventListener("click", async (e) => {
+  const bouton = e.target.closest(".suivi-annuler");
+  if (!bouton) return;
+  if (!confirm("Voulez-vous vraiment annuler cette commande ?")) return;
+
+  bouton.disabled = true;
+  const url = conteneur.dataset.annulerUrl.replace("NUMERO", encodeURIComponent(bouton.dataset.numero));
+  try {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "X-CSRFToken": getCookie("csrftoken") },
+    });
+    const data = await r.json();
+    if (!r.ok) alert(data.erreur || "Impossible d'annuler cette commande.");
+  } catch (erreur) {
+    alert("Connexion impossible, réessayez.");
   }
+  bouton.disabled = false;
+  chargerSuivi();
+});
 
   async function chargerSuivi() {
     const numeros = Panier.listerCommandes();
-    const conteneur = document.getElementById("suivi-liste");
-    const vide = document.getElementById("suivi-vide");
 
     if (!numeros.length) {
+      conteneur.innerHTML = "";
       vide.hidden = false;
       return;
     }
     vide.hidden = true;
 
-    const commandes = await Promise.all(
-      numeros.map((numero) =>
-        fetch(`${API_BASE}commandes/suivi/${numero}/`).then((r) => (r.ok ? r.json() : null))
-      )
-    );
-
-    conteneur.innerHTML = commandes.filter(Boolean).map(carteCommande).join("") ||
-      "<p class=\"empty-state\">Aucune commande trouvée.</p>";
+    try {
+      const commandes = await Promise.all(
+        numeros.map((numero) =>
+          fetch(`${API_BASE}commandes/suivi/${numero}/`).then((r) => (r.ok ? r.json() : null))
+        )
+      );
+      const valides = commandes.filter(Boolean);
+      conteneur.innerHTML = valides.length
+        ? valides.map(carteCommande).join("")
+        : '<p class="empty-state">Aucune commande trouvée.</p>';
+    } catch (erreur) {
+      // Réseau coupé : on garde l'affichage actuel, nouvel essai au prochain cycle
+    }
   }
 
   chargerSuivi();

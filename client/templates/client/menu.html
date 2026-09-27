@@ -1,57 +1,64 @@
 {% extends "client/base.html" %}
+{% block body_class %}page-menu{% endblock %}
 {% block nav_menu %}active{% endblock %}
 
 {% block content %}
 <div class="categorie-banniere" id="categorie-banniere"></div>
 
-<div class="categorie-tabs">
+<div class="menu-sheet">
+  <div class="categorie-tabs">
+    {% for categorie in categories %}
+      <button type="button" class="categorie-tab{% if forloop.first %} is-active{% endif %}"
+              data-categorie-id="{{ categorie.id }}"
+              data-image="{% if categorie.image %}{{ categorie.image.url }}{% endif %}">
+        {{ categorie.nom }}
+      </button>
+    {% endfor %}
+  </div>
+
   {% for categorie in categories %}
-    <button type="button" class="categorie-tab{% if forloop.first %} is-active{% endif %}"
-            data-categorie-id="{{ categorie.id }}"
-            data-image="{% if categorie.image %}{{ categorie.image.url }}{% endif %}">
-      {{ categorie.nom }}
-    </button>
+    <section class="categorie-section{% if forloop.first %} is-active{% endif %}" data-categorie-id="{{ categorie.id }}">
+      <h2 class="categorie-titre">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+        {{ categorie.nom }}
+      </h2>
+
+      {% for produit in categorie.produits.all %}
+        <a href="{% url 'client:produit_detail' table.token produit.id %}" class="produit-ligne">
+          {% if produit.image %}
+            <img class="produit-image" src="{{ produit.image.url }}" alt="{{ produit.nom }}">
+          {% else %}
+            <div class="produit-image"></div>
+          {% endif %}
+
+          <div class="produit-infos">
+            <h3>{{ produit.nom }}{% if produit.en_promotion %}<span class="badge-promo">PROMO</span>{% endif %}</h3>
+            <p>{{ produit.description }}</p>
+            <span class="produit-prix">
+              {% if produit.en_promotion %}
+                <span class="produit-prix-original">{{ produit.prix|floatformat:0 }} FCFA</span><span class="produit-prix-promo">{{ produit.prix_actuel|floatformat:0 }} FCFA</span>
+              {% else %}
+                {{ produit.prix_actuel|floatformat:0 }} FCFA
+              {% endif %}
+            </span>
+          </div>
+
+          <button type="button" class="produit-ajout"
+                  data-produit-id="{{ produit.id }}"
+                  data-produit-nom="{{ produit.nom }}"
+                  data-produit-prix="{{ produit.prix_actuel }}"
+                  data-produit-prix-original="{{ produit.prix }}"
+                  data-produit-image="{% if produit.image %}{{ produit.image.url }}{% endif %}"
+                  aria-label="Ajouter {{ produit.nom }} au panier">+</button>
+        </a>
+      {% empty %}
+        <p class="empty-state">Aucun produit disponible dans cette catégorie pour l'instant.</p>
+      {% endfor %}
+    </section>
+  {% empty %}
+    <p class="empty-state">Le menu n'est pas encore disponible.</p>
   {% endfor %}
 </div>
-
-{% for categorie in categories %}
-  <section class="categorie-section{% if forloop.first %} is-active{% endif %}" data-categorie-id="{{ categorie.id }}">
-    <h2 class="categorie-titre">🍴 {{ categorie.nom }}</h2>
-
-    {% for produit in categorie.produits.all %}
-      <a href="{% url 'client:produit_detail' table.token produit.id %}" class="produit-ligne">
-        {% if produit.image %}
-          <img class="produit-image" src="{{ produit.image.url }}" alt="{{ produit.nom }}">
-        {% else %}
-          <div class="produit-image"></div>
-        {% endif %}
-        <div class="produit-infos">
-          <h3>{{ produit.nom }}{% if produit.en_promotion %}<span class="badge-promo">PROMO</span>{% endif %}</h3>
-  <p>{{ produit.description }}</p>
-  <span class="produit-prix">
-    {% if produit.en_promotion %}
-      <span class="produit-prix-original">{{ produit.prix|floatformat:0 }} FCFA</span><span class="produit-prix-promo">{{ produit.prix_actuel|floatformat:0 }} FCFA</span>
-    {% else %}
-      {{ produit.prix_actuel|floatformat:0 }} FCFA
-    {% endif %}
-  </span>
-        </div>
-        <button type="button" class="produit-ajout"
-        data-produit-id="{{ produit.id }}"
-        data-produit-nom="{{ produit.nom }}"
-        data-produit-prix="{{ produit.prix_actuel }}"
-        data-produit-prix-original="{{ produit.prix }}"
-        data-produit-image="{% if produit.image %}{{ produit.image.url }}{% endif %}"
-        aria-label="Ajouter {{ produit.nom }} au panier">+</button>
-
-      </a>
-    {% empty %}
-      <p class="empty-state">Aucun produit disponible dans cette catégorie pour l'instant.</p>
-    {% endfor %}
-  </section>
-{% empty %}
-  <p class="empty-state">Le menu n'est pas encore disponible.</p>
-{% endfor %}
 {% endblock %}
 
 {% block extra_js %}

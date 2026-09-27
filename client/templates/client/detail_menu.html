@@ -1,16 +1,30 @@
 {% extends "client/base.html" %}
 {% block title %}{{ produit.nom }} — {{ restaurant.nom }}{% endblock %}
-{% block nav_menu %}active{% endblock %}
+{% block body_class %}page-detail{% endblock %}
+
+{# Pas de header ni de barre du bas sur cette page, comme sur la maquette #}
+{% block header %}{% endblock %}
+{% block bottom_nav %}{% endblock %}
 
 {% block content %}
-{% if produit.image %}
-  <img class="detail-image" src="{{ produit.image.url }}" alt="{{ produit.nom }}">
-{% else %}
-  <div class="detail-image"></div>
-{% endif %}
+<div class="detail-hero">
+  {% if produit.image %}
+    <img class="detail-image" src="{{ produit.image.url }}" alt="{{ produit.nom }}">
+  {% else %}
+    <div class="detail-image"></div>
+  {% endif %}
+
+  <button type="button" class="hero-btn hero-btn--back" onclick="history.back()" aria-label="Retour">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+  </button>
+  <button type="button" class="hero-btn hero-btn--fav" id="btn-favori" aria-label="Ajouter aux favoris">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+  </button>
+</div>
 
 <div class="detail-body">
   <h2>{{ produit.nom }}{% if produit.en_promotion %}<span class="badge-promo">PROMO</span>{% endif %}</h2>
+
   <span class="detail-prix">
     {% if produit.en_promotion %}
       <span class="detail-prix-original">{{ produit.prix|floatformat:0 }} FCFA</span>{{ produit.prix_actuel|floatformat:0 }} FCFA
@@ -18,6 +32,7 @@
       {{ produit.prix_actuel|floatformat:0 }} FCFA
     {% endif %}
   </span>
+
   <p class="detail-description">{{ produit.description }}</p>
 
   <div class="disponibilite {% if not produit.disponible %}indisponible{% endif %}">
@@ -41,7 +56,10 @@
   <div class="detail-infos">
     <h3>Informations</h3>
     <ul>
-      <li>Catégorie : {{ produit.categorie.nom }}</li>
+      <li>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+        Catégorie : {{ produit.categorie.nom }}
+      </li>
     </ul>
   </div>
 </div>
@@ -69,9 +87,28 @@
     }, quantite);
 
     const bouton = evenement.currentTarget;
-    const texteInitial = bouton.textContent;
+    const htmlInitial = bouton.innerHTML;   // on garde l'icône du panier
     bouton.textContent = "Ajouté ✓";
-    setTimeout(() => { bouton.innerHTML = texteInitial; }, 1200);
+    setTimeout(() => { bouton.innerHTML = htmlInitial; }, 1200);
   });
+
+  // Favori (cœur sur l'image) : mémorisé dans le navigateur, comme le panier
+  const cleFavoris = `menuklik:favoris:${document.body.dataset.token}`;
+  const boutonFavori = document.getElementById("btn-favori");
+  const produitId = {{ produit.id }};
+
+  function lireFavoris() {
+    try { return JSON.parse(localStorage.getItem(cleFavoris)) || []; } catch (e) { return []; }
+  }
+  function afficherFavori() {
+    boutonFavori.classList.toggle("is-on", lireFavoris().includes(produitId));
+  }
+  boutonFavori?.addEventListener("click", () => {
+    const favoris = lireFavoris();
+    const nouveaux = favoris.includes(produitId) ? favoris.filter((i) => i !== produitId) : [...favoris, produitId];
+    localStorage.setItem(cleFavoris, JSON.stringify(nouveaux));
+    afficherFavori();
+  });
+  afficherFavori();
 </script>
 {% endblock %}

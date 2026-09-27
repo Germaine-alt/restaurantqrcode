@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Ticket {{ commande.numero_commande }}</title>
+    <style>
+        :root {
+            --ink: #201B17;
+            --muted: #6E6259;
+            --line: #E7DED4;
+
+            --accent: {
+                    {
+                    commande.restaurant.couleur_principale|default: "#FF5A1F"
+                }
+            }
+
+            ;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px;
+            background: #F3F1ED;
+            font-family: "Helvetica Neue", Arial, sans-serif;
+            color: var(--ink);
+        }
+
+        .ticket {
+            max-width: 380px;
+            margin: 0 auto;
+            background: #FFFFFF;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 24px 22px;
+        }
+
+        .ticket-actions {
+            max-width: 380px;
+            margin: 0 auto 16px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn-outline {
+            background: #FFFFFF;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: var(--accent);
+            color: rgb(14, 13, 13);
+        }
+
+        .btn-print {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--accent);
+            color: rgb(8, 8, 8);
+            border: 2px solid var(--accent);
+            padding: 11px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            transition: filter 0.15s, transform 0.1s;
+        }
+
+        .btn-print:hover {
+            filter: brightness(0.9);
+        }
+
+        .btn-print:active {
+            transform: scale(0.97);
+        }
+
+        .t-head {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .t-logo {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 8px;
+        }
+
+        .t-resto {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .t-sub {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin: 2px 0 0;
+        }
+
+        .t-divider {
+            border: none;
+            border-top: 1px dashed var(--line);
+            margin: 16px 0;
+        }
+
+        .t-meta {
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .t-meta div {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+        }
+
+        .t-meta strong {
+            color: var(--ink);
+        }
+
+        table.t-lignes {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            margin: 14px 0;
+        }
+
+        table.t-lignes th {
+            text-align: left;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--muted);
+            border-bottom: 1px solid var(--line);
+            padding: 4px 0;
+        }
+
+        table.t-lignes th:last-child,
+        table.t-lignes td:last-child {
+            text-align: right;
+        }
+
+        table.t-lignes td {
+            padding: 6px 0;
+            border-bottom: 1px dashed var(--line);
+            vertical-align: top;
+        }
+
+        table.t-lignes td small {
+            display: block;
+            color: var(--muted);
+            font-size: 0.72rem;
+        }
+
+        .t-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .t-paiement {
+            margin-top: 14px;
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .t-paiement.ok {
+            background: #E7F3E4;
+            color: #2E7D32;
+        }
+
+        .t-paiement.wait {
+            background: #FFF3E0;
+            color: #B45309;
+        }
+
+        .t-merci {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .t-numero {
+            text-align: center;
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        @media print {
+            body {
+                background: #FFFFFF;
+                padding: 0;
+            }
+
+            .ticket-actions {
+                display: none;
+            }
+
+            .ticket {
+                border: none;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="ticket-actions">
+        <button class="btn-print" onclick="telechargerTicket()">Télécharger (PDF)</button>
+        <button class="btn-print btn-outline" onclick="window.print()">Imprimer</button>
+    </div>
+
+    <div class="ticket">
+        <div class="t-head">
+            {% if commande.restaurant.logo %}
+            <img class="t-logo" src="{{ commande.restaurant.logo.url }}" alt="">
+            {% endif %}
+            <p class="t-resto">{{ commande.restaurant.nom }}</p>
+            {% if commande.restaurant.adresse %}
+            <p class="t-sub">{{ commande.restaurant.adresse }}</p>
+            {% endif %}
+            {% if commande.restaurant.telephone %}
+            <p class="t-sub">Tél. {{ commande.restaurant.telephone }}</p>
+            {% endif %}
+        </div>
+
+        <hr class="t-divider">
+
+        <div class="t-meta">
+            <div><span>N° commande</span> <strong>{{ commande.numero_commande }}</strong></div>
+            <div><span>Date</span> <strong>{{ commande.date_commande|date:"d/m/Y à H:i" }}</strong></div>
+            <div><span>Table</span> <strong>{{ commande.table.numero }}</strong></div>
+            {% if commande.nom_client %}
+            <div><span>Client</span> <strong>{{ commande.nom_client }}</strong></div>
+            {% endif %}
+            {% if commande.telephone_client %}
+            <div><span>Téléphone</span> <strong>{{ commande.telephone_client }}</strong></div>
+            {% endif %}
+        </div>
+
+        <table class="t-lignes">
+            <thead>
+                <tr>
+                    <th>Article</th>
+                    <th>Qté</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ligne in lignes %}
+                <tr>
+                    <td>
+                        {{ ligne.produit.nom }}
+                        <small>{{ ligne.prix_unitaire|floatformat:0 }} FCFA / unité</small>
+                    </td>
+                    <td>{{ ligne.quantite }}</td>
+                    <td>{{ ligne.sous_total|floatformat:0 }} FCFA</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="t-total">
+            <span>Total</span>
+            <span>{{ commande.montant_total|floatformat:0 }} FCFA</span>
+        </div>
+
+        {% if commande.est_payee %}
+        <div class="t-paiement ok">
+            <span>Paiement reçu</span>
+            <span>{{ commande.get_mode_paiement_display }}</span>
+        </div>
+        {% else %}
+        <div class="t-paiement wait">
+            <span>Paiement en attente</span>
+            <span>{{ commande.get_mode_paiement_display }}</span>
+        </div>
+        {% endif %}
+
+        <p class="t-merci">Merci pour votre commande chez {{ commande.restaurant.nom }} !</p>
+        <p class="t-numero">Ticket #{{ commande.numero_commande }}</p>
+    </div>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        function telechargerTicket() {
+            const element = document.querySelector(".ticket");
+            const options = {
+                margin: 0,
+                filename: "ticket-{{ commande.numero_commande }}.pdf",
+                image: { type: "jpeg", quality: 0.98 },
+                html2canvas: { scale: 2, useCORS: true },
+                jsPDF: { unit: "mm", format: [80, 200], orientation: "portrait" },
+            };
+            html2pdf().set(options).from(element).save();
+        }
+    </script>
+
+</body>
+
+</html>

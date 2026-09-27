@@ -4,21 +4,184 @@
 {% block nav_notifications %}active{% endblock %}
 
 {% block content %}
-<p style="max-width:600px;">Ces notifications sont calculées à partir de vos commandes, paiements et de votre abonnement — il n'y a pas encore de historique stocké séparément (à prévoir si vous voulez les marquer comme lues, les archiver, etc.).</p>
+<div class="notifications-page">
 
-<div class="panel">
-  <ul class="notif-list">
-    {% for notif in notifications %}
-      <li>
-        <span class="notif-dot {% if notif.type == 'avertissement' %}is-warning{% endif %}"></span>
-        <div>
-          <div>{{ notif.texte }}</div>
-          <span class="notif-time">{{ notif.date|date:"d/m/Y H:i" }}</span>
+  <div class="notif-head">
+    <div class="notif-head-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Notifications</h1>
+      <p>Ces notifications sont vos commandes, paiements et de votre abonnement.</p>
+    </div>
+  </div>
+
+  <div class="notif-layout">
+    <div class="notif-main">
+
+      <div class="notif-tabs-bar">
+        <div class="notif-tabs">
+          <button type="button" class="notif-tab is-active" data-filtre="tous">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            Toutes <span class="notif-tab-count">{{ nb_total }}</span>
+          </button>
+          <button type="button" class="notif-tab" data-filtre="commande">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 13H7L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
+            Commandes <span class="notif-tab-count">{{ nb_commandes }}</span>
+          </button>
+          <button type="button" class="notif-tab" data-filtre="paiement">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            Paiements <span class="notif-tab-count">{{ nb_paiements }}</span>
+          </button>
+          <button type="button" class="notif-tab" data-filtre="abonnement">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            Abonnement <span class="notif-tab-count">{{ nb_abonnement }}</span>
+          </button>
         </div>
-      </li>
-    {% empty %}
-      <li>Aucune notification pour l'instant.</li>
-    {% endfor %}
-  </ul>
+        <button type="button" class="notif-mark-read" id="notif-mark-read-top">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          Marquer tout comme lu
+        </button>
+      </div>
+
+      <div class="notif-list-card">
+        <ul class="notif-list2" id="notif-list">
+          {% for notif in notifications %}
+            <li class="notif-item" data-categorie="{{ notif.categorie }}">
+              <span class="notif-item-dot notif-dot-{{ notif.categorie }}"></span>
+              <span class="notif-item-icon notif-icon-{{ notif.categorie }}">
+                {% if notif.categorie == "commande" %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 13H7L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
+                {% elif notif.categorie == "paiement" %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                {% else %}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+                {% endif %}
+              </span>
+              <div class="notif-item-body">
+                <strong>{{ notif.titre|default:notif.texte }}</strong>
+                <p>{{ notif.texte }}</p>
+                <span class="pill notif-pill-{{ notif.categorie }}">
+                  {% if notif.categorie == "commande" %}Commande{% elif notif.categorie == "paiement" %}Paiement{% else %}Abonnement{% endif %}
+                </span>
+              </div>
+              <div class="notif-item-meta">
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                  {{ notif.date|date:"d/m/Y" }}
+                </span>
+                <span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                  {{ notif.date|date:"H:i" }}
+                </span>
+                <svg class="notif-item-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+              </div>
+            </li>
+          {% empty %}
+            <li class="notif-empty">Aucune notification pour l'instant.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <aside class="notif-side">
+      <div class="notif-hero">
+        <div class="notif-hero-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </div>
+        <h2>Vos notifications</h2>
+        <p>Restez informé en temps réel de l'activité de votre restaurant.</p>
+      </div>
+
+      <div class="notif-stats">
+        <div class="notif-stat">
+          <strong>{{ nb_commandes }}</strong>
+          <span>Commandes</span>
+        </div>
+        <div class="notif-stat">
+          <strong>{{ nb_paiements }}</strong>
+          <span>Paiements</span>
+        </div>
+        <div class="notif-stat">
+          <strong>{{ nb_abonnement }}</strong>
+          <span>Abonnement</span>
+        </div>
+      </div>
+
+      <form class="notif-filter-card" method="get">
+        <div class="notif-filter-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          Filtrer par période
+        </div>
+        <select name="periode" onchange="this.form.submit()">
+          <option value="7" {% if periode_active == "7" %}selected{% endif %}>7 derniers jours</option>
+          <option value="30" {% if periode_active == "30" %}selected{% endif %}>30 derniers jours</option>
+          <option value="90" {% if periode_active == "90" %}selected{% endif %}>3 derniers mois</option>
+        </select>
+        <div class="notif-filter-dates">
+          <div class="field">
+            <label>Du</label>
+            <input type="date" name="du" value="{{ date_debut }}">
+          </div>
+          <div class="field">
+            <label>Au</label>
+            <input type="date" name="au" value="{{ date_fin }}">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+          Appliquer
+        </button>
+      </form>
+
+      <div class="notif-tip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/></svg>
+        <div>
+          <strong>Bon à savoir</strong>
+          <p>Vous pouvez marquer toutes les notifications comme lues en un seul clic.</p>
+        </div>
+      </div>
+
+      <button type="button" class="notif-mark-read notif-mark-read--block" id="notif-mark-read-bottom">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        Tout marquer comme lu
+      </button>
+    </aside>
+  </div>
 </div>
+
+<script>
+  (function () {
+    var tabs = document.querySelectorAll(".notif-tab");
+    var items = document.querySelectorAll("#notif-list .notif-item");
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        tabs.forEach(function (t) { t.classList.remove("is-active"); });
+        tab.classList.add("is-active");
+        var filtre = tab.getAttribute("data-filtre");
+        items.forEach(function (item) {
+          var montrer = filtre === "tous" || item.getAttribute("data-categorie") === filtre;
+          item.style.display = montrer ? "" : "none";
+        });
+      });
+    });
+
+    // Pas de modèle "lu" persistant côté serveur (cf. NotificationView) :
+    // ce bouton masque seulement les puces "non lu" à l'écran, pour la
+    // session en cours — il ne modifie rien en base.
+    var marquerLu = function () {
+      document.querySelectorAll(".notif-item-dot").forEach(function (dot) {
+        dot.style.visibility = "hidden";
+      });
+    };
+    var btnHaut = document.getElementById("notif-mark-read-top");
+    var btnBas = document.getElementById("notif-mark-read-bottom");
+    if (btnHaut) btnHaut.addEventListener("click", marquerLu);
+    if (btnBas) btnBas.addEventListener("click", marquerLu);
+  })();
+</script>
 {% endblock %}

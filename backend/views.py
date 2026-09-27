@@ -1,8 +1,7 @@
-import hashlib
-import hmac
-from django.shortcuts import render
 from django.conf import settings
+from django.core.mail import send_mail
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied
@@ -10,6 +9,8 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from . import fedapay_client
+from .fedapay_client import FedaPayError
 from .models import Commande, Paiement, RestaurantTable, RestaurantUtilisateur
 from .serializers import (
     CommandeCreateSerializer,
@@ -17,8 +18,8 @@ from .serializers import (
     CommandeStatutUpdateSerializer,
     MenuPublicSerializer,
     PaiementWebhookSerializer,
+    RestaurantFedaPayConfigSerializer,
 )
-
 
 def get_restaurant_admin(user):
     """
@@ -61,8 +62,8 @@ class CommandeCreateAPIView(APIView):
     """
     POST /commandes/<token>/
 
-    Crée une commande.
-    Pour MOBILE_MONEY, initialise également le paiement PayGate.
+    Crée une commande. Pour MOBILE_MONEY, initialise également la transaction
+    FedaPay sur le compte du restaurant (cf. commentaire plus bas).
     """
 
     # cf. commentaire détaillé dans MenuPublicAPIView : évite un 403 CSRF si un
@@ -84,67 +85,59 @@ class CommandeCreateAPIView(APIView):
 
         serializer.is_valid(raise_exception=True)
 
-        try:
-            commande = serializer.save()
-        except Exception:
-            raise
+        restaurant = table.restaurant
+        if (
+            serializer.validated_data.get("mode_paiement") == Commande.ModePaiement.MOBILE_MONEY
+            and not restaurant.peut_recevoir_paiements_en_ligne()
+        ):
+            return Response(
+                {"detail": "Ce restaurant n'a pas encore configuré le paiement en ligne."},
+                status=status.HTTP_409_CONFLICT,
+            )
 
+        commande = serializer.save()
         response_data = CommandeSerializer(commande).data
 
         # ---------------------------------------------------------------
-        # Paiement mobile
+        # Paiement mobile : l'argent va DIRECTEMENT sur le compte FedaPay du
+        # restaurant (sa propre clé secrète), jamais sur celui de la
+        # plateforme - cf. Restaurant.get_fedapay_cle_secrete.
         # ---------------------------------------------------------------
-
         if commande.mode_paiement == Commande.ModePaiement.MOBILE_MONEY:
-
             paiement = commande.paiement
-
-            montant = sum(
-                ligne.sous_total
-                for ligne in commande.lignes.all()
-            )
-
             try:
-                resultat_paygate = initier_paiement(
-                    reference=paiement.reference,
-                    montant=montant,
-                    description=(
-                        f"Commande {commande.numero_commande} "
-                        f"- {commande.restaurant.nom}"
+                resultat = fedapay_client.creer_transaction(
+                    restaurant.get_fedapay_cle_secrete(),
+                    description=f"Commande {commande.numero_commande} - {restaurant.nom}",
+                    montant=paiement.montant,
+                    callback_url=request.build_absolute_uri(
+                        reverse("client:confirmation", args=[table.token])
                     ),
+                    client_nom=commande.nom_client,
+                    client_telephone=commande.telephone_client,
                 )
-
-            except PayGateError as exc:
+            except FedaPayError as exc:
                 paiement.statut = Paiement.Statut.ECHOUE
-                paiement.details = {
-                    "erreur": str(exc),
-                }
-                paiement.save(
-                    update_fields=[
-                        "statut",
-                        "details",
-                    ]
-                )
-
+                paiement.details = {"erreur": str(exc)}
+                paiement.save(update_fields=["statut", "details"])
                 return Response(
-                    {
-                        "detail": str(exc),
-                        "commande": commande.numero_commande,
-                    },
+                    {"detail": str(exc), "commande": commande.numero_commande},
                     status=status.HTTP_502_BAD_GATEWAY,
                 )
+
+            paiement.reference_externe = str(resultat["transaction_id"])
+            paiement.save(update_fields=["reference_externe"])
 
             response_data["paiement"] = {
                 "reference": paiement.reference,
                 "montant": str(paiement.montant),
                 "statut": paiement.statut,
-                "paygate": resultat_paygate,
+                "url_paiement": resultat["url_paiement"],
             }
 
-        return Response(
-            response_data,
-            status=status.HTTP_201_CREATED,
-        )
+        return Response(response_data, status=status.HTTP_201_CREATED)
+
+
 
 class CommandeDetailAPIView(APIView):
     """GET /commandes/suivi/<numero_commande>/ - suivi de statut côté client (aucune donnée sensible exposée)."""
@@ -180,50 +173,174 @@ class CommandeStatutUpdateAPIView(APIView):
         return Response(serializer.data)
 
 
-class PaiementWebhookAPIView(APIView):
+class RestaurantFedaPayConfigAPIView(APIView):
     """
-    POST /paiements/webhook/ - callback de l'agrégateur mobile money.
-    Vérifie la signature AVANT tout traitement (section 5 : "vérifier la
-    signature/l'origine de la requête avant de marquer une commande comme payée").
+    POST /admin/paiement/configurer/ - le restaurant renseigne sa PROPRE clé
+    secrète FedaPay (créée depuis son propre compte, indépendant de celui de
+    la plateforme). Tant que ce n'est pas fait, ses clients ne peuvent pas
+    payer en ligne (cf. CommandeCreateAPIView).
     """
-    permission_classes = [AllowAny]
+    permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        if not self._signature_valide(request):
-            return Response({"detail": "Signature invalide."}, status=status.HTTP_403_FORBIDDEN)
+        restaurant = get_restaurant_admin(request.user)
+        serializer = RestaurantFedaPayConfigSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(restaurant)
+        return Response({"detail": "Configuration FedaPay enregistrée.", "url_webhook": _url_webhook(request)})
 
+    def get(self, request):
+        # Ne renvoie JAMAIS la clé/le secret : juste s'ils sont configurés ou non.
+        restaurant = get_restaurant_admin(request.user)
+        return Response({
+            "configure": restaurant.peut_recevoir_paiements_en_ligne(),
+            "url_webhook": _url_webhook(request),
+        })
+
+
+def _url_webhook(request):
+    return request.build_absolute_uri(reverse("backend:paiement-webhook"))
+
+
+class AbonnementPaiementInitierAPIView(APIView):
+    """
+    POST /admin/abonnement/paiement/ - le restaurant paie ou renouvelle son
+    abonnement (mensuel/annuel). Cet argent va sur LE COMPTE FEDAPAY DE LA
+    PLATEFORME (settings.FEDAPAY_SECRET_KEY), jamais sur celui du restaurant.
+    """
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        restaurant = get_restaurant_admin(request.user)
+        abonnement = getattr(restaurant, "abonnement", None)
+        if abonnement is None:
+            return Response(
+                {"detail": "Aucun abonnement n'a encore été créé pour ce restaurant. Contactez le support."},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+
+        paiement = Paiement.objects.create(
+            abonnement=abonnement,
+            reference=f"AB-{abonnement.id}-{int(timezone.now().timestamp())}",
+            montant=abonnement.montant,
+            statut=Paiement.Statut.EN_ATTENTE,
+        )
+
+        try:
+            resultat = fedapay_client.creer_transaction(
+                settings.FEDAPAY_SECRET_KEY,
+                description=f"Abonnement {abonnement.get_type_abonnement_display()} - {restaurant.nom}",
+                montant=abonnement.montant,
+                callback_url=request.build_absolute_uri("/"),
+                client_nom=restaurant.nom,
+                client_telephone=restaurant.telephone,
+            )
+        except FedaPayError as exc:
+            paiement.statut = Paiement.Statut.ECHOUE
+            paiement.details = {"erreur": str(exc)}
+            paiement.save(update_fields=["statut", "details"])
+            return Response({"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
+
+        paiement.reference_externe = str(resultat["transaction_id"])
+        paiement.save(update_fields=["reference_externe"])
+
+        return Response({
+            "reference": paiement.reference,
+            "montant": str(paiement.montant),
+            "url_paiement": resultat["url_paiement"],
+        }, status=status.HTTP_201_CREATED)
+
+
+def _email_administrateur(restaurant):
+    """E-mail du compte lié au restaurant - Restaurant n'a pas de champ e-mail propre."""
+    association = (
+        RestaurantUtilisateur.objects.filter(restaurant=restaurant)
+        .select_related("utilisateur")
+        .first()
+    )
+    if association and association.utilisateur.email:
+        return association.utilisateur.email
+    return None
+
+
+def _envoyer_invitation_configuration_fedapay(request, restaurant):
+    """
+    Envoyée une seule fois, à la première activation de l'abonnement d'un
+    restaurant qui n'a pas encore configuré son propre compte FedaPay (cf.
+    NotificationView côté front_admin pour le rappel visible dans le
+    tableau de bord tant que ce n'est pas fait).
+    """
+    email = _email_administrateur(restaurant)
+    if not email:
+        return
+    lien = request.build_absolute_uri(reverse("front_admin:paiement_en_ligne"))
+    send_mail(
+        subject="Activez le paiement en ligne pour vos clients",
+        message=(
+            f"Bonjour,\n\n"
+            f"Votre abonnement pour {restaurant.nom} est maintenant actif !\n\n"
+            "Pour que vos clients puissent payer leurs commandes en Mobile Money "
+            "directement sur votre propre compte, il reste une dernière étape :\n\n"
+            "1. Créez un compte sur https://fedapay.com si vous n'en avez pas déjà un\n"
+            "2. Récupérez votre clé secrète API (Développeurs > Clés API)\n"
+            f"3. Renseignez-la ici : {lien}\n\n"
+            "Sans cette étape, vos clients ne pourront payer qu'à table.\n\n"
+            "L'équipe"
+        ),
+        from_email=getattr(settings, "EMAIL_HOST_USER", None),
+        recipient_list=[email],
+        fail_silently=True,
+    )
+
+
+class PaiementWebhookAPIView(APIView):
+    """
+    POST /paiements/webhook/ - callback FedaPay, commun aux paiements de
+    COMMANDE (compte FedaPay du restaurant) et d'ABONNEMENT (compte FedaPay
+    de la plateforme). Comme ces deux flux utilisent des comptes FedaPay
+    différents, la signature n'est vérifiable qu'APRÈS avoir identifié, via
+    la référence contenue dans le corps de la requête, quel secret de
+    webhook s'applique - ce lookup ne fait que router la vérification, il ne
+    déclenche jamais d'action tant que la signature n'est pas confirmée.
+    """
+    permission_classes = [AllowAny]
+    authentication_classes = []
+
+    def post(self, request):
         serializer = PaiementWebhookSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         payload = serializer.validated_data
 
         paiement = get_object_or_404(Paiement, reference=payload["reference"])
+        secret_attendu = self._secret_webhook_pour(paiement)
+
+        signature_recue = request.headers.get("X-FEDAPAY-SIGNATURE", "")
+        if not fedapay_client.verifier_signature_webhook(secret_attendu, request.body, signature_recue):
+            return Response({"detail": "Signature invalide."}, status=status.HTTP_403_FORBIDDEN)
+
         paiement.statut = payload["statut"]
         paiement.reference_externe = payload.get("reference_externe", paiement.reference_externe)
         paiement.details = request.data
         paiement.save()
 
-        # si le paiement concerne un abonnement, on l'active/renouvelle
         if paiement.abonnement_id and paiement.statut == Paiement.Statut.REUSSI:
             abonnement = paiement.abonnement
+            etait_deja_actif = abonnement.actif
             abonnement.actif = True
             if abonnement.date_expiration < timezone.now():
                 abonnement.date_debut = timezone.now()
             abonnement.save()
 
+            if not etait_deja_actif and not abonnement.restaurant.peut_recevoir_paiements_en_ligne():
+                _envoyer_invitation_configuration_fedapay(request, abonnement.restaurant)
+
         return Response({"detail": "ok"})
 
-    def _signature_valide(self, request):
+    def _secret_webhook_pour(self, paiement):
         """
-        Vérification HMAC générique - à adapter au mécanisme réel de
-        l'agrégateur retenu (Kkiapay ou équivalent). La clé secrète ne doit
-        JAMAIS être écrite en dur dans le code (section 5) : elle vient d'une
-        variable d'environnement (settings.PAIEMENT_WEBHOOK_SECRET).
+        Abonnement -> secret de webhook de la plateforme (settings).
+        Commande -> secret de webhook PROPRE au restaurant (chiffré en base).
         """
-        secret = getattr(settings, "PAIEMENT_WEBHOOK_SECRET", None)
-        signature_recue = request.headers.get("X-Signature", "")
-        if not secret or not signature_recue:
-            return False
-        signature_attendue = hmac.new(
-            secret.encode(), request.body, hashlib.sha256
-        ).hexdigest()
-        return hmac.compare_digest(signature_attendue, signature_recue)
+        if paiement.abonnement_id:
+            return getattr(settings, "FEDAPAY_WEBHOOK_SECRET", None)
+        return paiement.commande.restaurant.get_fedapay_secret_webhook()

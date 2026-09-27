@@ -5,6 +5,26 @@ from rest_framework import serializers
 from .models import Categorie, Commande, LigneCommande, Paiement, Produit, Restaurant, RestaurantPhoto
 
 
+class RestaurantFedaPayConfigSerializer(serializers.Serializer):
+    """
+    Écriture seule : jamais de champ de lecture ici pour la clé/le secret,
+    on ne veut pas qu'un endpoint GET puisse un jour les faire fuiter.
+    """
+    fedapay_cle_secrete = serializers.CharField(write_only=True)
+    fedapay_secret_webhook = serializers.CharField(write_only=True, required=False, allow_blank=True)
+
+    def save(self, restaurant):
+        from django.utils import timezone
+        restaurant.set_fedapay_cle_secrete(self.validated_data["fedapay_cle_secrete"])
+        if self.validated_data.get("fedapay_secret_webhook"):
+            restaurant.set_fedapay_secret_webhook(self.validated_data["fedapay_secret_webhook"])
+        restaurant.fedapay_configure_le = timezone.now()
+        restaurant.save(update_fields=[
+            "fedapay_cle_secrete_chiffree", "fedapay_secret_webhook_chiffre", "fedapay_configure_le",
+        ])
+        return restaurant
+
+
 class RestaurantPhotoSerializer(serializers.ModelSerializer):
     class Meta:
         model = RestaurantPhoto
@@ -146,24 +166,37 @@ class CommandeCreateSerializer(serializers.Serializer):
 
 class LigneCommandeSerializer(serializers.ModelSerializer):
     produit_nom = serializers.CharField(source="produit.nom", read_only=True)
+    produit_image = serializers.SerializerMethodField()
 
     class Meta:
         model = LigneCommande
-        fields = ["id", "produit", "produit_nom", "quantite", "prix_unitaire", "sous_total"]
+        fields = ["id", "produit", "produit_nom", "produit_image", "quantite", "prix_unitaire", "sous_total"]
 
+    def get_produit_image(self, obj):
+        image = obj.produit.image
+        if not image:
+            return None
+        request = self.context.get("request")
+        return request.build_absolute_uri(image.url) if request else image.url
+    
 
 class CommandeSerializer(serializers.ModelSerializer):
-    """Utilisé côté Client (suivi de statut) et côté Admin (tableau de bord temps réel)."""
     lignes = LigneCommandeSerializer(many=True, read_only=True)
     numero_table = serializers.IntegerField(source="table.numero", read_only=True)
     est_payee = serializers.BooleanField(read_only=True)
+    date_paiement = serializers.SerializerMethodField()
 
     class Meta:
         model = Commande
         fields = [
             "id", "numero_commande", "numero_table", "statut", "mode_paiement",
-            "est_payee", "date_commande", "lignes",
+            "est_payee", "date_commande", "date_preparation", "date_service",
+            "date_paiement", "lignes",
         ]
+
+    def get_date_paiement(self, obj):
+        paiement = getattr(obj, "paiement", None)
+        return paiement.date_paiement if paiement else None
 
 
 class CommandeStatutUpdateSerializer(serializers.ModelSerializer):

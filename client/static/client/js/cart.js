@@ -100,6 +100,27 @@ const Panier = {
       return [];
     }
   },
+
+
+
+
+    // --- Dernière commande (affichée sur la page de confirmation) ---
+
+  cleDerniereCommande() {
+    return `menuklik:derniere-commande:${this.token()}`;
+  },
+
+  enregistrerDerniereCommande(infos) {
+    localStorage.setItem(this.cleDerniereCommande(), JSON.stringify(infos));
+  },
+
+  lireDerniereCommande() {
+    try {
+      return JSON.parse(localStorage.getItem(this.cleDerniereCommande()));
+    } catch (erreur) {
+      return null;
+    }
+  },
 };
 
 function formaterPrix(montant) {

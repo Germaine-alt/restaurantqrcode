@@ -4,28 +4,293 @@
 {% block nav_profil %}active{% endblock %}
 
 {% block content %}
-<div class="panel" style="max-width: 480px;">
-  <h2>Votre compte</h2>
-  <p>
-    Nom d'utilisateur : {{ user.username }}<br>
-    E-mail : {{ user.email }}<br>
-    Restaurant : {{ restaurant.nom }}
-  </p>
+
+{# Icônes SVG (sprite) — réutilisées avec <svg class="ico"><use href="#i-…"/></svg> #}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  <symbol id="i-chef" viewBox="0 0 24 24"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" x2="18" y1="17" y2="17"/></symbol>
+</svg>
+
+<div class="profil-page">
+
+  {# ---------- En-tête + onglets ---------- #}
+  <div class="pf-head">
+    <div class="pf-head-title">
+      <span class="pf-head-icon"><svg class="ico"><use href="#i-user"/></svg></span>
+      <div>
+        <h1>Mon profil</h1>
+        <p>Gérez vos informations personnelles et celles de votre établissement.</p>
+      </div>
+    </div>
+    <nav class="pf-tabs" aria-label="Sections du profil">
+      <a href="#pf-profil" class="pf-tab is-active"><svg class="ico"><use href="#i-user"/></svg> Mon profil</a>
+      <a href="#pf-mdp" class="pf-tab"><svg class="ico"><use href="#i-lock"/></svg> Mot de passe</a>
+      <a href="#pf-reset" class="pf-tab"><svg class="ico"><use href="#i-refresh"/></svg> Réinitialisation</a>
+    </nav>
+  </div>
+
+  <div class="pf-grid">
+
+    {# ================= Colonne gauche ================= #}
+    <div class="pf-col">
+
+      {# Bannière #}
+      <section class="pf-banner" id="pf-profil">
+        <div class="pf-avatar">
+          <div class="pf-avatar-img">
+            {% if restaurant.logo %}
+              <img src="{{ restaurant.logo.url }}" alt="Logo {{ restaurant.nom }}">
+            {% else %}
+              <svg class="ico"><use href="#i-chef"/></svg>
+              <span>{{ restaurant.nom }}</span>
+            {% endif %}
+          </div>
+          <form method="post" enctype="multipart/form-data" class="pf-logo-form">
+            {% csrf_token %}
+            <input type="hidden" name="formulaire" value="logo">
+            <label class="pf-camera" title="Changer le logo">
+              <svg class="ico"><use href="#i-camera"/></svg>
+              <input type="file" name="logo" accept="image/*" aria-label="Changer le logo" onchange="this.form.submit()">
+            </label>
+          </form>
+        </div>
+
+        <div class="pf-banner-text">
+          <div class="pf-banner-name">
+            <h2>{{ restaurant.nom }}</h2>
+            {% if restaurant.actif %}
+              <span class="pf-status">Etablissement actif</span>
+            {% else %}
+              <span class="pf-status is-off">En attente d'activation</span>
+            {% endif %}
+          </div>
+          <div class="pf-banner-loc">
+            <svg class="ico"><use href="#i-pin"/></svg>
+            <span>{{ restaurant.ville|default:restaurant.adresse|default:"Adresse non renseignée" }}</span>
+            <button type="button" class="pf-loc-edit" data-edit="adresse" aria-label="Modifier l'adresse"><svg class="ico"><use href="#i-pencil"/></svg></button>
+          </div>
+        </div>
+      </section>
+
+      {# Informations personnelles (lecture) #}
+      <section class="pf-card">
+        <h2 class="pf-card-title">Informations personnelles</h2>
+
+        <div class="pf-read">
+          <div class="pf-read-label"><svg class="ico"><use href="#i-user"/></svg> Nom d'utilisateur</div>
+          <div class="pf-read-box">
+            <span>{{ user.username }}</span>
+            <button type="button" data-edit="username" aria-label="Modifier le nom d'utilisateur"><svg class="ico"><use href="#i-pencil"/></svg></button>
+          </div>
+        </div>
+
+        <div class="pf-read">
+          <div class="pf-read-label"><svg class="ico"><use href="#i-mail"/></svg> Email</div>
+          <div class="pf-read-box">
+            <span>{{ user.email|default:"—" }}</span>
+            <button type="button" data-edit="email" aria-label="Modifier l'e-mail"><svg class="ico"><use href="#i-pencil"/></svg></button>
+          </div>
+        </div>
+
+        <div class="pf-read">
+          <div class="pf-read-label"><svg class="ico"><use href="#i-store"/></svg> Nom de l'établissement</div>
+          <div class="pf-read-box">
+            <span>{{ restaurant.nom }}</span>
+            <button type="button" data-edit="nom_restaurant" aria-label="Modifier le nom du restaurant"><svg class="ico"><use href="#i-pencil"/></svg></button>
+          </div>
+        </div>
+
+        <p class="pf-note">
+          <svg class="ico"><use href="#i-info"/></svg>
+          Ces informations sont visibles par vos clients sur le menu et sur la page de votre établissement.
+        </p>
+      </section>
+    </div>
+
+    {# ================= Colonne droite ================= #}
+    <div class="pf-col">
+
+      {# Modifier vos informations #}
+      <section class="pf-card">
+        <div class="pf-card-head">
+          <span class="pf-card-ico pf-card-ico--blue"><svg class="ico"><use href="#i-user"/></svg></span>
+          <div>
+            <h2>Modifier vos informations</h2>
+            <p>Mettez à jour vos informations personnelles et celles de votre établissement.</p>
+          </div>
+          <button type="button" class="pf-edit-btn" data-edit=""><svg class="ico"><use href="#i-pencil"/></svg> Modifier</button>
+        </div>
+
+        <form method="post" id="pf-form" novalidate data-locked="{% if profil_form.errors %}false{% else %}true{% endif %}">
+          {% csrf_token %}
+          <input type="hidden" name="formulaire" value="profil">
+          {% if profil_form.non_field_errors %}<p class="message message-error">{{ profil_form.non_field_errors.0 }}</p>{% endif %}
+
+          <div class="pf-fields">
+            <div class="pf-field">
+              <label for="{{ profil_form.username.id_for_label }}"><svg class="ico"><use href="#i-user"/></svg> Nom d'utilisateur</label>
+              <div class="pf-input"><svg class="ico"><use href="#i-user"/></svg>{{ profil_form.username }}</div>
+              {{ profil_form.username.errors }}
+            </div>
+            <div class="pf-field">
+              <label for="{{ profil_form.email.id_for_label }}"><svg class="ico"><use href="#i-mail"/></svg> Email</label>
+              <div class="pf-input"><svg class="ico"><use href="#i-mail"/></svg>{{ profil_form.email }}</div>
+              {{ profil_form.email.errors }}
+            </div>
+            <div class="pf-field">
+              <label for="{{ profil_form.nom_restaurant.id_for_label }}"><svg class="ico"><use href="#i-store"/></svg> Nom de l'établissement</label>
+              <div class="pf-input"><svg class="ico"><use href="#i-store"/></svg>{{ profil_form.nom_restaurant }}</div>
+              {{ profil_form.nom_restaurant.errors }}
+            </div>
+            <div class="pf-field">
+              <label for="{{ profil_form.telephone.id_for_label }}"><svg class="ico"><use href="#i-phone"/></svg> Téléphone</label>
+              <div class="pf-input"><svg class="ico"><use href="#i-phone"/></svg>{{ profil_form.telephone }}</div>
+              {{ profil_form.telephone.errors }}
+            </div>
+            <div class="pf-field pf-field--full">
+              <label for="{{ profil_form.adresse.id_for_label }}"><svg class="ico"><use href="#i-pin"/></svg> Adresse</label>
+              <div class="pf-input"><svg class="ico"><use href="#i-pin"/></svg>{{ profil_form.adresse }}</div>
+              {{ profil_form.adresse.errors }}
+            </div>
+          </div>
+
+          <div class="pf-actions">
+            <button type="submit" class="pf-btn pf-btn--blue"><svg class="ico"><use href="#i-save"/></svg> Enregistrer les modifications</button>
+          </div>
+        </form>
+      </section>
+
+      {# Changer le mot de passe #}
+      <section class="pf-card" id="pf-mdp"{% if password_form.errors %} data-scroll{% endif %}>
+        <div class="pf-card-head">
+          <span class="pf-card-ico"><svg class="ico"><use href="#i-lock"/></svg></span>
+          <div>
+            <h2>Changer le mot de passe</h2>
+            <p>Choisissez un nouveau mot de passe pour sécuriser votre compte.</p>
+          </div>
+        </div>
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="formulaire" value="password">
+          {% if password_form.non_field_errors %}<p class="message message-error">{{ password_form.non_field_errors.0 }}</p>{% endif %}
+
+          <div class="pf-pw-list">
+            <div class="pf-pw">
+              <div class="pf-input">
+                <svg class="ico"><use href="#i-lock"/></svg>
+                <input type="password" name="old_password" id="id_old_password" placeholder="Mot de passe actuel" autocomplete="current-password" required>
+                <button type="button" class="pf-eye" aria-label="Afficher ou masquer le mot de passe">
+                  <svg class="ico ico-on"><use href="#i-eye"/></svg><svg class="ico ico-off"><use href="#i-eye-off"/></svg>
+                </button>
+              </div>
+              {{ password_form.old_password.errors }}
+            </div>
+            <div class="pf-pw">
+              <div class="pf-input">
+                <svg class="ico"><use href="#i-lock"/></svg>
+                <input type="password" name="new_password1" id="id_new_password1" placeholder="Nouveau mot de passe" autocomplete="new-password" required>
+                <button type="button" class="pf-eye" aria-label="Afficher ou masquer le mot de passe">
+                  <svg class="ico ico-on"><use href="#i-eye"/></svg><svg class="ico ico-off"><use href="#i-eye-off"/></svg>
+                </button>
+              </div>
+              {{ password_form.new_password1.errors }}
+            </div>
+            <div class="pf-pw">
+              <div class="pf-input">
+                <svg class="ico"><use href="#i-lock"/></svg>
+                <input type="password" name="new_password2" id="id_new_password2" placeholder="Confirmer le nouveau mot de passe" autocomplete="new-password" required>
+                <button type="button" class="pf-eye" aria-label="Afficher ou masquer le mot de passe">
+                  <svg class="ico ico-on"><use href="#i-eye"/></svg><svg class="ico ico-off"><use href="#i-eye-off"/></svg>
+                </button>
+              </div>
+              {{ password_form.new_password2.errors }}
+            </div>
+          </div>
+
+          <button type="submit" class="pf-btn pf-btn--purple pf-btn--block"><svg class="ico"><use href="#i-lock"/></svg> Changer le mot de passe</button>
+        </form>
+      </section>
+
+      {# Réinitialiser le mot de passe #}
+      <section class="pf-card" id="pf-reset">
+        <div class="pf-card-head">
+          <span class="pf-card-ico pf-card-ico--blue"><svg class="ico"><use href="#i-refresh"/></svg></span>
+          <div>
+            <h2>Réinitialiser le mot de passe</h2>
+            <p>Si vous avez oublié votre mot de passe, vous pouvez le réinitialiser.</p>
+          </div>
+        </div>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="formulaire" value="reset">
+          <button type="submit" class="pf-btn pf-btn--soft pf-btn--block"><svg class="ico"><use href="#i-mail"/></svg> Réinitialiser le mot de passe</button>
+        </form>
+      </section>
+    </div>
+  </div>
 </div>
 
-<div class="panel" style="max-width: 480px;">
-  <h2>Modifier le mot de passe</h2>
-  <form method="post" novalidate>
-    {% csrf_token %}
-    {% if password_form.non_field_errors %}<p class="message message-error">{{ password_form.non_field_errors.0 }}</p>{% endif %}
-    {% for field in password_form %}
-      <div class="field">
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {{ field.errors }}
-      </div>
-    {% endfor %}
-    <button type="submit" class="btn btn-primary">Mettre à jour le mot de passe</button>
-  </form>
-</div>
+<script>
+(function () {
+  var form = document.getElementById('pf-form');
+  var inputs = form.querySelectorAll('.pf-input input');
+
+  function lock() {
+    inputs.forEach(function (i) { i.readOnly = true; });
+    form.classList.remove('is-editing');
+  }
+  function unlock(name) {
+    inputs.forEach(function (i) { i.readOnly = false; });
+    form.classList.add('is-editing');
+    var cible = name ? form.querySelector('[name="' + name + '"]') : null;
+    (cible || inputs[0]).focus({ preventScroll: true });
+  }
+
+  if (form.dataset.locked === 'true') lock();
+
+  // Crayons + bouton « Modifier » : déverrouillent le formulaire (et ciblent le champ voulu)
+  document.querySelectorAll('[data-edit]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      unlock(btn.dataset.edit);
+    });
+  });
+
+  // Œil : afficher / masquer le mot de passe
+  document.querySelectorAll('.pf-eye').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var champ = btn.parentElement.querySelector('input');
+      var afficher = champ.type === 'password';
+      champ.type = afficher ? 'text' : 'password';
+      btn.classList.toggle('is-visible', afficher);
+    });
+  });
+
+  // Onglets : état actif au clic
+  var onglets = document.querySelectorAll('.pf-tab');
+  onglets.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      onglets.forEach(function (t) { t.classList.remove('is-active'); });
+      tab.classList.add('is-active');
+    });
+  });
+
+  // Erreur sur le mot de passe : on ramène la carte à l'écran
+  var erreur = document.querySelector('[data-scroll]');
+  if (erreur) erreur.scrollIntoView({ block: 'center' });
+})();
+</script>
 {% endblock %}

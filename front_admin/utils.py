@@ -11,6 +11,7 @@ from django.core.files.base import ContentFile
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
+from backend.models import Commande, RestaurantUtilisateur
 
 
 def generer_qr_code(table, request):
@@ -76,3 +77,27 @@ def generer_pdf_qr_codes(restaurant, tables):
     pdf.save()
     buffer.seek(0)
     return buffer
+
+
+def notifications_commandes(request):
+    """
+    Rend `nombre_en_attente` disponible dans tous les templates,
+    pour le badge de la sidebar (voir base.html).
+    """
+    if not request.user.is_authenticated:
+        return {}
+
+    association = (
+        RestaurantUtilisateur.objects.filter(utilisateur=request.user)
+        .select_related("restaurant")
+        .first()
+    )
+    if not association or not association.restaurant.actif:
+        return {}
+
+    nombre_en_attente = Commande.objects.filter(
+        restaurant=association.restaurant,
+        statut=Commande.Statut.EN_ATTENTE,
+    ).count()
+
+    return {"nombre_en_attente": nombre_en_attente}
