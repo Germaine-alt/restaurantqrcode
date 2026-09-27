@@ -209,12 +209,15 @@ class CommandeStatutUpdateSerializer(serializers.ModelSerializer):
 
 class PaiementWebhookSerializer(serializers.Serializer):
     """
-    Payload du callback de l'agrégateur mobile money (Kkiapay ou équivalent).
-    Les noms de champs exacts dépendent du prestataire retenu — à adapter à sa
-    documentation. La vérification de signature se fait AVANT la
-    désérialisation (cf. views.PaiementWebhookAPIView._signature_valide).
+    Évènement FedaPay tel qu'il est RÉELLEMENT envoyé (cf.
+    https://docs.fedapay.com/integration-api/en/webhooks-en) :
+
+        {"name": "transaction.approved", "entity": {"id": 123, "status": "approved", ...}}
+
+    (l'ancienne version de ce serializer attendait des champs "reference" /
+    "statut" / "montant" à la racine, qui n'existent pas chez FedaPay : le
+    webhook échouait donc systématiquement avec une erreur 400 avant même
+    d'être traité.)
     """
-    reference = serializers.CharField()
-    statut = serializers.ChoiceField(choices=[Paiement.Statut.REUSSI, Paiement.Statut.ECHOUE])
-    montant = serializers.DecimalField(max_digits=10, decimal_places=0)
-    reference_externe = serializers.CharField(required=False, allow_blank=True)
+    name = serializers.CharField()
+    entity = serializers.DictField()

@@ -43,31 +43,59 @@
       {% endif %}
       <!-- Frise des étapes -->
       {% if commande.statut != "ANNULEE" %}
-      <section class="dc-card">
-        <ol class="dc-steps">
-          <li class="dc-step {% if commande.statut == 'EN_ATTENTE' %}is-active is-attente{% else %}is-done{% endif %}">
-            <span class="dc-step-dot">{% if commande.statut == "EN_ATTENTE" %}1{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% endif %}</span>
-            <strong>En attente</strong>
-            <small>{{ commande.date_commande|date:"H:i" }}</small>
-          </li>
-          <li class="dc-step {% if commande.statut == 'EN_PREPARATION' %}is-active is-preparation{% elif commande.statut == 'SERVIE' %}is-done{% endif %}">
-            <span class="dc-step-dot">{% if commande.statut == "SERVIE" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}2{% endif %}</span>
-            <strong>En préparation</strong>
-            <small>{% if commande.statut == "EN_ATTENTE" %}--:--{% else %}{{ commande.date_preparation|date:"H:i" }}{% endif %}</small>
-          </li>
-          <li class="dc-step {% if commande.statut == 'SERVIE' %}is-done{% endif %}">
-            <span class="dc-step-dot">{% if commande.statut == "SERVIE" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}3{% endif %}</span>
-            <strong>Servie</strong>
-            <small>{% if commande.statut == "SERVIE" %}{{ commande.date_service|date:"H:i" }}{% else %}--:--{% endif %}</small>
-          </li>
-          <li class="dc-step {% if commande.est_payee %}is-done{% endif %}">
-            <span class="dc-step-dot">{% if commande.est_payee %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}4{% endif %}</span>
-            <strong>Payée</strong>
-            <small>{% if commande.est_payee %}{{ commande.paiement.date_paiement|date:"H:i" }}{% else %}--:--{% endif %}</small>
-          </li>
-        </ol>
-      </section>
-      {% endif %}
+<section class="dc-card">
+  <ol class="dc-steps">
+    {% if commande.mode_paiement == "MOBILE_MONEY" %}
+      <li class="dc-step {% if commande.est_payee %}is-done{% else %}is-active is-payee{% endif %}">
+        <span class="dc-step-dot">{% if commande.est_payee %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}1{% endif %}</span>
+        <strong>Payée</strong>
+        <small>{% if commande.est_payee %}{{ commande.paiement.date_paiement|date:"H:i" }}{% else %}--:--{% endif %}</small>
+      </li>
+      <li class="dc-step {% if commande.statut == 'EN_ATTENTE' %}is-active is-attente{% else %}is-done{% endif %}">
+        <span class="dc-step-dot">{% if commande.statut == "EN_ATTENTE" %}2{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% endif %}</span>
+        <strong>En attente</strong>
+        <small>{{ commande.date_commande|date:"H:i" }}</small>
+      </li>
+      <li class="dc-step {% if commande.statut == 'EN_PREPARATION' %}is-active is-preparation{% elif commande.statut == 'SERVIE' %}is-done{% endif %}">
+        <span class="dc-step-dot">{% if commande.statut == "SERVIE" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}3{% endif %}</span>
+        <strong>En préparation</strong>
+        <small>{% if commande.statut == "EN_ATTENTE" %}--:--{% else %}{{ commande.date_preparation|date:"H:i" }}{% endif %}</small>
+      </li>
+      <li class="dc-step {% if commande.statut == 'SERVIE' %}is-done{% endif %}">
+        <span class="dc-step-dot">{% if commande.statut == "SERVIE" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}4{% endif %}</span>
+        <strong>Servie</strong>
+        <small>{% if commande.statut == "SERVIE" %}{{ commande.date_service|date:"H:i" }}{% else %}--:--{% endif %}</small>
+      </li>
+    {% else %}
+      <li class="dc-step {% if commande.statut == 'EN_ATTENTE' %}is-active is-attente{% else %}is-done{% endif %}">
+        <span class="dc-step-dot">{% if commande.statut == "EN_ATTENTE" %}1{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% endif %}</span>
+        <strong>En attente</strong>
+        <small>{{ commande.date_commande|date:"H:i" }}</small>
+      </li>
+      <li class="dc-step {% if commande.statut == 'EN_PREPARATION' %}is-active is-preparation{% elif commande.statut == 'SERVIE' %}is-done{% endif %}">
+        <span class="dc-step-dot">{% if commande.statut == "SERVIE" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}2{% endif %}</span>
+        <strong>En préparation</strong>
+        <small>{% if commande.statut == "EN_ATTENTE" %}--:--{% else %}{{ commande.date_preparation|date:"H:i" }}{% endif %}</small>
+      </li>
+      <li class="dc-step {% if commande.statut == 'SERVIE' %}is-done{% endif %}">
+        <span class="dc-step-dot">{% if commande.statut == "SERVIE" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}3{% endif %}</span>
+        <strong>Servie</strong>
+        <small>{% if commande.statut == "SERVIE" %}{{ commande.date_service|date:"H:i" }}{% else %}--:--{% endif %}</small>
+      </li>
+      <li class="dc-step {% if commande.est_payee %}is-done{% endif %}">
+        <span class="dc-step-dot">{% if commande.est_payee %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}4{% endif %}</span>
+        <strong>Payée</strong>
+        <small>{% if commande.est_payee %}{{ commande.paiement.date_paiement|date:"H:i" }}{% else %}--:--{% endif %}</small>
+      </li>
+    {% endif %}
+  </ol>
+</section>
+{% endif %}
+
+
+
+
+
 
       <!-- Produits commandés -->
       <section class="dc-card">
@@ -126,15 +154,19 @@
                 <strong>Paiement en attente</strong>
                 <small>{% if commande.mode_paiement == "TABLE" %}Le client n'a pas encore payé.{% else %}En attente de la confirmation du paiement mobile.{% endif %}</small>
               </div>
+
+
               {% if commande.mode_paiement == "TABLE" and commande.statut != "ANNULEE" %}
-  <form method="post" action="{% url 'front_admin:commande_encaisser' commande.pk %}">
-    {% csrf_token %}
+                <form method="post" action="{% url 'front_admin:commande_encaisser' commande.pk %}">
+                  {% csrf_token %}
                   <button type="submit" class="dc-pay-btn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
                     Marquer comme payée
                   </button>
                 </form>
               {% endif %}
+
+              
             </div>
           {% endif %}
         </section>
@@ -144,28 +176,55 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
             Historique de la commande
           </h2>
-          <ul class="dc-timeline">
-            <li class="is-done is-orange">
-              <span class="dc-tl-dot"></span>
-              <span class="dc-tl-time">{{ commande.date_commande|date:"H:i" }}</span>
-              <div><strong>Commande reçue</strong><small>La commande a été enregistrée.</small></div>
-            </li>
-            <li class="{% if commande.statut == 'EN_PREPARATION' or commande.statut == 'SERVIE' %}is-done is-blue{% endif %}">
-              <span class="dc-tl-dot"></span>
-              <span class="dc-tl-time">{% if commande.statut == "EN_ATTENTE" %}--:--{% else %}{{ commande.date_preparation|date:"H:i" }}{% endif %}</span>
-              <div><strong>En préparation</strong><small>{% if commande.statut == "EN_ATTENTE" %}En attente...{% else %}La cuisine a commencé la préparation.{% endif %}</small></div>
-            </li>
-            <li class="{% if commande.statut == 'SERVIE' %}is-done is-green{% endif %}">
-              <span class="dc-tl-dot"></span>
-              <span class="dc-tl-time">{% if commande.statut == "SERVIE" %}{{ commande.date_service|date:"H:i" }}{% else %}--:--{% endif %}</span>
-              <div><strong>Servie</strong><small>{% if commande.statut == "SERVIE" %}La commande a été servie.{% else %}En attente...{% endif %}</small></div>
-            </li>
-            <li class="{% if commande.est_payee %}is-done is-purple{% endif %}">
-              <span class="dc-tl-dot"></span>
-              <span class="dc-tl-time">{% if commande.est_payee %}{{ commande.paiement.date_paiement|date:"H:i" }}{% else %}--:--{% endif %}</span>
-              <div><strong>Payée</strong><small>{% if commande.est_payee %}Le paiement a été enregistré.{% else %}En attente...{% endif %}</small></div>
-            </li>
-          </ul>
+
+<ul class="dc-timeline">
+  {% if commande.mode_paiement == "MOBILE_MONEY" %}
+    <li class="{% if commande.est_payee %}is-done is-purple{% endif %}">
+      <span class="dc-tl-dot"></span>
+      <span class="dc-tl-time">{% if commande.est_payee %}{{ commande.paiement.date_paiement|date:"H:i" }}{% else %}--:--{% endif %}</span>
+      <div><strong>Payée</strong><small>{% if commande.est_payee %}Le paiement a été enregistré.{% else %}En attente...{% endif %}</small></div>
+    </li>
+    <li class="is-done is-orange">
+      <span class="dc-tl-dot"></span>
+      <span class="dc-tl-time">{{ commande.date_commande|date:"H:i" }}</span>
+      <div><strong>Commande reçue</strong><small>La commande a été enregistrée.</small></div>
+    </li>
+    <li class="{% if commande.statut == 'EN_PREPARATION' or commande.statut == 'SERVIE' %}is-done is-blue{% endif %}">
+      <span class="dc-tl-dot"></span>
+      <span class="dc-tl-time">{% if commande.statut == "EN_ATTENTE" %}--:--{% else %}{{ commande.date_preparation|date:"H:i" }}{% endif %}</span>
+      <div><strong>En préparation</strong><small>{% if commande.statut == "EN_ATTENTE" %}En attente...{% else %}La cuisine a commencé la préparation.{% endif %}</small></div>
+    </li>
+    <li class="{% if commande.statut == 'SERVIE' %}is-done is-green{% endif %}">
+      <span class="dc-tl-dot"></span>
+      <span class="dc-tl-time">{% if commande.statut == "SERVIE" %}{{ commande.date_service|date:"H:i" }}{% else %}--:--{% endif %}</span>
+      <div><strong>Servie</strong><small>{% if commande.statut == "SERVIE" %}La commande a été servie.{% else %}En attente...{% endif %}</small></div>
+    </li>
+  {% else %}
+    <li class="is-done is-orange">
+      <span class="dc-tl-dot"></span>
+      <span class="dc-tl-time">{{ commande.date_commande|date:"H:i" }}</span>
+      <div><strong>Commande reçue</strong><small>La commande a été enregistrée.</small></div>
+    </li>
+    <li class="{% if commande.statut == 'EN_PREPARATION' or commande.statut == 'SERVIE' %}is-done is-blue{% endif %}">
+      <span class="dc-tl-dot"></span>
+      <span class="dc-tl-time">{% if commande.statut == "EN_ATTENTE" %}--:--{% else %}{{ commande.date_preparation|date:"H:i" }}{% endif %}</span>
+      <div><strong>En préparation</strong><small>{% if commande.statut == "EN_ATTENTE" %}En attente...{% else %}La cuisine a commencé la préparation.{% endif %}</small></div>
+    </li>
+    <li class="{% if commande.statut == 'SERVIE' %}is-done is-green{% endif %}">
+      <span class="dc-tl-dot"></span>
+      <span class="dc-tl-time">{% if commande.statut == "SERVIE" %}{{ commande.date_service|date:"H:i" }}{% else %}--:--{% endif %}</span>
+      <div><strong>Servie</strong><small>{% if commande.statut == "SERVIE" %}La commande a été servie.{% else %}En attente...{% endif %}</small></div>
+    </li>
+    <li class="{% if commande.est_payee %}is-done is-purple{% endif %}">
+      <span class="dc-tl-dot"></span>
+      <span class="dc-tl-time">{% if commande.est_payee %}{{ commande.paiement.date_paiement|date:"H:i" }}{% else %}--:--{% endif %}</span>
+      <div><strong>Payée</strong><small>{% if commande.est_payee %}Le paiement a été enregistré.{% else %}En attente...{% endif %}</small></div>
+    </li>
+  {% endif %}
+</ul>
+
+
+
         </section>
       </div>
 
@@ -252,11 +311,14 @@
           Client
         </h2>
         <div class="dc-client">
-          <span class="cmd-avatar cmd-avatar--lg">{% if commande.nom_client %}{{ commande.nom_client|slice:":1"|upper }}{% else %}<svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>{% endif %}</span>
+
+          <span class="cmd-avatar cmd-avatar--lg">{% if commande.email_client %}{{ commande.email_client|slice:":1"|upper }}{% else %}<svg .../></svg>{% endif %}</span>
           <div>
-            <strong>{{ commande.nom_client|default:"Client" }}</strong>
-            <small>{{ commande.telephone_client|default:"Téléphone non renseigné" }}</small>
+            <strong>Client</strong>
+            <small>{{ commande.telephone_client|default:commande.email_client|default:"Non renseigné" }}</small>
           </div>
+
+
         </div>
         <div class="dc-info-row">
           <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Table</span>
@@ -266,6 +328,12 @@
           <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Heure de passage</span>
           <span class="dc-info-value">{{ commande.date_commande|date:"H:i" }}</span>
         </div>
+        <div class="dc-info-row">
+        <span class="dc-info-label">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>          Email
+        </span>
+        <span class="dc-info-value">{{ commande.email_client|default:"Non renseigné" }}</span>
+      </div>
         <p class="dc-note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
           Le client n'a pas de compte sur la plateforme.

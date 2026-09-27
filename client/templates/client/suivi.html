@@ -44,12 +44,21 @@
     return commande.est_payee === true;
   }
 
-  const ETAPES = [
+  // Remplace le const ETAPES unique par ceci :
+  const ETAPE_PAYEE = { cle: "PAYEE", classe: "payee", titre: "Payée", texte: "Merci pour votre confiance !" };
+  const ETAPES_STATUT = [
     { cle: "EN_ATTENTE",     classe: "attente",     titre: "En attente",     texte: "Votre commande est reçue." },
     { cle: "EN_PREPARATION", classe: "preparation", titre: "En préparation", texte: "Le restaurant prépare votre commande." },
     { cle: "SERVIE",         classe: "servie",      titre: "Servie",         texte: "Votre commande est prête." },
-    { cle: "PAYEE",          classe: "payee",       titre: "Payée",          texte: "Merci pour votre confiance !" },
   ];
+
+  function etapesPour(commande) {
+    // Mobile : payé en premier (payé dès la validation).
+    // Table : payé en dernier (payé une fois servie).
+    return commande.mode_paiement === "MOBILE_MONEY"
+      ? [ETAPE_PAYEE, ...ETAPES_STATUT]
+      : [...ETAPES_STATUT, ETAPE_PAYEE];
+  }
 
   const ICONES = {
     attente: '<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
@@ -79,18 +88,12 @@
 
   
 
-
-
-
-
-
-
-
   function carteCommande(commande) {
-  const indexStatut = ETAPES.findIndex((e) => e.cle === commande.statut);
+  const etapesCommande = etapesPour(commande);           // ← nouveau
+  const indexStatut = etapesCommande.findIndex((e) => e.cle === commande.statut);
   const payee = estPayee(commande);
   const annulee = commande.statut === "ANNULEE";
-  const atteintes = ETAPES.map((etape, i) => (etape.cle === "PAYEE" ? payee : i <= indexStatut));
+  const atteintes = etapesCommande.map((etape, i) => (etape.cle === "PAYEE" ? payee : i <= indexStatut));
 
   const creation = versDate(commande[CHAMPS_DATE.EN_ATTENTE]);
   const dateTexte = creation ? `${jour(creation)} à ${heure(creation)}` : "";
@@ -106,7 +109,7 @@
   const peutAnnuler = !annulee && !payee &&
     ["EN_ATTENTE", "EN_PREPARATION"].includes(commande.statut);
 
-  const etapes = ETAPES.map((etape, i) => {
+  const etapes = etapesCommande.map((etape, i) => {
     const date = versDate(commande[CHAMPS_DATE[etape.cle]]);
     const classes = ["suivi-step", `suivi-step--${etape.classe}`];
     if (atteintes[i]) classes.push("is-atteinte");

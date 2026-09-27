@@ -302,7 +302,7 @@ class CommandeHistoriqueView(RestaurantActifRequiredMixin, ListView):
             queryset = queryset.filter(
                 Q(numero_commande__icontains=recherche)
                 | Q(table__numero__icontains=recherche)
-                | Q(nom_client__icontains=recherche)
+                | Q(email_client__icontains=recherche)
                 | Q(telephone_client__icontains=recherche)
             )
         return queryset
@@ -1299,7 +1299,7 @@ class StatistiqueExportView(RestaurantActifRequiredMixin, View):
             feuille.append([
                 commande.numero_commande,
                 commande.table.numero if commande.table else "—",
-                commande.nom_client or "Client anonyme",
+                commande.email_client or commande.telephone_client or "Client anonyme",
                 float(commande.montant_total),
                 commande.get_statut_display(),
                 timezone.localtime(commande.date_commande).strftime("%d/%m/%Y %H:%M"),
@@ -1633,3 +1633,69 @@ class CommandeTicketView(RestaurantActifRequiredMixin, View):
             "commande": commande,
             "lignes": commande.lignes.all(),
         })
+
+
+
+
+
+class CommandeDemanderPaiementMobileView(RestaurantActifRequiredMixin, View):
+    """
+    Déclenche la demande de paiement Mobile Money, une fois la commande
+    servie seulement (jamais à la validation). Crée le Paiement en attente,
+    puis initie la transaction FedaPay sur le compte du RESTAURANT.
+    """
+
+    def post(self, request, pk):
+        commande = get_object_or_404(Commande, pk=pk, restaurant=self.restaurant)
+
+        if commande.mode_paiement != Commande.ModePaiement.MOBILE_MONEY:
+            messages.error(request, "Cette commande n'est pas en paiement mobile.")
+            return redirect("front_admin:commande_detail", pk=commande.pk)
+
+        if commande.statut != Commande.Statut.SERVIE:
+            messages.error(request, "Le paiement mobile ne peut être demandé qu'une fois la commande servie.")
+            return redirect("front_admin:commande_detail", pk=commande.pk)
+
+        if commande.est_payee:
+            messages.info(request, "Cette commande est déjà payée.")
+            return redirect("front_admin:commande_detail", pk=commande.pk)
+
+        if not self.restaurant.peut_recevoir_paiements_en_ligne():
+            messages.error(
+                request,
+                "Configurez d'abord votre compte FedaPay (Paiement en ligne) avant de demander un paiement mobile.",
+            )
+            return redirect("front_admin:commande_detail", pk=commande.pk)
+
+        paiement, _ = Paiement.objects.get_or_create(
+            commande=commande,
+            defaults={
+                "reference": f"MK-{commande.numero_commande}",
+                "montant": commande.montant_total,
+                "statut": Paiement.Statut.EN_ATTENTE,
+            },
+        )
+
+        try:
+            resultat = fedapay_client.creer_transaction(
+                self.restaurant.get_fedapay_cle_secrete(),
+                description=f"Commande {commande.numero_commande} - {self.restaurant.nom}",
+                montant=paiement.montant,
+                callback_url=request.build_absolute_uri(
+                    reverse("front_admin:commande_detail", args=[commande.pk])
+                ),
+                client_email=commande.email_client,
+                client_telephone=commande.telephone_client,
+            )
+        except FedaPayError as exc:
+            messages.error(request, f"Le paiement n'a pas pu être initié auprès de FedaPay : {exc}")
+            return redirect("front_admin:commande_detail", pk=commande.pk)
+
+        paiement.reference_externe = str(resultat["transaction_id"])
+        paiement.save(update_fields=["reference_externe"])
+
+        messages.success(
+            request,
+            f"Demande de paiement envoyée. Lien à partager avec le client : {resultat['url_paiement']}",
+        )
+        return redirect("front_admin:commande_detail", pk=commande.pk)

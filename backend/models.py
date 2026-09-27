@@ -363,11 +363,15 @@ class Commande(models.Model):
         max_length=20, choices=Statut.choices, default=Statut.EN_ATTENTE
     )
     mode_paiement = models.CharField(max_length=20, choices=ModePaiement.choices)
-    # Optionnels : le client ne crée pas de compte (section 2.1), mais peut
-    # renseigner ces informations au moment de la commande (utile pour le
-    # contact, et nécessaire de toute façon pour initier un paiement mobile
-    # money). Absents pour les commandes existantes créées avant cet ajout.
-    nom_client = models.CharField(max_length=100, blank=True)
+    # email_client et telephone_client ne sont PAS saisis dans un formulaire
+    # côté site : ils sont récupérés a posteriori depuis les données de
+    # paiement renvoyées par FedaPay (webhook PaiementWebhookAPIView),
+    # c'est-à-dire ce que le client a réellement entré sur la page de
+    # paiement FedaPay - qui peut différer de ce qu'il aurait pu saisir
+    # ailleurs. Restent vides tant que la commande n'est pas payée en ligne
+    # (paiement à table : jamais renseignés, FedaPay n'intervenant pas dans
+    # ce cas).
+    email_client = models.EmailField(blank=True)
     telephone_client = models.CharField(max_length=30, blank=True)
     # est_payee (bool) retiré : le paiement est tracé exclusivement via le modèle
     # Paiement, pour n'avoir qu'une seule source de vérité (cf. propriété ci-dessous)

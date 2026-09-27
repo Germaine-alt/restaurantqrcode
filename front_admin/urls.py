@@ -24,6 +24,7 @@ urlpatterns = [
     path("commandes/<int:pk>/statut/", views.CommandeChangerStatutView.as_view(), name="commande_changer_statut"),
     path("commandes/<int:pk>/encaisser/", views.CommandeEncaisserView.as_view(), name="commande_encaisser"),
     path("commandes/<int:pk>/annuler/", views.CommandeAnnulerView.as_view(), name="commande_annuler"),
+    path("commandes/<int:pk>/demander-paiement-mobile/", views.CommandeDemanderPaiementMobileView.as_view(), name="commande_demander_paiement_mobile"),
     
     # Menu
     path("categories/", views.CategorieListView.as_view(), name="categories"),

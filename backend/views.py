@@ -113,8 +113,8 @@ class CommandeCreateAPIView(APIView):
                     callback_url=request.build_absolute_uri(
                         reverse("client:confirmation", args=[table.token])
                     ),
-                    client_nom=commande.nom_client,
                     client_telephone=commande.telephone_client,
+                    custom_metadata={"reference": paiement.reference, "numero_commande": commande.numero_commande},
                 )
             except FedaPayError as exc:
                 paiement.statut = Paiement.Statut.ECHOUE
@@ -293,14 +293,35 @@ def _envoyer_invitation_configuration_fedapay(request, restaurant):
     )
 
 
+
+# FedaPay envoie un statut d'entité ("status") différent de notre propre
+# Paiement.Statut interne : on ne traduit que les statuts définitifs, les
+# autres événements (transaction.created, transaction.transferred, etc.) ou
+# les statuts intermédiaires (pending) sont accusés réception (200) sans
+# modifier le Paiement.
+STATUTS_FEDAPAY_VERS_PAIEMENT = {
+    "approved": Paiement.Statut.REUSSI,
+    "declined": Paiement.Statut.ECHOUE,
+    "canceled": Paiement.Statut.ECHOUE,
+}
+
+
 class PaiementWebhookAPIView(APIView):
     """
     POST /paiements/webhook/ - callback FedaPay, commun aux paiements de
     COMMANDE (compte FedaPay du restaurant) et d'ABONNEMENT (compte FedaPay
-    de la plateforme). Comme ces deux flux utilisent des comptes FedaPay
-    différents, la signature n'est vérifiable qu'APRÈS avoir identifié, via
-    la référence contenue dans le corps de la requête, quel secret de
-    webhook s'applique - ce lookup ne fait que router la vérification, il ne
+    de la plateforme).
+
+    Le payload réel de FedaPay est {"name": "...", "entity": {"id", "status", ...}}
+    (cf. PaiementWebhookSerializer) - PAS un format libre "reference/statut/montant".
+    On retrouve le Paiement via `reference_externe`, qui est l'id de
+    transaction FedaPay qu'on a nous-mêmes enregistré à la création de la
+    transaction (cf. CommandeCreateAPIView / AbonnementPaiementInitierAPIView).
+
+    Comme ces deux flux utilisent des comptes FedaPay différents, la
+    signature n'est vérifiable qu'APRÈS avoir identifié, via l'id de
+    transaction contenu dans le corps de la requête, quel secret de webhook
+    s'applique - ce lookup ne fait que router la vérification, il ne
     déclenche jamais d'action tant que la signature n'est pas confirmée.
     """
     permission_classes = [AllowAny]
@@ -309,19 +330,79 @@ class PaiementWebhookAPIView(APIView):
     def post(self, request):
         serializer = PaiementWebhookSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        payload = serializer.validated_data
+        nom_evenement = serializer.validated_data["name"]
+        entite = serializer.validated_data["entity"]
 
-        paiement = get_object_or_404(Paiement, reference=payload["reference"])
+        transaction_id = str(entite.get("id") or "")
+        if not transaction_id:
+            return Response({"detail": "id de transaction manquant."}, status=status.HTTP_400_BAD_REQUEST)
+
+        paiement = get_object_or_404(Paiement, reference_externe=transaction_id)
         secret_attendu = self._secret_webhook_pour(paiement)
 
         signature_recue = request.headers.get("X-FEDAPAY-SIGNATURE", "")
-        if not fedapay_client.verifier_signature_webhook(secret_attendu, request.body, signature_recue):
-            return Response({"detail": "Signature invalide."}, status=status.HTTP_403_FORBIDDEN)
+        signature_ok = fedapay_client.verifier_signature_webhook(secret_attendu, request.body, signature_recue)
 
-        paiement.statut = payload["statut"]
-        paiement.reference_externe = payload.get("reference_externe", paiement.reference_externe)
+        # Filet de sécurité tant que l'algorithme exact de signature FedaPay
+        # n'est pas confirmé en sandbox (cf. avertissement dans
+        # fedapay_client.verifier_signature_webhook) : si la signature ne
+        # correspond pas, on ne fait pas confiance aveuglément au corps de la
+        # requête, mais on relit directement le statut de la transaction
+        # auprès de FedaPay avant de refuser, pour éviter qu'un paiement
+        # réellement effectué reste bloqué "Non payée" à cause d'un souci de
+        # signature qui nous serait propre.
+        statut_source = entite.get("status")
+        if not signature_ok:
+            cle_secrete = self._cle_secrete_pour(paiement)
+            try:
+                transaction_confirmee = fedapay_client.recuperer_transaction(cle_secrete, transaction_id)
+            except FedaPayError:
+                return Response({"detail": "Signature invalide."}, status=status.HTTP_403_FORBIDDEN)
+            transaction_confirmee = (
+                transaction_confirmee.get("v1/transaction") or transaction_confirmee.get("transaction") or {}
+            )
+            if str(transaction_confirmee.get("id")) != transaction_id:
+                return Response({"detail": "Signature invalide."}, status=status.HTTP_403_FORBIDDEN)
+            statut_source = transaction_confirmee.get("status")
+
+        nouveau_statut = STATUTS_FEDAPAY_VERS_PAIEMENT.get(statut_source)
+        if nouveau_statut is None:
+            # transaction.created, transaction.transferred, statut "pending"... :
+            # rien à changer sur le Paiement pour cet événement.
+            return Response({"detail": "ok"})
+
+        paiement.statut = nouveau_statut
         paiement.details = request.data
-        paiement.save()
+        paiement.save(update_fields=["statut", "details"])
+
+        # E-mail et téléphone réellement saisis par le client sur la page de
+        # paiement FedaPay (et non des valeurs renseignées ailleurs sur le
+        # site, qu'on ne collecte pas) : uniquement pertinent pour un
+        # paiement de commande, jamais d'abonnement.
+        if paiement.commande_id and paiement.statut == Paiement.Statut.REUSSI:
+            # E-mail réellement saisi par le client sur la page de paiement FedaPay :
+            # PAS dans entity.customer.email (toujours vide, c'est le customer par
+            # défaut créé à l'ouverture de la transaction) mais dans
+            # entity.metadata.paid_customer.email.
+            paid_customer = (entite.get("metadata") or {}).get("paid_customer") or {}
+            email_fedapay = paid_customer.get("email")
+
+            # Téléphone réellement utilisé pour payer : entity.payment_method.number
+            # (préfixé de l'indicatif pays, ex. "2290164000001"), pas dans
+            # entity.customer.phone_number (toujours vide lui aussi).
+            payment_method = entite.get("payment_method") or {}
+            telephone_fedapay = payment_method.get("number") if payment_method.get("method") == "phone" else None
+
+            commande = paiement.commande
+            champs_modifies = []
+            if email_fedapay and email_fedapay != commande.email_client:
+                commande.email_client = email_fedapay
+                champs_modifies.append("email_client")
+            if telephone_fedapay and telephone_fedapay != commande.telephone_client:
+                commande.telephone_client = telephone_fedapay
+                champs_modifies.append("telephone_client")
+            if champs_modifies:
+                commande.save(update_fields=champs_modifies)
 
         if paiement.abonnement_id and paiement.statut == Paiement.Statut.REUSSI:
             abonnement = paiement.abonnement
@@ -344,3 +425,9 @@ class PaiementWebhookAPIView(APIView):
         if paiement.abonnement_id:
             return getattr(settings, "FEDAPAY_WEBHOOK_SECRET", None)
         return paiement.commande.restaurant.get_fedapay_secret_webhook()
+
+    def _cle_secrete_pour(self, paiement):
+        """Clé API (pas le secret webhook) du compte concerné, pour relire la transaction en secours."""
+        if paiement.abonnement_id:
+            return settings.FEDAPAY_SECRET_KEY
+        return paiement.commande.restaurant.get_fedapay_cle_secrete()

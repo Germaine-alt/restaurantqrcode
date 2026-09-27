@@ -36,7 +36,7 @@ def _base_url():
 
 def creer_transaction(cle_secrete, *, description, montant, callback_url,
                        client_nom="", client_prenom="Client", client_telephone="",
-                       client_email=""):
+                       client_email="", custom_metadata=None):
     """
     Crée une transaction FedaPay sur le compte identifié par `cle_secrete`,
     puis génère le lien de paiement (token) que le client doit ouvrir.
@@ -60,6 +60,9 @@ def creer_transaction(cle_secrete, *, description, montant, callback_url,
     }
     # FedaPay refuse les champs customer vides plutôt que null
     payload["customer"] = {k: v for k, v in payload["customer"].items() if v}
+
+    if custom_metadata:
+        payload["custom_metadata"] = custom_metadata
 
     try:
         reponse = requests.post(f"{_base_url()}/transactions", json=payload, headers=entetes, timeout=15)

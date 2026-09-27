@@ -114,11 +114,16 @@
                   <td><span class="cmd-tag">T{{ commande.table.numero }}</span></td>
                   <td>
   <div class="cmd-client">
-    <span class="cmd-avatar">{% if commande.nom_client %}{{ commande.nom_client|slice:":1"|upper }}{% else %}<svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>{% endif %}</span>
+
+    <span class="cmd-avatar">{% if commande.email_client %}{{ commande.email_client|slice:":1"|upper }}{% else %}<svg .../></svg>{% endif %}</span>
     <div>
-      <strong>{{ commande.nom_client|default:"Client" }}</strong>
-      {% if commande.telephone_client %}<small>{{ commande.telephone_client }}</small>{% endif %}
+      <strong>Client</strong>
+      {% if commande.telephone_client %}<small>{{ commande.telephone_client }}</small>{% elif commande.email_client %}<small>{{ commande.email_client }}</small>{% endif %}
     </div>
+
+
+
+
   </div>
 </td>
                   <td>
@@ -222,11 +227,15 @@
     <div class="dp-section">
       <h4>Client</h4>
       <div class="dp-client">
-        <span class="cmd-avatar cmd-avatar--lg">{% if commande.nom_client %}{{ commande.nom_client|slice:":1"|upper }}{% else %}<svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>{% endif %}</span>
+
+
+        <span class="cmd-avatar cmd-avatar--lg">{% if commande.email_client %}{{ commande.email_client|slice:":1"|upper }}{% else %}<svg .../></svg>{% endif %}</span>
         <div>
-          <strong>{{ commande.nom_client|default:"Client" }}</strong>
-          <small>{{ commande.telephone_client|default:"Téléphone non renseigné" }}</small>
+          <strong>Client</strong>
+          <small>{{ commande.telephone_client|default:commande.email_client|default:"Non renseigné" }}</small>
         </div>
+
+        
       </div>
     </div>
 
