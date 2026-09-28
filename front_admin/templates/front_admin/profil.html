@@ -49,23 +49,29 @@
       {# Bannière #}
       <section class="pf-banner" id="pf-profil">
         <div class="pf-avatar">
-          <div class="pf-avatar-img">
-            {% if restaurant.logo %}
-              <img src="{{ restaurant.logo.url }}" alt="Logo {{ restaurant.nom }}">
-            {% else %}
-              <svg class="ico"><use href="#i-chef"/></svg>
-              <span>{{ restaurant.nom }}</span>
-            {% endif %}
-          </div>
-          <form method="post" enctype="multipart/form-data" class="pf-logo-form">
-            {% csrf_token %}
-            <input type="hidden" name="formulaire" value="logo">
-            <label class="pf-camera" title="Changer le logo">
-              <svg class="ico"><use href="#i-camera"/></svg>
-              <input type="file" name="logo" accept="image/*" aria-label="Changer le logo" onchange="this.form.submit()">
-            </label>
-          </form>
-        </div>
+  <div class="pf-avatar-img">
+    {% if association.photo_profil %}
+      <img src="{{ association.photo_profil.url }}" alt="Photo de profil de {{ user.username }}">
+    {% else %}
+      <svg class="ico"><use href="#i-user"/></svg>
+    {% endif %}
+  </div>
+  <form method="post" enctype="multipart/form-data" class="pf-logo-form">
+    {% csrf_token %}
+    <input type="hidden" name="formulaire" value="photo">
+    <label class="pf-camera" title="Changer la photo">
+      <svg class="ico"><use href="#i-camera"/></svg>
+      <input type="file" name="photo_profil" accept="image/*" aria-label="Changer la photo de profil" onchange="this.form.submit()">
+    </label>
+  </form>
+  {% if association.photo_profil %}
+    <form method="post" class="pf-photo-remove">
+      {% csrf_token %}
+      <input type="hidden" name="formulaire" value="photo_supprimer">
+      <button type="submit" class="pf-loc-edit" title="Supprimer la photo" aria-label="Supprimer la photo">✕</button>
+    </form>
+  {% endif %}
+</div>
 
         <div class="pf-banner-text">
           <div class="pf-banner-name">

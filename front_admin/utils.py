@@ -11,7 +11,7 @@ from django.core.files.base import ContentFile
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
-from backend.models import Commande, RestaurantUtilisateur
+from backend.models import Commande, RestaurantUtilisateur, Abonnement,Restaurant
 
 
 def generer_qr_code(table, request):
@@ -101,3 +101,54 @@ def notifications_commandes(request):
     ).count()
 
     return {"nombre_en_attente": nombre_en_attente}
+
+
+
+def abonnement_restaurant(request):
+    """
+    Rend `abonnement` disponible dans tous les templates
+    (carte "Abonnement Premium" de la sidebar, voir base.html).
+    """
+    if not request.user.is_authenticated:
+        return {}
+
+    association = (
+        RestaurantUtilisateur.objects.filter(utilisateur=request.user)
+        .select_related("restaurant")
+        .first()
+    )
+    if not association:
+        return {}
+
+    abonnement = (
+        Abonnement.objects.filter(restaurant=association.restaurant)
+        .order_by("-date_expiration")
+        .first()
+    )
+    return {
+        "abonnement": abonnement,
+        "abonnement_actif": bool(abonnement and abonnement.actif and not abonnement.est_expire()),
+    }
+
+
+
+
+
+
+def _get_association(request):
+    """Association utilisateur <-> restaurant, mise en cache sur la requête."""
+    if not hasattr(request, "_association_cache"):
+        request._association_cache = (
+            RestaurantUtilisateur.objects.filter(utilisateur=request.user)
+            .select_related("restaurant")
+            .first()
+        )
+    return request._association_cache
+
+
+def profil_utilisateur(request):
+    """Rend `association` (donc `association.photo_profil`) disponible partout (topbar de base.html)."""
+    if not request.user.is_authenticated:
+        return {}
+    association = _get_association(request)
+    return {"association": association} if association else {}

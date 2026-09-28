@@ -1,0 +1,82 @@
+{% if messages %}
+<div id="toast-container" aria-live="polite">
+  {% for message in messages %}
+    {% with tag=message.level_tag %}
+    <div class="toast toast-{% if tag == 'error' or tag == 'danger' %}error{% elif tag == 'warning' %}warning{% elif tag == 'info' %}info{% else %}success{% endif %}"
+         role="alert" data-duration="{% if 'persistant' in message.extra_tags %}0{% elif tag == 'error' or tag == 'danger' %}7000{% elif tag == 'warning' %}6000{% else %}4500{% endif %}">
+      
+      
+      <span class="toast-icon">
+        {% if tag == 'error' or tag == 'danger' %}
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        {% elif tag == 'warning' %}
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        {% elif tag == 'info' %}
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        {% else %}
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><polyline points="22 4 12 14 9 11"/></svg>
+        {% endif %}
+      </span>
+      <div class="toast-body">{{ message|urlize }}</div>
+      <button type="button" class="toast-close" aria-label="Fermer">&times;</button>
+      <span class="toast-progress"></span>
+    </div>
+    {% endwith %}
+  {% endfor %}
+</div>
+
+<style>
+  #toast-container{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:9999;
+    display:flex;flex-direction:column;gap:10px;width:min(440px,calc(100vw - 32px));pointer-events:none}
+  .toast{--c:#16a34a;--bg:#f0fdf4;position:relative;overflow:hidden;pointer-events:auto;
+    display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--bg);
+    border:1px solid color-mix(in srgb,var(--c) 30%,transparent);border-left:5px solid var(--c);
+    border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);color:#1f2937;font-size:14px;line-height:1.4;
+    animation:toast-in .35s cubic-bezier(.21,1.02,.73,1) both}
+  .toast-success{--c:#16a34a;--bg:#f0fdf4}
+  .toast-error{--c:#dc2626;--bg:#fef2f2}
+  .toast-warning{--c:#f59e0b;--bg:#fffbeb}
+  .toast-info{--c:#2563eb;--bg:#eff6ff}
+  .toast-icon{color:var(--c);flex:none;display:flex;margin-top:1px}
+  .toast-body{flex:1;word-break:break-word}
+  .toast-close{flex:none;background:none;border:0;font-size:22px;line-height:1;color:#6b7280;cursor:pointer;padding:0 2px}
+  .toast-close:hover{color:#111827}
+  .toast-progress{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--c);
+    transform-origin:left;animation:toast-bar linear forwards;animation-duration:var(--d,4500ms)}
+  .toast:hover .toast-progress{animation-play-state:paused}
+  .toast.hide{animation:toast-out .3s ease forwards}
+  @keyframes toast-in{from{opacity:0;transform:translateY(-16px) scale(.97)}to{opacity:1;transform:none}}
+  @keyframes toast-out{to{opacity:0;transform:translateY(-16px) scale(.97)}}
+  @keyframes toast-bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+</style>
+
+<script>
+(function () {
+  document.querySelectorAll("#toast-container .toast").forEach(function (toast) {
+    var duree = parseInt(toast.dataset.duration, 10) || 4500;
+    if (duree === 0) {
+      toast.querySelector(".toast-progress").remove();
+      toast.querySelector(".toast-close").addEventListener("click", function () {
+        toast.classList.add("hide");
+        setTimeout(function () { toast.remove(); }, 300);
+      });
+      return;
+    }
+    var bar = toast.querySelector(".toast-progress");
+    bar.style.setProperty("--d", duree + "ms");
+    var timer, reste = duree, debut;
+
+    function fermer() {
+      toast.classList.add("hide");
+      setTimeout(function () { toast.remove(); }, 300);
+    }
+    function lancer() { debut = Date.now(); timer = setTimeout(fermer, reste); }
+
+    toast.addEventListener("mouseenter", function () { clearTimeout(timer); reste -= Date.now() - debut; });
+    toast.addEventListener("mouseleave", lancer);
+    toast.querySelector(".toast-close").addEventListener("click", fermer);
+    lancer();
+  });
+})();
+</script>
+{% endif %}

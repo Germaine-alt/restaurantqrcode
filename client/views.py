@@ -169,3 +169,4 @@ def ticket_client(request, numero_commande):
         "commande": commande,
         "lignes": commande.lignes.all(),
     })
+    

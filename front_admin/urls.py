@@ -52,8 +52,11 @@ urlpatterns = [
     path("notifications/", views.NotificationView.as_view(), name="notifications"),
     path("profil/", views.ProfilView.as_view(), name="profil"),
     path("abonnement/", views.AbonnementView.as_view(), name="abonnement"),
+    path("abonnement/historique/", views.HistoriquePaiementView.as_view(), name="historique_paiement"),
+    path("abonnement/recu/<int:pk>/", views.AbonnementRecuView.as_view(), name="abonnement_recu"),
     path("paiement-en-ligne/", views.PaiementEnLigneView.as_view(), name="paiement_en_ligne"),
     path("tables_qrcode/", views.TableQrCodeView.as_view(), name="tables_qrcode"),
+    path("transactions/", views.TransactionsFedapayView.as_view(), name="transactions_fedapay"),
 
     # Tickets
     path("commandes/<int:pk>/ticket/", views.CommandeTicketView.as_view(), name="ticket_admin"),

@@ -73,14 +73,34 @@
     </div>
   {% endif %}
 
-  {% if restaurant.adresse %}
-    <a class="btn-ajouter-panier infos-btn-carte"
-       href="https://www.google.com/maps/search/?api=1&query={{ restaurant.nom|urlencode }}+{{ restaurant.adresse|urlencode }}"
-       target="_blank" rel="noopener">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3" fill="#030303f9"/></svg>
-      Voir sur la carte
-    </a>
-  {% endif %}
+  {% if restaurant.latitude and restaurant.longitude %}
+  {# Mini-carte : le clic n'importe où dessus ouvre l'itinéraire #}
+  <div style="position:relative;margin-top:16px;">
+    <div id="carte-restaurant" style="height:180px;border-radius:14px;overflow:hidden;"></div>
+    <a href="https://www.google.com/maps/dir/?api=1&destination={{ restaurant.latitude|stringformat:'f' }},{{ restaurant.longitude|stringformat:'f' }}"
+       target="_blank" rel="noopener"
+       aria-label="Ouvrir l'itinéraire vers {{ restaurant.nom }}"
+       style="position:absolute;inset:0;z-index:1000;border-radius:14px;"></a>
+  </div>
+
+  <a class="btn-ajouter-panier infos-btn-carte" style="margin-top:12px;"
+     href="https://www.google.com/maps/dir/?api=1&destination={{ restaurant.latitude|stringformat:'f' }},{{ restaurant.longitude|stringformat:'f' }}"
+     target="_blank" rel="noopener">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3" fill="#030303f9"/></svg>
+    Voir l'itinéraire
+  </a>
+
+{% elif restaurant.adresse %}
+  {# Repli : pas de coordonnées enregistrées, on garde la recherche par adresse #}
+  <a class="btn-ajouter-panier infos-btn-carte"
+     href="https://www.google.com/maps/search/?api=1&query={{ restaurant.nom|urlencode }}+{{ restaurant.adresse|urlencode }}"
+     target="_blank" rel="noopener">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z"/><circle cx="12" cy="10" r="3" fill="#030303f9"/></svg>
+    Voir sur la carte
+  </a>
+{% endif %}
+
+
 </div>
 
 {% endwith %}
@@ -101,4 +121,35 @@
   });
   boutonFavoriResto?.classList.toggle("is-on", favoriActif());
 </script>
+
+
+{% if restaurant.latitude and restaurant.longitude %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  (function () {
+    var lat = {{ restaurant.latitude|stringformat:"f" }};
+    var lng = {{ restaurant.longitude|stringformat:"f" }};
+
+    // Carte en simple aperçu : pas de zoom ni de déplacement, le clic est géré par le lien par-dessus
+    var carteResto = L.map("carte-restaurant", {
+      zoomControl: false,
+      dragging: false,
+      scrollWheelZoom: false,
+      doubleClickZoom: false,
+      touchZoom: false,
+      boxZoom: false,
+      keyboard: false,
+      attributionControl: true,
+    }).setView([lat, lng], 16);
+
+    L.tileLayer("https://api.maptiler.com/maps/streets-v2/{z}/{x}/{y}.png?key={{ maptiler_key }}", {
+      attribution: '<a href="https://www.maptiler.com/copyright/" target="_blank">© MapTiler</a> <a href="https://www.openstreetmap.org/copyright" target="_blank">© OpenStreetMap contributors</a>',
+      maxZoom: 20,
+    }).addTo(carteResto);
+
+    L.marker([lat, lng]).addTo(carteResto);
+  })();
+</script>
+{% endif %}
 {% endblock %}

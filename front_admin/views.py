@@ -21,7 +21,7 @@ from django.views import View
 from django.views.generic import CreateView, ListView, TemplateView, UpdateView, DeleteView, DetailView
 from backend.forms import (
     CategorieForm, ProduitForm, RestaurantForm, RestaurantPhotoForm, RestaurantTableCountForm,ProduitPhotoForm,ProfilForm, LogoForm,
-    FedaPayConfigForm,
+    FedaPayConfigForm,PhotoProfilForm,
 )
 from backend.models import (
     Categorie,
@@ -397,7 +397,7 @@ class CommandeAnnulerView(RestaurantActifRequiredMixin, View):
         elif commande.statut == Commande.Statut.SERVIE:
             messages.error(request, "Une commande déjà servie ne peut plus être annulée.")
         elif commande.est_payee:
-            messages.error(
+            messages.warning(
                 request,
                 "Cette commande est déjà payée : elle ne peut pas être annulée "
                 "sans remboursement.",
@@ -444,6 +444,11 @@ class CategorieCreateView(RestaurantActifRequiredMixin, CreateView):
         kwargs["restaurant"] = self.restaurant
         return kwargs
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Catégorie ajoutée avec succès.")
+        return response
+
     def form_invalid(self, form):
         for field, errors in form.errors.items():
             for error in errors:
@@ -465,6 +470,11 @@ class CategorieUpdateView(RestaurantActifRequiredMixin, UpdateView):
         kwargs["restaurant"] = self.restaurant
         return kwargs
 
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Catégorie modifiée avec succès.")
+        return response
+
     def form_invalid(self, form):
         for field, errors in form.errors.items():
             for error in errors:
@@ -476,16 +486,15 @@ class CategorieUpdateView(RestaurantActifRequiredMixin, UpdateView):
 class CategorieDeleteView(RestaurantActifRequiredMixin, DeleteView):
     model = Categorie
     success_url = reverse_lazy("front_admin:categories")
-    http_method_names = ["post"]  # pas de page de confirmation, tout passe par la modale
+    http_method_names = ["post"]
 
     def get_queryset(self):
-        # 404 si la catégorie n'appartient pas au restaurant connecté (isolation stricte)
         return Categorie.objects.filter(restaurant=self.restaurant)
 
-    def post(self, request, *args, **kwargs):
-        messages.success(request, "Catégorie supprimée avec succès.")
-        return super().post(request, *args, **kwargs)
-   
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Catégorie supprimée avec succès.")
+        return response 
 
 
 
@@ -654,10 +663,11 @@ class ProduitDeleteView(RestaurantActifRequiredMixin, DeleteView):
     def get_queryset(self):
         return Produit.objects.filter(restaurant=self.restaurant)
 
-    def post(self, request, *args, **kwargs):
-        messages.success(request, "Produit supprimé avec succès.")
-        return super().post(request, *args, **kwargs)
-
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        messages.success(self.request, "Produit supprimé avec succès.")
+        return response
+    
 
 
 
@@ -798,15 +808,17 @@ def synchroniser_tables(request, restaurant, nombre_souhaite):
         generer_qr_code(table, request)
 
     if nombre_souhaite < vraies_tables.count():
-        messages.success(
+        if a_creer:
+            messages.success(request, f"{len(a_creer)} table(s) ajoutée(s) avec leur QR code.")
+        messages.warning(
             request,
-            f"{len(a_creer)} table(s) ajoutée(s). Pour réduire le nombre de tables, "
-            "supprimez les tables existantes une à une (impossible si des commandes "
-            "y sont déjà rattachées).",
+            "Pour réduire le nombre de tables, supprimez les tables existantes une à une "
+            "(impossible si des commandes y sont déjà rattachées).",
         )
-    else:
+    elif a_creer:
         messages.success(request, f"{len(a_creer)} table(s) ajoutée(s) avec leur QR code.")
-
+    else:
+        messages.info(request, "Le nombre de tables est déjà à jour.")
 
 
 class RestaurantSettingsView(RestaurantActifRequiredMixin, TemplateView):
@@ -1438,9 +1450,15 @@ class NotificationView(RestaurantActifRequiredMixin, TemplateView):
 class ProfilView(RestaurantActifRequiredMixin, TemplateView):
     template_name = "front_admin/profil.html"
 
+    def get_association(self):
+        return RestaurantUtilisateur.objects.get(
+            restaurant=self.restaurant, utilisateur=self.request.user
+        )
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["restaurant"] = self.restaurant
+        context["association"] = self.get_association()
         context.setdefault("profil_form", ProfilForm(user=self.request.user, restaurant=self.restaurant))
         context.setdefault("password_form", PasswordChangeForm(user=self.request.user))
         return context
@@ -1465,14 +1483,25 @@ class ProfilView(RestaurantActifRequiredMixin, TemplateView):
                 return redirect("front_admin:profil")
             return self.render_to_response(self.get_context_data(password_form=form))
 
-        if action == "logo":
-            form = LogoForm(request.POST, request.FILES, instance=self.restaurant)
-            if form.is_valid():
+        if action == "photo":
+            association = self.get_association()
+            ancienne = association.photo_profil.name if association.photo_profil else None
+            form = PhotoProfilForm(request.POST, request.FILES, instance=association)
+            if form.is_valid() and request.FILES.get("photo_profil"):
                 form.save()
-                messages.success(request, "Logo mis à jour.")
+                if ancienne and ancienne != association.photo_profil.name:
+                    association.photo_profil.storage.delete(ancienne)  # évite les fichiers orphelins
+                messages.success(request, "Photo de profil mise à jour.")
             else:
                 messages.error(request, "Impossible d'utiliser cette image.")
             return redirect("front_admin:profil")
+
+        if action == "photo_supprimer":
+            association = self.get_association()
+            if association.photo_profil:
+                association.photo_profil.delete(save=True)  # supprime le fichier + vide le champ
+                messages.success(request, "Photo supprimée : l'icône par défaut est rétablie.")
+            return redirect("front_admin:profil")    
 
         if action == "reset":
             form = PasswordResetForm({"email": request.user.email})
@@ -1503,29 +1532,95 @@ PRIX_ABONNEMENT = {
     Abonnement.TypeAbonnement.ANNUEL: {"montant": 300000, "duree": timedelta(days=365)},
 }
 
+from django.db import transaction  # à ajouter aux imports
+
+
+def activer_abonnement_depuis_paiement(paiement, donnees_brutes=None):
+    """
+    Confirme un paiement d'abonnement : passe le Paiement à REUSSI et applique
+    l'offre payée (type, montant, dates, actif=True). Idempotent : sans effet
+    si le paiement est déjà REUSSI. À appeler depuis le webhook ET depuis la
+    resynchronisation de AbonnementView.
+    """
+    with transaction.atomic():
+        paiement = Paiement.objects.select_for_update().get(pk=paiement.pk)
+        if paiement.statut == Paiement.Statut.REUSSI:
+            return False
+
+        abonnement = paiement.abonnement
+        type_paye = (paiement.details or {}).get("type_abonnement") or abonnement.type_abonnement
+        infos = PRIX_ABONNEMENT[type_paye]
+        maintenant = timezone.now()
+
+        # Renouvellement anticipé : on prolonge à partir de l'échéance en cours
+        if abonnement.actif and abonnement.date_expiration > maintenant:
+            debut = abonnement.date_expiration
+        else:
+            debut = maintenant
+
+        abonnement.type_abonnement = type_paye
+        abonnement.montant = infos["montant"]
+        abonnement.date_debut = maintenant
+        abonnement.date_expiration = debut + infos["duree"]
+        abonnement.actif = True
+        abonnement.save()
+
+        paiement.statut = Paiement.Statut.REUSSI
+        if donnees_brutes is not None:
+            paiement.details = {**(paiement.details or {}), "fedapay": donnees_brutes}
+        paiement.save()  # date_paiement est posée par Paiement.save()
+        return True
+
 
 class AbonnementView(RestaurantActifRequiredMixin, TemplateView):
-    """
-    Page "Abonnement" : plan actuel, les deux offres (mensuel / annuel) et
-    l'historique des paiements liés à l'abonnement du restaurant.
-
-    Choisir une offre crée/actualise l'Abonnement et initie une transaction
-    FedaPay sur LE COMPTE DE LA PLATEFORME (jamais celui du restaurant,
-    contrairement au paiement des commandes clients, cf. backend/fedapay_client.py
-    et backend/views.py::PaiementWebhookAPIView). La confirmation du paiement
-    Mobile Money passe par ce webhook, qui active l'abonnement (actif=True) à
-    réception de la confirmation FedaPay.
-    """
     template_name = "front_admin/abonnement.html"
+
+    def _synchroniser_paiements_en_attente(self, abonnement):
+        limite = timezone.now() - timedelta(hours=24)
+        Paiement.objects.filter(
+            abonnement=abonnement, statut=Paiement.Statut.EN_ATTENTE, date_creation__lt=limite
+        ).update(statut=Paiement.Statut.ECHOUE)
+
+        en_attente = (
+            Paiement.objects.filter(abonnement=abonnement, statut=Paiement.Statut.EN_ATTENTE)
+            .exclude(reference_externe="")
+        )
+
+        for paiement in en_attente:
+            try:
+                data = fedapay_client.recuperer_transaction(
+                    settings.FEDAPAY_SECRET_KEY, paiement.reference_externe
+                )
+            except FedaPayError:
+                continue
+            trx = data.get("v1/transaction") or data.get("transaction") or {}
+            statut = trx.get("status")
+            if statut in ("approved", "transferred"):
+                activer_abonnement_depuis_paiement(paiement, data)
+            elif statut in ("declined", "canceled"):
+                paiement.statut = Paiement.Statut.ECHOUE
+                paiement.details = {**(paiement.details or {}), "fedapay": data}
+                paiement.save(update_fields=["statut", "details"])
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         abonnement = getattr(self.restaurant, "abonnement", None)
 
+        if abonnement:
+            self._synchroniser_paiements_en_attente(abonnement)
+            abonnement.refresh_from_db()
+
         context["abonnement"] = abonnement
-        context["paiements_abonnement"] = (
+        paiements_qs = (
             Paiement.objects.filter(abonnement=abonnement).order_by("-date_creation")
             if abonnement else Paiement.objects.none()
+        )
+        context["paiements_abonnement"] = paiements_qs[:4]
+        context["nb_paiements_total"] = paiements_qs.count()
+        context["plan_actuel"] = (
+            abonnement.type_abonnement
+            if abonnement and abonnement.actif and not abonnement.est_expire()
+            else None
         )
         context["prix_mensuel"] = PRIX_ABONNEMENT[Abonnement.TypeAbonnement.MENSUEL]["montant"]
         context["prix_annuel"] = PRIX_ABONNEMENT[Abonnement.TypeAbonnement.ANNUEL]["montant"]
@@ -1538,40 +1633,38 @@ class AbonnementView(RestaurantActifRequiredMixin, TemplateView):
             return redirect("front_admin:abonnement")
 
         abonnement = getattr(self.restaurant, "abonnement", None)
-        if abonnement and abonnement.type_abonnement == type_choisi and not abonnement.est_expire():
+        if abonnement and abonnement.actif and abonnement.type_abonnement == type_choisi and not abonnement.est_expire():
             messages.info(request, "Vous êtes déjà sur cette offre.")
             return redirect("front_admin:abonnement")
 
         infos = PRIX_ABONNEMENT[type_choisi]
         maintenant = timezone.now()
 
+        # Aucun changement sur un abonnement existant avant confirmation du paiement.
+        # Seul un restaurant sans abonnement reçoit une ligne "vide" (inactive, déjà expirée).
         if abonnement is None:
-            abonnement = Abonnement(restaurant=self.restaurant)
-
-        abonnement.type_abonnement = type_choisi
-        abonnement.montant = infos["montant"]
-        abonnement.mode_paiement = "MOBILE_MONEY"
-        abonnement.date_debut = maintenant
-        abonnement.date_expiration = maintenant + infos["duree"]
-        # Ne pas toucher à `actif` ici : l'abonnement en cours reste valide
-        # (s'il l'était) tant que le nouveau paiement n'est pas confirmé, pour
-        # ne pas couper l'accès admin pendant l'attente du paiement.
-        abonnement.save()
+            abonnement = Abonnement.objects.create(
+                restaurant=self.restaurant,
+                type_abonnement=type_choisi,
+                montant=infos["montant"],
+                mode_paiement="MOBILE_MONEY",
+                date_debut=maintenant,
+                date_expiration=maintenant,
+                actif=False,
+            )
 
         paiement = Paiement.objects.create(
             abonnement=abonnement,
             reference=f"ABO-{self.restaurant.slug}-{int(maintenant.timestamp())}",
             montant=infos["montant"],
             statut=Paiement.Statut.EN_ATTENTE,
+            details={"type_abonnement": type_choisi},  # l'offre à appliquer une fois payé
         )
 
-        # Initie réellement la transaction FedaPay sur le compte de la
-        # PLATEFORME (settings.FEDAPAY_SECRET_KEY) - jamais celui du
-        # restaurant, qui lui ne sert qu'à encaisser ses propres commandes.
         try:
             resultat = fedapay_client.creer_transaction(
                 settings.FEDAPAY_SECRET_KEY,
-                description=f"Abonnement {abonnement.get_type_abonnement_display()} - {self.restaurant.nom}",
+                description=f"Abonnement {Abonnement.TypeAbonnement(type_choisi).label} - {self.restaurant.nom}",
                 montant=infos["montant"],
                 callback_url=request.build_absolute_uri(reverse("front_admin:abonnement")),
                 client_nom=self.restaurant.nom,
@@ -1579,20 +1672,74 @@ class AbonnementView(RestaurantActifRequiredMixin, TemplateView):
             )
         except FedaPayError as exc:
             paiement.statut = Paiement.Statut.ECHOUE
-            paiement.details = {"erreur": str(exc)}
+            paiement.details = {**paiement.details, "erreur": str(exc)}
             paiement.save(update_fields=["statut", "details"])
-            messages.error(
-                request,
-                f"Le paiement n'a pas pu être initié auprès de FedaPay : {exc}",
-            )
+            messages.error(request, f"Le paiement n'a pas pu être initié auprès de FedaPay : {exc}")
             return redirect("front_admin:abonnement")
 
         paiement.reference_externe = str(resultat["transaction_id"])
         paiement.save(update_fields=["reference_externe"])
-
-        # Redirige le navigateur du restaurant vers la page de paiement
-        # FedaPay (Mobile Money) - l'activation réelle se fera par webhook.
         return redirect(resultat["url_paiement"])
+
+
+
+
+
+
+
+
+class AbonnementRecuView(RestaurantActifRequiredMixin, View):
+    """Reçu d'un paiement d'abonnement (uniquement si le paiement est réussi)."""
+
+    def get(self, request, pk):
+        paiement = get_object_or_404(
+            Paiement, pk=pk,
+            abonnement__restaurant=self.restaurant,
+            statut=Paiement.Statut.REUSSI,
+        )
+        return render(request, "front_admin/abonnement_recu.html", {
+            "paiement": paiement,
+            "restaurant": self.restaurant,
+        })
+
+
+
+class HistoriquePaiementView(RestaurantActifRequiredMixin, ListView):
+    """Historique complet des paiements d'abonnement (paginé, filtrable par statut)."""
+    template_name = "front_admin/historique_paiement.html"
+    context_object_name = "paiements"
+    paginate_by = 10
+
+    def get_queryset(self):
+        abonnement = getattr(self.restaurant, "abonnement", None)
+        if not abonnement:
+            return Paiement.objects.none()
+        qs = Paiement.objects.filter(abonnement=abonnement).order_by("-date_creation")
+        statut = self.request.GET.get("statut", "")
+        if statut in Paiement.Statut.values:
+            qs = qs.filter(statut=statut)
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        abonnement = getattr(self.restaurant, "abonnement", None)
+        toutes = (
+            Paiement.objects.filter(abonnement=abonnement)
+            if abonnement else Paiement.objects.none()
+        )
+        context["total_paiements"] = toutes.count()
+        context["total_reussis"] = toutes.filter(statut=Paiement.Statut.REUSSI).count()
+        context["montant_total"] = (
+            toutes.filter(statut=Paiement.Statut.REUSSI).aggregate(t=Sum("montant"))["t"] or 0
+        )
+        context["statuts"] = Paiement.Statut.choices
+        context["statut_actif"] = self.request.GET.get("statut", "")
+        context["prix_annuel"] = PRIX_ABONNEMENT[Abonnement.TypeAbonnement.ANNUEL]["montant"]
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        context["querystring"] = params.urlencode()
+        return context
+
 
 
 class PaiementEnLigneView(RestaurantActifRequiredMixin, TemplateView):
@@ -1697,5 +1844,81 @@ class CommandeDemanderPaiementMobileView(RestaurantActifRequiredMixin, View):
         messages.success(
             request,
             f"Demande de paiement envoyée. Lien à partager avec le client : {resultat['url_paiement']}",
+            extra_tags="persistant",
         )
         return redirect("front_admin:commande_detail", pk=commande.pk)
+
+
+
+
+
+class TransactionsFedapayView(RestaurantActifRequiredMixin, ListView):
+    """
+    Historique des paiements en ligne (Mobile Money via FedaPay) des
+    commandes du restaurant connecté. Ne montre QUE les paiements des
+    commandes en mode MOBILE_MONEY (les commandes payées à table, encaissées
+    manuellement dans CommandeEncaisserView, ne passent pas par FedaPay et
+    n'ont donc pas leur place ici) ; les paiements d'abonnement (sur le
+    compte de la plateforme, cf. AbonnementView) sont également exclus.
+
+    Remarque : le modèle Paiement ne distingue pas TMoney/Flooz et ne stocke
+    pas la commission prélevée par FedaPay (ces informations ne sont pas
+    renvoyées par fedapay_client actuellement) : la page ne les affiche donc
+    pas tant que ces champs n'existent pas.
+    """
+    template_name = "front_admin/transactions_fedapay.html"
+    context_object_name = "transactions"
+    paginate_by = 20
+
+    def get_base_queryset(self):
+        return Paiement.objects.filter(
+            commande__restaurant=self.restaurant,
+            commande__mode_paiement=Commande.ModePaiement.MOBILE_MONEY,
+        )
+
+    def get_queryset(self):
+        queryset = (
+            self.get_base_queryset()
+            .select_related("commande")
+            .order_by("-date_creation")
+        )
+        statut = self.request.GET.get("statut")
+        if statut:
+            queryset = queryset.filter(statut=statut)
+        recherche = self.request.GET.get("q", "").strip()
+        if recherche:
+            queryset = queryset.filter(
+                Q(reference__icontains=recherche)
+                | Q(reference_externe__icontains=recherche)
+                | Q(commande__numero_commande__icontains=recherche)
+                | Q(commande__email_client__icontains=recherche)
+                | Q(commande__telephone_client__icontains=recherche)
+            )
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        toutes = self.get_base_queryset()
+
+        context["stats"] = {
+            "total_encaisse": toutes.filter(statut=Paiement.Statut.REUSSI).aggregate(total=Sum("montant"))["total"] or 0,
+            "nombre_transactions": toutes.count(),
+            "total_attente": toutes.filter(statut=Paiement.Statut.EN_ATTENTE).aggregate(total=Sum("montant"))["total"] or 0,
+            "nombre_echouees": toutes.filter(statut=Paiement.Statut.ECHOUE).count(),
+        }
+        context["statut_actif"] = self.request.GET.get("statut", "")
+        context["recherche"] = self.request.GET.get("q", "")
+
+        trx_id = self.request.GET.get("trx")
+        transactions_page = context.get("transactions")
+        transaction_selectionnee = None
+        if trx_id:
+            transaction_selectionnee = toutes.select_related("commande").filter(pk=trx_id).first()
+        elif transactions_page:
+            transaction_selectionnee = transactions_page[0]
+        context["transaction_selectionnee"] = transaction_selectionnee
+
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        context["querystring"] = params.urlencode()
+        return context

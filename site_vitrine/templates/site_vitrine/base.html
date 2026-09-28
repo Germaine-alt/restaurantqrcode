@@ -35,9 +35,15 @@
 {% if user.is_authenticated and user.restaurants.first.restaurant.actif %}
   <details class="nav-account">
     <summary class="nav-account-chip">
+
       <span class="nav-account-avatar" aria-hidden="true">
-        <svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>
-      </span>
+  {% if association.photo_profil %}
+    <img src="{{ association.photo_profil.url }}" alt="">
+  {% else %}
+    <svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>
+  {% endif %}
+</span>
+
       <span class="nav-account-text">
         <strong>{{ user.restaurants.first.restaurant.nom }}</strong>
         <small>{{ user.username }}</small>

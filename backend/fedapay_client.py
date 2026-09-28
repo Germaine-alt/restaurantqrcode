@@ -45,6 +45,12 @@ def creer_transaction(cle_secrete, *, description, montant, callback_url,
     if not cle_secrete:
         raise FedaPayError("Aucune clé FedaPay configurée pour ce compte.")
 
+    # En sandbox, les numéros de test FedaPay (ex. 64000001) sont béninois.
+    # Forcer country="tg" fait refuser le numéro : on ne préremplit donc
+    # aucun téléphone, et FedaPay propose son pays par défaut (Bénin).
+    if getattr(settings, "FEDAPAY_ENV", "sandbox") != "live":
+        client_telephone = ""
+
     entetes = {"Authorization": f"Bearer {cle_secrete}", "Content-Type": "application/json"}
     payload = {
         "description": description,
@@ -104,10 +110,15 @@ def recuperer_transaction(cle_secrete, transaction_id):
             headers={"Authorization": f"Bearer {cle_secrete}"},
             timeout=15,
         )
-        return reponse.json()
     except requests.RequestException as exc:
         raise FedaPayError(f"Impossible de relire la transaction FedaPay : {exc}") from exc
 
+    if reponse.status_code >= 400:
+        raise FedaPayError(f"FedaPay a répondu HTTP {reponse.status_code} pour la transaction {transaction_id}.")
+    try:
+        return reponse.json()
+    except ValueError as exc:
+        raise FedaPayError("Réponse FedaPay illisible (pas du JSON).") from exc
 
 def verifier_signature_webhook(secret_webhook, corps_brut, signature_recue):
     """

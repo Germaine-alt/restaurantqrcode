@@ -125,13 +125,19 @@
 
   <div class="sidebar-bottom">
     <a href="{% url 'front_admin:abonnement' %}" class="sidebar-sub-card {% block nav_abonnement %}{% endblock %}" title="Abonnement Premium">
-      <div class="sidebar-sub-card-top">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>
-        <span class="nav-label">Abonnement Premium</span>
-        <span class="sidebar-sub-badge nav-label">Actif</span>
-      </div>
-      <p class="nav-label">Expire le {{ abonnement.date_expiration|default:"—" }}</p>
-    </a>
+  <div class="sidebar-sub-card-top">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>
+    <span class="nav-label">Abonnement Premium</span>
+    {% if abonnement_actif %}
+      <span class="sidebar-sub-badge nav-label">Actif</span>
+    {% else %}
+      <span class="sidebar-sub-badge is-inactive nav-label">Inactif</span>
+    {% endif %}
+  </div>
+  <p class="nav-label">
+    {% if abonnement_actif %}Expire le {{ abonnement.date_expiration|date:"d/m/Y" }}{% else %}Aucun abonnement actif{% endif %}
+  </p>
+</a>
 
     <a href="{% url 'front_admin:deconnexion' %}" class="logout-link" title="Déconnexion">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
@@ -158,9 +164,16 @@
 
       <details class="user-menu">
         <summary class="user-chip" aria-label="Menu du compte">
+
           <span class="user-avatar" aria-hidden="true">
-  <svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>
+  {% if association.photo_profil %}
+    <img src="{{ association.photo_profil.url }}" alt="">
+  {% else %}
+    <svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>
+  {% endif %}
 </span>
+
+
           <span class="user-text">
             <strong>Admin Établissement</strong>
             <small>{{ restaurant.nom|default:"—" }}</small>
@@ -178,13 +191,7 @@
   </header>
 
   <main class="app-content">
-    {% if messages %}
-      <div class="messages">
-        {% for message in messages %}
-          <p class="message message-{{ message.tags }}">{{ message }}</p>
-        {% endfor %}
-      </div>
-    {% endif %}
+    
     {% block content %}{% endblock %}
   </main>
 </div>
@@ -219,5 +226,6 @@
     });
   })();
 </script>
+{% include "front_admin/_toasts.html" %}
 </body>
 </html>

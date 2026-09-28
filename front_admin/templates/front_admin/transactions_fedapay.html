@@ -1,0 +1,203 @@
+{% extends "front_admin/base.html" %}
+{% block title %}Transactions FedaPay — MenuKlik{% endblock %}
+{% block page_title %}Transactions{% endblock %}
+{% block nav_paiement_en_ligne %}active{% endblock %}
+
+{% block content %}
+<div class="trx-page">
+
+  <div class="trx-head">
+    <div class="trx-head-left">
+      <div class="page-icon trx-head-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+      </div>
+      <div>
+        <h1>Transactions FedaPay</h1>
+        <p>Suivi des paiements en ligne (Mobile Money) reçus via votre compte FedaPay.</p>
+      </div>
+    </div>
+    <div class="trx-head-actions">
+      <a href="{% url 'front_admin:paiement_en_ligne' %}" class="btn btn-outline btn-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Paiement en ligne
+      </a>
+      <a href="{% url 'front_admin:transactions_fedapay' %}" class="btn btn-primary btn-sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Actualiser
+      </a>
+    </div>
+  </div>
+
+  <div class="trx-stats">
+    <div class="trx-stat trx-stat--green">
+      <div class="trx-stat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div>
+        <span class="trx-stat-label">Total encaissé</span>
+        <strong class="trx-stat-value">{{ stats.total_encaisse|default:"0" }} FCFA</strong>
+      </div>
+    </div>
+    <div class="trx-stat trx-stat--blue">
+      <div class="trx-stat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v3M16 4v3"/></svg>
+      </div>
+      <div>
+        <span class="trx-stat-label">Transactions</span>
+        <strong class="trx-stat-value">{{ stats.nombre_transactions|default:"0" }}</strong>
+      </div>
+    </div>
+    <div class="trx-stat trx-stat--orange">
+      <div class="trx-stat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      </div>
+      <div>
+        <span class="trx-stat-label">En attente</span>
+        <strong class="trx-stat-value">{{ stats.total_attente|default:"0" }} FCFA</strong>
+      </div>
+    </div>
+    <div class="trx-stat trx-stat--red">
+      <div class="trx-stat-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+      </div>
+      <div>
+        <span class="trx-stat-label">Échouées</span>
+        <strong class="trx-stat-value">{{ stats.nombre_echouees|default:"0" }}</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="trx-layout">
+    <div class="trx-col-main">
+      <div class="trx-card">
+        <form method="get" class="trx-filters">
+          <div class="cmd-select">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4H2l8 9.46V19l4 2v-7.54Z"/></svg>
+            <select name="statut" onchange="this.form.submit()">
+              <option value="" {% if not statut_actif %}selected{% endif %}>Tous les statuts</option>
+              <option value="REUSSI" {% if statut_actif == "REUSSI" %}selected{% endif %}>Réussies</option>
+              <option value="EN_ATTENTE" {% if statut_actif == "EN_ATTENTE" %}selected{% endif %}>En attente</option>
+              <option value="ECHOUE" {% if statut_actif == "ECHOUE" %}selected{% endif %}>Échouées</option>
+            </select>
+          </div>
+          <div class="cmd-search trx-search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" name="q" placeholder="Référence, client, n° commande…" value="{{ recherche|default:'' }}">
+          </div>
+          <button type="submit" class="btn btn-outline btn-sm">Filtrer</button>
+        </form>
+
+        <div class="trx-table-wrap">
+          <table class="trx-table">
+            <thead>
+              <tr>
+                <th>Référence</th>
+                <th>Commande</th>
+                <th>Client</th>
+                <th>Montant</th>
+                <th>Statut</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for trx in transactions %}
+              <tr class="trx-row {% if transaction_selectionnee and trx.id == transaction_selectionnee.id %}is-selected{% endif %}"
+                  onclick="window.location.href='?trx={{ trx.id }}{% if querystring %}&{{ querystring }}{% endif %}'">
+                <td><a href="?trx={{ trx.id }}{% if querystring %}&{{ querystring }}{% endif %}" class="trx-ref" onclick="event.stopPropagation()">{{ trx.reference }}</a></td>
+                <td>
+                  {% if trx.commande %}
+                    <a href="{% url 'front_admin:commande_detail' trx.commande.id %}" class="trx-link" onclick="event.stopPropagation()">#{{ trx.commande.numero_commande }}</a>
+                  {% else %}
+                    <span class="trx-muted">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <strong>{{ trx.commande.email_client|default:"—" }}</strong>
+                  <small>{{ trx.commande.telephone_client|default:"" }}</small>
+                </td>
+                <td class="nowrap"><strong>{{ trx.montant }} FCFA</strong></td>
+                <td><span class="trx-badge trx-badge--{{ trx.statut|lower }}">{{ trx.get_statut_display }}</span></td>
+                <td class="nowrap trx-muted">{{ trx.date_creation|date:"d/m/Y H:i" }}</td>
+              </tr>
+              {% empty %}
+              <tr class="empty-row"><td colspan="6">Aucune transaction pour le moment.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span>{{ stats.nombre_transactions|default:"0" }} transaction(s)</span>
+          <div class="pagination">
+            {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="page-btn">‹</a>{% endif %}
+            <span class="page-btn is-current">{{ page_obj.number|default:"1" }}</span>
+            {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" class="page-btn">›</a>{% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trx-col-side">
+      <div class="trx-panel">
+        {% if transaction_selectionnee %}
+        <div class="trx-panel-head">
+          <h3>{{ transaction_selectionnee.reference }}</h3>
+          <span class="trx-badge trx-badge--{{ transaction_selectionnee.statut|lower }}">{{ transaction_selectionnee.get_statut_display }}</span>
+        </div>
+
+        <div class="trx-panel-amount">
+          <span>Montant payé</span>
+          <strong>{{ transaction_selectionnee.montant }} FCFA</strong>
+        </div>
+
+        <div class="trx-panel-rows">
+          <div class="trx-panel-row"><span>Référence FedaPay</span><strong>{{ transaction_selectionnee.reference_externe|default:"—" }}</strong></div>
+          <div class="trx-panel-row"><span>Mode</span><strong>{{ transaction_selectionnee.commande.get_mode_paiement_display|default:"Mobile Money" }}</strong></div>
+          <div class="trx-panel-row"><span>Date</span><strong>{{ transaction_selectionnee.date_creation|date:"d/m/Y à H:i" }}</strong></div>
+        </div>
+
+        <div class="trx-panel-section">
+          <h4>Client</h4>
+          <div class="trx-panel-row"><span>Email</span><strong>{{ transaction_selectionnee.commande.email_client|default:"—" }}</strong></div>
+          <div class="trx-panel-row"><span>Téléphone</span><strong>{{ transaction_selectionnee.commande.telephone_client|default:"—" }}</strong></div>
+        </div>
+
+        <div class="trx-panel-section">
+          <h4>Statut du paiement</h4>
+          {% if transaction_selectionnee.statut == "REUSSI" %}
+          <div class="trx-webhook-status is-ok">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            Confirmé par FedaPay
+          </div>
+          {% elif transaction_selectionnee.statut == "ECHOUE" %}
+          <div class="trx-webhook-status is-failed">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+            Échec du paiement
+          </div>
+          {% else %}
+          <div class="trx-webhook-status is-pending">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            En attente de confirmation
+          </div>
+          {% endif %}
+        </div>
+
+        {% if transaction_selectionnee.commande %}
+        <a href="{% url 'front_admin:commande_detail' transaction_selectionnee.commande.id %}" class="trx-panel-link">
+          Voir la commande liée
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        {% endif %}
+
+        {% else %}
+        <div class="trx-panel-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg>
+          <p>Sélectionnez une transaction dans la liste pour voir son détail.</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

@@ -72,6 +72,11 @@ TEMPLATES = [
 
                 'front_super_admin.utils.notifications_super_admin',
                 "front_admin.utils.notifications_commandes",
+                "backend.context_processors.maptiler_key",
+                "front_admin.utils.abonnement_restaurant",
+                "front_admin.utils.profil_utilisateur",
+
+
 
             ],
         },
@@ -180,3 +185,8 @@ FEDAPAY_WEBHOOK_SECRET = os.environ["FEDAPAY_WEBHOOK_SECRET"]
 # valeurs déjà stockées :
 #   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
 FEDAPAY_ENCRYPTION_KEY = os.environ["FEDAPAY_ENCRYPTION_KEY"]
+
+
+#Clé sécret MAPTILER API KEY(Maps)
+MAPTILER_API_KEY = os.environ.get("MAPTILER_API_KEY", "")
+SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"

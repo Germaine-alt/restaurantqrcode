@@ -1,7 +1,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
-from .models import Abonnement, Categorie, Produit, ProduitPhoto, Restaurant, RestaurantPhoto
+from .models import Abonnement, Categorie, Produit, ProduitPhoto, Restaurant, RestaurantPhoto, RestaurantUtilisateur
 from django.contrib.auth import get_user_model
 from backend.models import Restaurant
 
@@ -11,7 +11,7 @@ class RestaurantForm(forms.ModelForm):
         model = Restaurant
         fields = [
             "nom", "logo", "adresse", "ville", "telephone", "couleur_principale",
-            "type_cuisine", "description", "heure_ouverture", "heure_fermeture",
+            "type_cuisine", "description", "heure_ouverture", "heure_fermeture","latitude", "longitude",
         ]
         widgets = {
             "logo": forms.FileInput(attrs={"accept": "image/*"}),
@@ -19,7 +19,22 @@ class RestaurantForm(forms.ModelForm):
             "description": forms.Textarea(attrs={"rows": 3}),
             "heure_ouverture": forms.TimeInput(attrs={"type": "time"}),
             "heure_fermeture": forms.TimeInput(attrs={"type": "time"}),
+            "latitude": forms.HiddenInput(attrs={"id": "id_latitude"}),
+            "longitude": forms.HiddenInput(attrs={"id": "id_longitude"}),
         }
+        # rendues facultatives : un restaurant peut ne pas encore avoir
+        # positionné sa localisation sur la carte
+        field_classes = {}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["latitude"].required = False
+        self.fields["longitude"].required = False
+
+
+
+
+
 
 
 class RestaurantPhotoForm(forms.ModelForm):
@@ -188,6 +203,12 @@ class LogoForm(forms.ModelForm):
         model = Restaurant
         fields = ["logo"]
 
+
+
+class PhotoProfilForm(forms.ModelForm):
+    class Meta:
+        model = RestaurantUtilisateur
+        fields = ["photo_profil"]
 
 class FedaPayConfigForm(forms.Form):
     """

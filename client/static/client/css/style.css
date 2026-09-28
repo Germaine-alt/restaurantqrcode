@@ -731,6 +731,12 @@ body.page-panier { padding-bottom: 24px; }
 }
 
 
+
+
+/* --------------------------------------------------------------------- */
+/* Confirmation de commande                                               */
+/* --------------------------------------------------------------------- */
+
 /* --------------------------------------------------------------------- */
 /* Confirmation de commande                                               */
 /* --------------------------------------------------------------------- */
@@ -748,61 +754,99 @@ body.page-confirmation { padding-bottom: 24px; background: #F3F9F6; }
   width: 76px; height: 76px;
   margin: 0 auto 22px;
   border-radius: 50%;
-  background: #16A34A;
+  background: var(--accent);
   color: #FFFFFF;
   display: flex; align-items: center; justify-content: center;
 }
 .confirmation-icone svg { width: 40px; height: 40px; }
 
-.confirmation h1 { font-family: var(--font-body); font-size: 1.5rem; font-weight: 700; color: #0F5F4A; margin-bottom: 8px; }
+.confirmation h1 { font-family: var(--font-body); font-size: 1.5rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; }
 .confirmation-sous-titre { font-size: 0.92rem; color: var(--muted); }
 
 .confirmation-carte {
   margin: 26px 0 20px;
-  padding: 16px;
   background: #FFFFFF;
-  border: 1px solid #DCEBE3;
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, white);
   border-radius: 14px;
+  overflow: hidden;
   text-align: left;
 }
-.confirmation-table {
-  display: flex; align-items: center; gap: 10px;
-  padding-bottom: 14px;
-  margin-bottom: 8px;
-  border-bottom: 1px solid var(--line-cool);
+
+.confirmation-carte-entete {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px;
+  background: color-mix(in srgb, var(--accent) 12%, white);
   font-weight: 700;
   color: var(--navy);
 }
-.confirmation-table svg { color: #16A34A; flex-shrink: 0; }
+.confirmation-carte-icone {
+  width: 34px; height: 34px;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.confirmation-carte-icone svg { width: 18px; height: 18px; }
 
 .confirmation-ligne {
-  display: flex; justify-content: space-between; gap: 12px;
-  padding: 7px 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px;
   font-size: 0.82rem;
   color: var(--muted);
+  border-top: 1px solid var(--line-cool);
 }
-.confirmation-ligne span:last-child { color: var(--navy); font-weight: 600; text-align: right; }
+.confirmation-ligne > span:last-child { color: var(--navy); font-weight: 700; text-align: right; }
 
-.confirmation-btn { background: #16A34A; margin-bottom: 20px; }
+.confirmation-ligne-label { display: flex; align-items: center; gap: 10px; color: var(--muted); font-weight: 500; }
+.confirmation-ligne-icone {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: #F0F3FA;
+  color: var(--navy);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.confirmation-ligne-icone svg { width: 15px; height: 15px; }
 
-.confirmation-retour {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
+.badge-paiement {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #FFFFFF !important;
+  font-size: 0.78rem;
+  font-weight: 700 !important;
+}
+.badge-paiement svg { width: 14px; height: 14px; }
+
+.confirmation-btn {
+  background: var(--accent);
+  margin-bottom: 14px;
+  position: relative;
+}
+.confirmation-btn svg:last-child { margin-left: auto; }
+
+.confirmation-actions {
+  display: flex;
+  gap: 12px;
+}
+.confirmation-btn-ticket,
+.confirmation-btn-retour {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 13px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.confirmation-btn-ticket {
+  border: 1.5px solid var(--accent);
+  background: #FFFFFF;
+  color: var(--accent);
+}
+.confirmation-btn-retour {
+  border: none;
+  background: #EEF1F8;
   color: var(--navy);
 }
-.confirmation-retour svg { color: #16A34A; }
-
-
-.suivi-annuler {
-  padding: 4px 10px;
-  border: 1.5px solid #DC2626;
-  border-radius: 8px;
-  background: #FFFFFF;
-  color: #DC2626;
-  font-size: 0.72rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-.suivi-annuler:disabled { opacity: 0.5; cursor: default; }
-.suivi-badge-annulee { font-size: 0.72rem; font-weight: 700; color: #DC2626; }

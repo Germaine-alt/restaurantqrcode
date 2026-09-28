@@ -77,6 +77,18 @@ class Restaurant(models.Model):
     fedapay_secret_webhook_chiffre = models.BinaryField(blank=True, null=True)
     fedapay_configure_le = models.DateTimeField(null=True, blank=True)
 
+    # Coordonnées GPS facultatives, positionnées par l'admin via la carte
+    # interactive (section "Paramètres du restaurant"). Servent à afficher
+    # une vraie carte sur la fiche client (infos.html) plutôt qu'un simple
+    # lien de recherche Google Maps basé sur le texte de l'adresse.
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
+    
+
+    def a_une_localisation(self):
+        return self.latitude is not None and self.longitude is not None
+
+        
     def peut_recevoir_paiements_en_ligne(self):
         return bool(self.fedapay_cle_secrete_chiffree)
 
@@ -174,6 +186,9 @@ class RestaurantUtilisateur(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="restaurants"
     )
     est_principal = models.BooleanField(default=True)  # admin principal du restaurant
+    photo_profil = models.ImageField(
+        upload_to="utilisateurs/avatars/", blank=True, null=True
+    )
 
     class Meta:
         unique_together = ("restaurant", "utilisateur")
