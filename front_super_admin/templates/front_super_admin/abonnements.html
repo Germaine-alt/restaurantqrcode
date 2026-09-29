@@ -4,30 +4,427 @@
 {% block nav_abonnements %}active{% endblock %}
 
 {% block content %}
-<p style="max-width:640px;">Type (mensuel/annuel), date d'expiration. La désactivation en cas de non-paiement se fait manuellement ici tant qu'aucune tâche planifiée n'est branchée.</p>
+{# Sprite d'icônes (stroke = currentColor, réglé en CSS via .ic) #}
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0M5 12v8h14v-8"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14-4L4 9M4 4v5h5M4 13a8 8 0 0014 4l2-2M20 20v-5h-5"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 010 7M22 20c0-3-2-5-4-5.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></symbol>
+</svg>
 
-<table class="data-table">
-  <thead>
-    <tr><th>Restaurant</th><th>Type</th><th>Statut</th><th>Expire le</th><th></th></tr>
-  </thead>
-  <tbody>
-    {% for restaurant in restaurants %}
-      <tr>
-        <td>{{ restaurant.nom }}</td>
-        <td>{% if restaurant.abonnement %}{{ restaurant.abonnement.get_type_abonnement_display }}{% else %}—{% endif %}</td>
-        <td>
-          {% if restaurant.abonnement %}
-            <span class="badge badge-{% if restaurant.abonnement.actif %}oui{% else %}non{% endif %}">{% if restaurant.abonnement.actif %}Actif{% else %}Inactif{% endif %}</span>
+<div class="ab-page">
+
+  {# ------------------------------ En-tête ------------------------------ #}
+  <div class="ab-head">
+    <div class="ab-head-icon"><svg class="ic" width="28" height="28"><use href="#i-card"/></svg></div>
+    <div class="ab-head-text">
+      <h2>Gestion des abonnements</h2>
+      <p>Gérez les abonnements des restaurants, leurs dates d'expiration et leurs statuts.</p>
+    </div>
+    <button type="button" class="ab-add" data-ab-open="new">
+      <svg class="ic" width="18" height="18"><use href="#i-plus"/></svg> Créer un abonnement
+    </button>
+  </div>
+
+  {# ------------------------------ Cartes ------------------------------- #}
+  <div class="ab-stats">
+    <div class="ab-stat is-blue">
+      <span class="ab-stat-icon"><svg class="ic" width="26" height="26"><use href="#i-users"/></svg></span>
+      <div>
+        <strong>{{ total_restaurants }}</strong>
+        <b>Restaurants inscrits</b>
+        <span class="ab-trend is-up">+{{ nouveaux_ce_mois }}</span>
+        <small>ce mois-ci</small>
+      </div>
+    </div>
+    <div class="ab-stat is-green">
+      <span class="ab-stat-icon"><svg class="ic" width="26" height="26"><use href="#i-check"/></svg></span>
+      <div>
+        <strong>{{ abonnements_actifs }}</strong>
+        <b>Abonnements actifs</b>
+        <span class="ab-trend is-up">{{ pourcent_actifs }}%</span>
+        <small>des restaurants inscrits</small>
+      </div>
+    </div>
+    <div class="ab-stat is-orange">
+      <span class="ab-stat-icon"><svg class="ic" width="26" height="26"><use href="#i-clock"/></svg></span>
+      <div>
+        <strong>{{ abonnements_bientot }}</strong>
+        <b>Abonnements expirent bientôt</b>
+        <span class="ab-trend is-warn">7 j</span>
+        <small>dans les 7 prochains jours</small>
+      </div>
+    </div>
+    <div class="ab-stat is-red">
+      <span class="ab-stat-icon"><svg class="ic" width="26" height="26"><use href="#i-x"/></svg></span>
+      <div>
+        <strong>{{ abonnements_expires }}</strong>
+        <b>Abonnements expirés</b>
+        <span class="ab-trend is-down">à relancer</span>
+        <small>renouvellement nécessaire</small>
+      </div>
+    </div>
+  </div>
+
+  {# ------------------------------ Filtres ------------------------------ #}
+  <form class="ab-filters" method="get">
+    <div class="ab-search">
+      <svg class="ic" width="18" height="18"><use href="#i-search"/></svg>
+      <input type="text" name="q" value="{{ filtre_q }}" placeholder="Rechercher un restaurant, email...">
+    </div>
+    <label class="ab-filter">Statut
+      <select name="statut">
+        <option value="">Tous</option>
+        {% for cle, libelle in statuts_choices.items %}
+          <option value="{{ cle }}" {% if filtre_statut == cle %}selected{% endif %}>{{ libelle }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="ab-filter">Formule
+      <select name="formule">
+        <option value="">Toutes</option>
+        {% for cle, libelle in formules_choices %}
+          <option value="{{ cle }}" {% if filtre_formule == cle %}selected{% endif %}>{{ libelle }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="ab-filter">Période (expiration)
+      <select name="periode">
+        <option value="">Toutes</option>
+        <option value="7" {% if filtre_periode == "7" %}selected{% endif %}>Sous 7 jours</option>
+        <option value="30" {% if filtre_periode == "30" %}selected{% endif %}>Sous 30 jours</option>
+        <option value="90" {% if filtre_periode == "90" %}selected{% endif %}>Sous 90 jours</option>
+      </select>
+    </label>
+    <button type="submit" class="ab-filter-btn"><svg class="ic" width="18" height="18"><use href="#i-filter"/></svg> Filtrer</button>
+  </form>
+
+  {# --------------------------- Tableau + panneau ------------------------ #}
+  <div class="ab-main">
+
+    <div class="ab-card ab-table-card">
+      <div class="ab-table-wrap">
+        <table class="ab-table">
+          <thead>
+            <tr>
+              <th>#</th><th>Restaurant</th><th>Formule</th><th>Montant</th>
+              <th>Date début</th><th>Date expiration</th><th>Statut</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in lignes %}
+              <tr class="ab-row {% if forloop.first %}is-selected{% endif %}" data-target="ab-{{ r.pk }}">
+                <td class="ab-muted">{{ page_obj.start_index|add:forloop.counter0 }}</td>
+                <td>
+                  <span class="ab-resto">
+                    {% if r.logo %}
+                      <img class="ab-logo" src="{{ r.logo.url }}" alt="">
+                    {% else %}
+                      <span class="ab-logo ab-logo-txt ab-av-{{ r.couleur_idx }}">{{ r.nom|first|upper }}</span>
+                    {% endif %}
+                    <span class="ab-name">{{ r.nom }}<small>{{ r.admin_email|default:"—" }}</small></span>
+                  </span>
+                </td>
+                <td>{% if r.abo %}{{ r.abo.get_type_abonnement_display }}{% else %}—{% endif %}</td>
+                <td>{% if r.abo %}{{ r.abo.montant|floatformat:"0g" }} FCFA{% else %}—{% endif %}</td>
+                <td>{% if r.abo %}{{ r.abo.date_debut|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+                <td>{% if r.abo %}{{ r.abo.date_expiration|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+                <td><span class="ab-pill is-{{ r.ab_statut }}">{{ r.ab_libelle }}</span></td>
+                <td>
+                  <details class="ab-more">
+                    <summary aria-label="Actions">•••</summary>
+                    <div class="ab-more-menu">
+                      <button type="button" data-ab-open="{{ r.pk }}">{% if r.abo %}Modifier{% else %}Créer{% endif %}</button>
+                      {% if r.abo %}
+                        <form method="post" action="{% url 'front_super_admin:abonnement_prolonger' r.pk %}">{% csrf_token %}<button type="submit">Prolonger</button></form>
+                        <form method="post" action="{% url 'front_super_admin:abonnement_toggle' r.pk %}">{% csrf_token %}<button type="submit">{% if r.abo.actif %}Désactiver{% else %}Activer{% endif %}</button></form>
+                      {% endif %}
+                    </div>
+                  </details>
+                </td>
+              </tr>
+            {% empty %}
+              <tr class="ab-empty"><td colspan="8">Aucun abonnement ne correspond à ces critères.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="ab-pager">
+        <span>Affichage de {{ page_obj.start_index }} à {{ page_obj.end_index }} sur {{ page_obj.paginator.count }} résultats</span>
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav>
+          {% if page_obj.has_previous %}
+            <a class="ab-page-link" href="?{% if qs %}{{ qs }}&{% endif %}page={{ page_obj.previous_page_number }}">‹</a>
           {% else %}
-            <span class="badge badge-non">Aucun</span>
+            <span class="ab-page-link is-disabled">‹</span>
           {% endif %}
-        </td>
-        <td>{% if restaurant.abonnement %}{{ restaurant.abonnement.date_expiration|date:"d/m/Y" }}{% else %}—{% endif %}</td>
-        <td><a href="{% url 'front_super_admin:abonnement_gerer' restaurant.pk %}" class="btn btn-outline btn-sm">{% if restaurant.abonnement %}Modifier{% else %}Créer{% endif %}</a></td>
-      </tr>
-    {% empty %}
-      <tr class="empty-row"><td colspan="5">Aucun restaurant pour l'instant.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+          {% for n in page_obj.paginator.page_range %}
+            <a class="ab-page-link {% if n == page_obj.number %}is-current{% endif %}" href="?{% if qs %}{{ qs }}&{% endif %}page={{ n }}">{{ n }}</a>
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <a class="ab-page-link" href="?{% if qs %}{{ qs }}&{% endif %}page={{ page_obj.next_page_number }}">›</a>
+          {% else %}
+            <span class="ab-page-link is-disabled">›</span>
+          {% endif %}
+        </nav>
+        {% endif %}
+      </div>
+    </div>
+
+    {# ---------------------- Panneau « Détails » ---------------------- #}
+    <aside class="ab-card ab-panel">
+      <h3>Détails de l'abonnement</h3>
+
+      {% for r in lignes %}
+      <div class="ab-detail {% if forloop.first %}is-active{% endif %}" id="ab-{{ r.pk }}">
+        <div class="ab-detail-head">
+          {% if r.logo %}
+            <img class="ab-logo ab-logo-lg" src="{{ r.logo.url }}" alt="">
+          {% else %}
+            <span class="ab-logo ab-logo-lg ab-logo-txt ab-av-{{ r.couleur_idx }}">{{ r.nom|first|upper }}</span>
+          {% endif %}
+          <div class="ab-name"><strong>{{ r.nom }}</strong><small>{{ r.admin_email|default:"—" }}</small></div>
+          <span class="ab-pill is-{{ r.ab_statut }}">{{ r.ab_libelle }}</span>
+        </div>
+
+        <div class="ab-tabs">
+          <button type="button" class="is-active" data-tab="info"><svg class="ic" width="15" height="15"><use href="#i-check"/></svg> Informations</button>
+          <button type="button" data-tab="hist"><svg class="ic" width="15" height="15"><use href="#i-clock"/></svg> Historique</button>
+          <button type="button" data-tab="act"><svg class="ic" width="15" height="15"><use href="#i-refresh"/></svg> Actions</button>
+        </div>
+
+        <div class="ab-pane is-active" data-pane="info">
+          <dl class="ab-info">
+            <div><dt><svg class="ic" width="18" height="18"><use href="#i-store"/></svg> Nom du restaurant</dt><dd>{{ r.nom }}</dd></div>
+            <div><dt><svg class="ic" width="18" height="18"><use href="#i-mail"/></svg> Email</dt><dd>{{ r.admin_email|default:"—" }}</dd></div>
+            <div><dt><svg class="ic" width="18" height="18"><use href="#i-file"/></svg> Formule d'abonnement</dt><dd>{% if r.abo %}{{ r.abo.get_type_abonnement_display }}{% else %}—{% endif %}</dd></div>
+            <div><dt><svg class="ic" width="18" height="18"><use href="#i-coin"/></svg> Montant</dt><dd>{% if r.abo %}{{ r.abo.montant|floatformat:"0g" }} FCFA{% else %}—{% endif %}</dd></div>
+            <div><dt><svg class="ic" width="18" height="18"><use href="#i-cal"/></svg> Date de début</dt><dd>{% if r.abo %}{{ r.abo.date_debut|date:"d/m/Y" }}{% else %}—{% endif %}</dd></div>
+            <div><dt><svg class="ic" width="18" height="18"><use href="#i-cal"/></svg> Date d'expiration</dt><dd>{% if r.abo %}{{ r.abo.date_expiration|date:"d/m/Y" }}{% else %}—{% endif %}</dd></div>
+            <div><dt><svg class="ic" width="18" height="18"><use href="#i-hourglass"/></svg> Jours restants</dt><dd>{% if r.jours_restants is not None %}{{ r.jours_restants }} jour{{ r.jours_restants|pluralize }}{% else %}—{% endif %}</dd></div>
+            <div><dt><svg class="ic" width="18" height="18"><use href="#i-check"/></svg> Statut</dt><dd><span class="ab-pill is-{{ r.ab_statut }}">{{ r.ab_libelle }}</span></dd></div>
+          </dl>
+        </div>
+
+        <div class="ab-pane" data-pane="hist">
+          {% if r.paiements_liste %}
+            <ul class="ab-hist">
+              {% for p in r.paiements_liste %}
+                <li>
+                  <div><strong>{{ p.montant|floatformat:"0g" }} FCFA</strong><small>{{ p.reference }}</small></div>
+                  <div class="ab-hist-right">
+                    <span class="ab-pill is-{% if p.statut == 'REUSSI' %}actif{% elif p.statut == 'ECHOUE' %}expire{% else %}bientot{% endif %}">{{ p.get_statut_display }}</span>
+                    <small>{{ p.date_creation|date:"d/m/Y" }}</small>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="ab-muted ab-pane-empty">Aucun paiement enregistré pour cet abonnement.</p>
+          {% endif %}
+        </div>
+
+        <div class="ab-pane" data-pane="act">
+          <dl class="ab-info">
+            <div><dt>Mode de paiement</dt><dd>{% if r.abo and r.abo.mode_paiement %}{{ r.abo.mode_paiement }}{% else %}—{% endif %}</dd></div>
+            <div><dt>Essai gratuit utilisé</dt><dd>{% if r.abo %}{% if r.abo.essai_utilise %}Oui{% else %}Non{% endif %}{% else %}—{% endif %}</dd></div>
+            <div><dt>Dernier rappel envoyé</dt><dd>{% if r.abo and r.abo.dernier_rappel %}{{ r.abo.dernier_rappel }}{% else %}Aucun{% endif %}</dd></div>
+          </dl>
+        </div>
+
+        <div class="ab-btns">
+          {% if r.abo %}
+            <form method="post" action="{% url 'front_super_admin:abonnement_prolonger' r.pk %}">{% csrf_token %}
+              <button type="submit" class="ab-btn is-primary"><svg class="ic" width="18" height="18"><use href="#i-refresh"/></svg> Prolonger l'abonnement</button>
+            </form>
+            <div class="ab-btns-row">
+              <button type="button" class="ab-btn is-soft" data-ab-open="{{ r.pk }}"><svg class="ic" width="16" height="16"><use href="#i-edit"/></svg> Modifier</button>
+              <form method="post" action="{% url 'front_super_admin:abonnement_toggle' r.pk %}">{% csrf_token %}
+                {% if r.abo.actif %}
+                  <button type="submit" class="ab-btn is-danger"><svg class="ic" width="16" height="16"><use href="#i-pause"/></svg> Désactiver</button>
+                {% else %}
+                  <button type="submit" class="ab-btn is-success"><svg class="ic" width="16" height="16"><use href="#i-play"/></svg> Activer</button>
+                {% endif %}
+              </form>
+            </div>
+          {% else %}
+            <button type="button" class="ab-btn is-primary" data-ab-open="{{ r.pk }}"><svg class="ic" width="18" height="18"><use href="#i-plus"/></svg> Créer l'abonnement</button>
+          {% endif %}
+        </div>
+      </div>
+      {% empty %}
+        <p class="ab-muted">Sélectionnez un restaurant pour voir le détail.</p>
+      {% endfor %}
+    </aside>
+  </div>
+</div>
+
+{# ------------------------- Modal créer / modifier ------------------------- #}
+<dialog class="ab-modal" id="ab-modal">
+  {# 987654321 = pk factice, remplacé en JS par le vrai pk du restaurant #}
+  <form method="post" id="ab-form" data-url-tpl="{% url 'front_super_admin:abonnement_gerer' 987654321 %}">
+    {% csrf_token %}
+    <div class="ab-modal-head">
+      <div>
+        <h3 id="ab-modal-title">Créer un abonnement</h3>
+        <p id="ab-modal-resto-nom" class="ab-muted" hidden></p>
+      </div>
+      <button type="button" class="ab-modal-x" data-ab-close aria-label="Fermer">&times;</button>
+    </div>
+
+    <div class="ab-modal-body">
+      <div class="ab-mfield" id="ab-modal-resto-select">
+        <label for="ab-resto-select">Restaurant</label>
+        <select id="ab-resto-select">
+          <option value="">Choisir un restaurant…</option>
+          {% for r in restaurants_sans_abonnement %}
+            <option value="{{ r.pk }}">{{ r.nom }}</option>
+          {% endfor %}
+        </select>
+        {% if not restaurants_sans_abonnement %}
+          <small>Tous les restaurants ont déjà un abonnement : utilisez « Modifier ».</small>
+        {% endif %}
+      </div>
+
+      {% for h in abonnement_form.hidden_fields %}{{ h }}{% endfor %}
+      {% for field in abonnement_form.visible_fields %}
+        {% if field.field.widget.input_type == "checkbox" %}
+          <div class="ab-mfield is-check">{{ field }} {{ field.label_tag }}</div>
+        {% else %}
+          <div class="ab-mfield">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+
+    <div class="ab-modal-foot">
+      <button type="button" class="ab-btn is-soft" data-ab-close>Annuler</button>
+      <button type="submit" class="ab-btn is-primary" id="ab-modal-submit">Enregistrer</button>
+    </div>
+  </form>
+</dialog>
+
+{{ abonnements_json|json_script:"ab-data" }}
+
+<script>
+(function () {
+  var rows = document.querySelectorAll('.ab-row');
+  var details = document.querySelectorAll('.ab-detail');
+
+  function select(id) {
+    rows.forEach(function (r) { r.classList.toggle('is-selected', r.dataset.target === id); });
+    details.forEach(function (d) { d.classList.toggle('is-active', d.id === id); });
+  }
+  rows.forEach(function (r) {
+    r.addEventListener('click', function (e) {
+      if (e.target.closest('a, button, summary, form, .ab-more')) return;
+      select(r.dataset.target);
+    });
+  });
+
+  document.querySelectorAll('.ab-tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var detail = btn.closest('.ab-detail');
+      detail.querySelectorAll('.ab-tabs button').forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+      detail.querySelectorAll('.ab-pane').forEach(function (p) { p.classList.toggle('is-active', p.dataset.pane === btn.dataset.tab); });
+    });
+  });
+
+  // ------------------------- Modal créer / modifier -------------------------
+  var modal = document.getElementById('ab-modal');
+  var form = document.getElementById('ab-form');
+  var data = JSON.parse(document.getElementById('ab-data').textContent);
+  var PLACEHOLDER = '987654321';
+  var selectWrap = document.getElementById('ab-modal-resto-select');
+  var select = document.getElementById('ab-resto-select');
+  var nomEl = document.getElementById('ab-modal-resto-nom');
+  var titleEl = document.getElementById('ab-modal-title');
+  var creating = false;
+
+  function nowLocal() {
+    var d = new Date();
+    d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+    return d.toISOString().slice(0, 16);
+  }
+
+  function setValue(el, v) {
+    if (!el) return;
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (el.type === 'date') el.value = String(v).slice(0, 10);
+    else el.value = v;
+  }
+
+  function openModal(key) {
+    creating = (key === 'new');
+    form.reset();
+    if (creating) {
+      titleEl.textContent = 'Créer un abonnement';
+      nomEl.hidden = true;
+      selectWrap.hidden = false;
+      select.disabled = false;
+      select.required = true;
+      // valeurs par défaut d'un nouvel abonnement
+      setValue(form.elements['actif'], true);
+      setValue(form.elements['date_debut'], nowLocal());
+    } else {
+      var item = data[key];
+      titleEl.textContent = item.abo ? "Modifier l'abonnement" : 'Créer un abonnement';
+      nomEl.textContent = item.nom;
+      nomEl.hidden = false;
+      selectWrap.hidden = true;
+      select.required = false;
+      select.disabled = true;
+      form.action = form.dataset.urlTpl.replace(PLACEHOLDER, key);
+      if (item.abo) {
+        Object.keys(item.abo).forEach(function (name) { setValue(form.elements[name], item.abo[name]); });
+      } else {
+        setValue(form.elements['actif'], true);
+        setValue(form.elements['date_debut'], nowLocal());
+      }
+    }
+    modal.showModal();
+  }
+
+  form.addEventListener('submit', function () {
+    if (creating) form.action = form.dataset.urlTpl.replace(PLACEHOLDER, select.value);
+  });
+
+  document.querySelectorAll('[data-ab-open]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var menu = btn.closest('.ab-more');
+      if (menu) menu.removeAttribute('open');
+      openModal(btn.dataset.abOpen);
+    });
+  });
+  document.querySelectorAll('[data-ab-close]').forEach(function (btn) {
+    btn.addEventListener('click', function () { modal.close(); });
+  });
+  modal.addEventListener('click', function (e) { if (e.target === modal) modal.close(); });
+
+  // Ferme les menus déroulants (⋯ et « Créer ») au clic à l'extérieur
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('.ab-more[open], .ab-create[open]').forEach(function (d) {
+      if (!d.contains(e.target)) d.removeAttribute('open');
+    });
+  });
+})();
+</script>
 {% endblock %}

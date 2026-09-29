@@ -1,13 +1,281 @@
 {% extends "front_super_admin/base.html" %}
+{% load static %}
 {% block title %}Statistiques — Super admin{% endblock %}
-{% block page_title %}Statistiques globales{% endblock %}
+{% block page_title %}Statistiques{% endblock %}
 {% block nav_statistiques %}active{% endblock %}
 
 {% block content %}
-<div class="panel-grid">
-  <div class="stat-card"><span class="stat-label">Restaurants inscrits</span><span class="stat-value">{{ total_restaurants }}</span></div>
-  <div class="stat-card"><span class="stat-label">Restaurants actifs</span><span class="stat-value">{{ restaurants_actifs }}</span></div>
-  <div class="stat-card"><span class="stat-label">Revenus abonnements (actifs)</span><span class="stat-value">{{ revenus_abonnements }} FCFA</span></div>
-  <div class="stat-card"><span class="stat-label">Répartition mensuel / annuel</span><span class="stat-value">{{ nombre_mensuel }} / {{ nombre_annuel }}</span></div>
+<div class="st-page">
+
+  <!-- En-tête -->
+  <div class="st-head">
+    <div class="st-head-icon">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+    </div>
+    <div class="st-head-text">
+      <h2>Statistiques</h2>
+      <p>Vue d'ensemble de l'activité de la plateforme. Suivez les performances des restaurants, les commandes et les utilisateurs.</p>
+    </div>
+        <details class="st-period" id="st-period">
+      <summary>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+        <span>{{ periode_debut }}</span> <em>→</em> <span>{{ periode_fin }}</span>
+        <svg class="st-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </summary>
+      <form class="st-period-menu" method="get">
+        <div class="st-presets">
+          {% for r in raccourcis %}
+          <a href="?debut={{ r.debut }}&fin={{ r.fin }}" class="{% if r.actif %}is-active{% endif %}">{{ r.label }}</a>
+          {% endfor %}
+        </div>
+        <div class="st-period-fields">
+          <label>Du <input type="date" name="debut" value="{{ debut_iso }}" max="{{ aujourdhui_iso }}" required></label>
+          <label>Au <input type="date" name="fin" value="{{ fin_iso }}" max="{{ aujourdhui_iso }}" required></label>
+        </div>
+        <button type="submit" class="st-period-apply">Appliquer</button>
+      </form>
+    </details>
+
+
+  </div>
+
+  <!-- Cartes -->
+  <div class="st-cards">
+    {% for c in cartes %}
+    <div class="st-card">
+      <div class="st-card-icon is-{{ c.couleur }}">
+        {% if c.icone == "resto" %}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l2-5h14l2 5M4 9v11h16V9M9 20v-6h6v6"/></svg>{% endif %}
+        {% if c.icone == "users" %}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M17 11h5M19.5 8.5v5"/></svg>{% endif %}
+        {% if c.icone == "bag" %}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 13H6L5 8zM9 8a3 3 0 016 0"/></svg>{% endif %}
+        {% if c.icone == "coin" %}<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5c-.5-1-1.400-1.500-2.500-1.500-1.500 0-2.500.8-2.500 2s1 1.700 2.500 2 2.500.8 2.500 2-1 2-2.500 2c-1.100 0-2-.5-2.500-1.500M12 6v2M12 16v2"/></svg>{% endif %}
+      </div>
+      <div class="st-card-body">
+        <span class="st-card-label">{{ c.label }}</span>
+        <strong class="st-card-value">{{ c.valeur|floatformat:"0g" }}{% if c.suffixe %} <small>{{ c.suffixe }}</small>{% endif %}</strong>
+        {% if c.tendance is not None %}
+          <span class="st-trend {% if c.tendance >= 0 %}is-up{% else %}is-down{% endif %}">{% if c.tendance >= 0 %}↑{% else %}↓{% endif %} {% if c.tendance > 0 %}+{% endif %}{{ c.tendance }}%</span>
+        {% else %}
+          <span class="st-trend is-flat">—</span>
+        {% endif %}
+        <span class="st-card-sub">vs période précédente</span>
+      </div>
+      <canvas class="st-spark" width="110" height="46" data-color="{{ c.hex }}" data-values="{{ c.serie|join:',' }}"></canvas>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Évolution + paiements -->
+  <div class="st-row st-row-a">
+    <section class="st-panel">
+      <div class="st-panel-head">
+        <h3>Évolution des commandes</h3>
+      </div>
+      <div class="st-chart-box"><canvas id="st-evolution"></canvas></div>
+    </section>
+
+    <section class="st-panel">
+      <div class="st-panel-head"><h3>Répartition des paiements</h3></div>
+      <div class="st-donut-row">
+        <div class="st-donut-wrap">
+          <canvas id="st-paiements"></canvas>
+          <div class="st-donut-center"><strong>{{ total_commandes|floatformat:"0g" }}</strong><span>commandes</span></div>
+        </div>
+        <ul class="st-legend">
+          {% for p in paiements %}
+          <li><i style="background:{{ p.couleur }}"></i><span>{{ p.label }}</span><b>{{ p.pourcent }}%</b></li>
+          {% empty %}
+          <li class="st-empty">Aucune commande pour le moment.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <!-- Top 5 + villes + activité -->
+  <div class="st-row st-row-b">
+    <section class="st-panel">
+      <div class="st-panel-head">
+        <h3>Top 5 des restaurants <small>(par commandes)</small></h3>
+        <span class="st-tag">Sur la période</span>
+      </div>
+      <ol class="st-top">
+        {% for t in top_restaurants %}
+        <li>
+          <span class="st-rank">{{ t.rang }}.</span>
+          <span class="st-avatar" style="background:{{ t.couleur }}">{{ t.nom|slice:":1"|upper }}</span>
+          <span class="st-top-name">{{ t.nom }}</span>
+          <span class="st-track"><span style="width:{{ t.barre }}%;background:{{ t.couleur }}"></span></span>
+          <b>{{ t.valeur }}</b>
+          <span class="st-pct">{{ t.pourcent }}%</span>
+        </li>
+        {% empty %}
+        <li class="st-empty">Aucune commande sur cette période.</li>
+        {% endfor %}
+      </ol>
+    </section>
+
+        <section class="st-panel">
+      <div class="st-panel-head"><h3>Commandes par ville</h3></div>
+      <div class="st-panel-ville-body">
+        <div id="st-map" class="st-map"></div>
+        <ul class="st-cities">
+          {% for v in villes %}
+          <li>
+            <div><b>{{ v.nom }}</b><span>{{ v.pourcent }}%</span></div>
+            <span class="st-track"><span style="width:{{ v.barre }}%"></span></span>
+          </li>
+          {% empty %}
+          <li class="st-empty">Aucune donnée.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <section class="st-panel">
+      <div class="st-panel-head">
+        <h3>Activité récente</h3>
+        <a class="st-link" href="{% url 'front_super_admin:restaurants' %}">Voir tout</a>
+      </div>
+      <ul class="st-activity">
+        {% for a in activites %}
+        <li>
+          <span class="st-act-icon is-{{ a.type }}">
+            {% if a.type == "resto" %}⌂{% elif a.type == "commande" %}▣{% elif a.type == "paiement" %}$
+            {% else %}☺{% endif %}
+          </span>
+          <div><strong>{{ a.titre }}</strong><small>{{ a.detail }}</small></div>
+          <time>il y a {{ a.date|timesince }}</time>
+        </li>
+        {% empty %}
+        <li class="st-empty">Aucune activité récente.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+
+  <!-- Performances de la période -->
+  <section class="st-panel st-perf">
+    <h3><span class="st-perf-icon">★</span> Performances de la période</h3>
+    <div class="st-perf-grid">
+      {% for p in performances %}
+      <div class="st-perf-item">
+        <strong class="is-{{ p.couleur }}">
+          {% if p.valeur is None %}—{% else %}{% if p.valeur >= 0 %}↗ +{% else %}↘ {% endif %}{{ p.valeur }}%{% endif %}
+        </strong>
+        <b>{{ p.label }}</b>
+        <small>{{ p.sub }}</small>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
 </div>
+{{ carte_points|json_script:"st-carte-data" }}
+{{ evolution|json_script:"st-evolution-data" }}
+{{ paiements_json|json_script:"st-paiements-data" }}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+<script>
+(function () {
+  // --- Mini-courbes des cartes ---
+  document.querySelectorAll(".st-spark").forEach(function (cv) {
+    var vals = cv.dataset.values.split(",").map(Number);
+    var color = cv.dataset.color;
+    var ctx = cv.getContext("2d");
+    var g = ctx.createLinearGradient(0, 0, 0, 46);
+    g.addColorStop(0, color + "44");
+    g.addColorStop(1, color + "00");
+    new Chart(cv, {
+      type: "line",
+      data: { labels: vals.map(function (_, i) { return i; }),
+              datasets: [{ data: vals, borderColor: color, backgroundColor: g, fill: true,
+                           tension: 0.4, borderWidth: 2, pointRadius: 0 }] },
+      options: { responsive: false, animation: false, events: [],
+                 plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                 scales: { x: { display: false }, y: { display: false } } }
+    });
+  });
+
+  // --- Évolution des commandes ---
+  var ev = JSON.parse(document.getElementById("st-evolution-data").textContent);
+  var ctxE = document.getElementById("st-evolution").getContext("2d");
+  var fill = ctxE.createLinearGradient(0, 0, 0, 230);
+  fill.addColorStop(0, "rgba(139,92,246,0.18)");
+  fill.addColorStop(1, "rgba(139,92,246,0)");
+  var pr = ev.labels.length > 31 ? 0 : 3.5;
+  new Chart(ctxE, {
+    type: "line",
+    data: { labels: ev.labels, datasets: [
+      { label: "Commandes", data: ev.commandes, borderColor: "#2563EB", backgroundColor: "#2563EB",
+        tension: 0.4, borderWidth: 2, pointRadius: pr },
+      { label: "Montant (en milliers F)", data: ev.montants, borderColor: "#8B5CF6", backgroundColor: fill,
+        fill: true, tension: 0.4, borderWidth: 2, pointRadius: pr, pointBackgroundColor: "#8B5CF6" }
+    ]},
+    options: { responsive: true, maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: { legend: { position: "top", align: "end",
+                   labels: { usePointStyle: true, boxWidth: 7, color: "#6B7794", font: { size: 11 } } } },
+      scales: { x: { grid: { display: false }, ticks: { color: "#6B7794", font: { size: 11 }, maxTicksLimit: 8 } },
+                y: { beginAtZero: true, grid: { color: "#EEF2F8" }, ticks: { color: "#6B7794", font: { size: 11 } } } } }
+  });
+
+  // --- Répartition des paiements ---
+  var pa = JSON.parse(document.getElementById("st-paiements-data").textContent);
+  new Chart(document.getElementById("st-paiements"), {
+    type: "doughnut",
+    data: { labels: pa.labels, datasets: [{ data: pa.valeurs, backgroundColor: pa.couleurs,
+                                            borderColor: "#fff", borderWidth: 2 }] },
+    options: { cutout: "68%", responsive: true, maintainAspectRatio: true,
+               plugins: { legend: { display: false } } }
+  });
+
+    // --- Carte du Togo ---
+    // --- Carte du Togo (silhouette, sans fond de carte) ---
+  var pts = JSON.parse(document.getElementById("st-carte-data").textContent);
+  var map = L.map("st-map", {
+    zoomControl: false, attributionControl: false,
+    dragging: false, scrollWheelZoom: false, doubleClickZoom: false,
+    touchZoom: false, boxZoom: false, keyboard: false,
+    zoomSnap: 0, zoomDelta: 0.25
+  });
+
+  var maxN = Math.max.apply(null, pts.map(function (p) { return p.n; }).concat([1]));
+
+  function dessinerPastilles() {
+    pts.forEach(function (p) {
+      var r = 8 + 10 * (p.n / maxN);   // rayon proportionnel aux commandes
+      // halo
+      L.circleMarker([p.lat, p.lng], {
+        radius: r, stroke: false, fillColor: "#2563EB", fillOpacity: 0.2
+      }).bindTooltip(p.nom + " : " + p.n + " commande(s) (" + p.pourcent + "%)").addTo(map);
+      // point central
+      L.circleMarker([p.lat, p.lng], {
+        radius: 4, color: "#fff", weight: 1.5, fillColor: "#2563EB", fillOpacity: 1,
+        interactive: false
+      }).addTo(map);
+    });
+  }
+
+  fetch("{% static 'geo/geoBoundaries-TGO-ADM1.geojson' %}")
+    .then(function (r) { return r.json(); })
+    .then(function (geo) {
+      var togo = L.geoJSON(geo, {
+        interactive: false,
+        style: { color: "#C7D3E8", weight: 1, fillColor: "#E3EAF5", fillOpacity: 1 }
+      }).addTo(map);
+      map.fitBounds(togo.getBounds(), { padding: [6, 6] });
+      dessinerPastilles();
+    })
+    .catch(function () {
+      map.fitBounds([[6.0, -0.2], [11.2, 1.9]]);
+      dessinerPastilles();
+    });
+
+
+  document.addEventListener("click", function (e) {
+    var d = document.getElementById("st-period");
+    if (d && !d.contains(e.target)) d.removeAttribute("open");
+  });
+})();
+</script>
 {% endblock %}

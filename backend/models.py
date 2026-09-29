@@ -5,6 +5,8 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
+from django.db.models import Count, DecimalField, ExpressionWrapper, F, Sum
+
 
 DUREE_ESSAI_JOURS = 10
 # ---------------------------------------------------------------------------

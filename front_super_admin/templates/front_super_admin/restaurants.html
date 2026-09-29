@@ -4,36 +4,235 @@
 {% block nav_restaurants %}active{% endblock %}
 
 {% block content %}
-<p style="max-width:640px;">Informations de tous les restaurants inscrits, activés ou non.</p>
+<div class="resto-page">
 
-<table class="data-table">
-  <thead>
-    <tr><th>Nom</th><th>Admin principal</th><th>Statut</th><th>Abonnement</th><th>Inscrit le</th><th></th></tr>
-  </thead>
-  <tbody>
-    {% for restaurant in restaurants %}
-      <tr>
-        <td>{{ restaurant.nom }}</td>
-        <td>
-          {% with admin=restaurant.utilisateurs.first %}
-            {% if admin %}{{ admin.utilisateur.username }}{% else %}—{% endif %}
-          {% endwith %}
-        </td>
-        <td><span class="badge badge-{% if restaurant.actif %}oui{% else %}non{% endif %}">{% if restaurant.actif %}Actif{% else %}En attente{% endif %}</span></td>
-        <td>
-          {% if restaurant.abonnement %}{{ restaurant.abonnement.get_type_abonnement_display }}{% else %}Aucun{% endif %}
-        </td>
-        <td>{{ restaurant.date_creation|date:"d/m/Y" }}</td>
-        <td>
-          <form method="post" action="{% url 'front_super_admin:restaurant_toggle_actif' restaurant.pk %}" class="inline-form">
+  {# ---------- En-tête ---------- #}
+  <header class="u-head">
+    <div class="u-head-icon">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+    </div>
+    <div class="r-head-text">
+      <h2>Restaurants</h2>
+      <p>Gérez tous les restaurants inscrits sur la plateforme. Vous pouvez consulter leurs informations, activer ou désactiver leurs comptes, et accéder aux détails.</p>
+    </div>
+    <a href="{% url 'front_super_admin:utilisateurs' %}" class="r-add">+ Ajouter un restaurant</a>
+  </header>
+
+  {# ---------- Cartes de stats ---------- #}
+  <div class="r-stats">
+    <a class="r-stat" href="?">
+      <span class="r-stat-icon is-green"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg></span>
+      <span><small>Total des restaurants</small><strong>{{ total_restaurants }}</strong><em>Restaurants enregistrés</em></span>
+      <span class="r-stat-arrow">→</span>
+    </a>
+    <a class="r-stat" href="?statut=actif">
+      <span class="r-stat-icon is-blue"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+      <span><small>Restaurants actifs</small><strong>{{ restaurants_actifs }}</strong><em>Actifs sur la plateforme</em></span>
+      <span class="r-stat-arrow">→</span>
+    </a>
+    <a class="r-stat" href="?statut=en_attente">
+      <span class="r-stat-icon is-orange"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg></span>
+      <span><small>Restaurants en attente</small><strong>{{ restaurants_en_attente }}</strong><em>En cours de vérification</em></span>
+      <span class="r-stat-arrow">→</span>
+    </a>
+    <a class="r-stat" href="?statut=suspendu">
+      <span class="r-stat-icon is-red"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></span>
+      <span><small>Restaurants suspendus</small><strong>{{ restaurants_suspendus }}</strong><em>Compte désactivé</em></span>
+      <span class="r-stat-arrow">→</span>
+    </a>
+  </div>
+
+  {# ---------- Filtres ---------- #}
+  <form method="get" class="r-filters">
+    <div class="r-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" name="q" value="{{ filtre_q }}" placeholder="Rechercher un restaurant (nom, ville, téléphone...)">
+    </div>
+    <label class="r-filter">Ville
+      <select name="ville" onchange="this.form.submit()">
+        <option value="">Toutes les villes</option>
+        {% for v in villes %}<option value="{{ v }}" {% if v == filtre_ville %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="r-filter">Type de cuisine
+      <select name="cuisine" onchange="this.form.submit()">
+        <option value="">Tous les types</option>
+        {% for c in cuisines %}<option value="{{ c }}" {% if c == filtre_cuisine %}selected{% endif %}>{{ c }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="r-filter">Statut
+      <select name="statut" onchange="this.form.submit()">
+        <option value="">Tous les statuts</option>
+        <option value="actif" {% if filtre_statut == "actif" %}selected{% endif %}>Actif</option>
+        <option value="en_attente" {% if filtre_statut == "en_attente" %}selected{% endif %}>En attente</option>
+        <option value="suspendu" {% if filtre_statut == "suspendu" %}selected{% endif %}>Suspendu</option>
+      </select>
+    </label>
+    <a href="{% url 'front_super_admin:restaurants' %}" class="r-reset">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+      Réinitialiser
+    </a>
+  </form>
+
+  <div class="r-main">
+
+    {# ---------- Tableau ---------- #}
+    <section class="u-card r-table-card">
+      <div class="u-table-wrap">
+        <table class="u-table r-table">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="r-check-all" aria-label="Tout sélectionner"></th>
+              <th>Restaurant</th><th>Ville</th><th>Type de cuisine</th><th>Téléphone</th>
+              <th>Statut</th><th>Date d'inscription</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in restaurants %}
+              <tr class="r-row {% if forloop.first %}is-selected{% endif %}" data-id="{{ r.pk }}">
+                <td><input type="checkbox" class="r-check" aria-label="Sélectionner {{ r.nom }}"></td>
+                <td>
+                  <span class="u-user">
+                    {% if r.logo %}<img class="r-logo" src="{{ r.logo.url }}" alt="">
+                    {% else %}<span class="r-logo r-logo-txt" style="background:{{ r.couleur_principale }}">{{ r.nom|slice:":1"|upper }}</span>{% endif %}
+                    <span class="r-name">
+                      <strong>{{ r.nom }}</strong>
+                      <small>{% if r.admin %}{{ r.admin.utilisateur.email|default:r.admin.utilisateur.username }}{% else %}—{% endif %}</small>
+                    </span>
+                  </span>
+                </td>
+                <td>{{ r.ville|default:"—" }}</td>
+                <td>{{ r.type_cuisine|default:"—" }}</td>
+                <td class="u-muted">{{ r.telephone|default:"—" }}</td>
+                <td><span class="u-status is-{{ r.statut }}">{{ r.statut_libelle }}</span></td>
+                <td class="u-muted">{{ r.date_creation|date:"d/m/Y H:i" }}</td>
+                <td>
+                  <span class="r-actions">
+                    <details class="u-more r-more">
+                      <summary aria-label="Plus d'actions">···</summary>
+                      <div class="u-more-menu">
+                        <form method="post" action="{% url 'front_super_admin:restaurant_toggle_actif' r.pk %}">
+                          {% csrf_token %}
+                          <button type="submit">{% if r.actif %}Suspendre{% else %}Activer{% endif %} le restaurant</button>
+                        </form>
+                        <a href="{% url 'front_super_admin:abonnement_gerer' r.pk %}">Gérer l'abonnement</a>
+                      </div>
+                    </details>
+                    <button type="button" class="r-chevron" data-select="{{ r.pk }}" aria-label="Voir les détails">›</button>
+                  </span>
+                </td>
+              </tr>
+            {% empty %}
+              <tr class="empty-row"><td colspan="8">Aucun restaurant ne correspond à votre recherche.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% if page_obj.paginator.count %}
+      <div class="u-pager">
+        <span>Affichage de {{ page_obj.start_index }} à {{ page_obj.end_index }} sur {{ page_obj.paginator.count }} restaurant{{ page_obj.paginator.count|pluralize }}</span>
+        <nav>
+          {% if page_obj.has_previous %}<a href="?{% if qs %}{{ qs }}&{% endif %}page={{ page_obj.previous_page_number }}" class="u-page">‹</a>{% else %}<span class="u-page is-disabled">‹</span>{% endif %}
+          {% for n in page_obj.paginator.page_range %}
+            <a href="?{% if qs %}{{ qs }}&{% endif %}page={{ n }}" class="u-page {% if n == page_obj.number %}is-current{% endif %}">{{ n }}</a>
+          {% endfor %}
+          {% if page_obj.has_next %}<a href="?{% if qs %}{{ qs }}&{% endif %}page={{ page_obj.next_page_number }}" class="u-page">›</a>{% else %}<span class="u-page is-disabled">›</span>{% endif %}
+        </nav>
+      </div>
+      {% endif %}
+    </section>
+
+    {# ---------- Panneau de détails (un bloc par restaurant, affiché au clic) ---------- #}
+        <aside class="u-card r-panel">
+
+      {% for r in restaurants %}
+      <div class="r-detail {% if forloop.first %}is-active{% endif %}" data-id="{{ r.pk }}">
+
+        <div class="r-panel-head">
+          <h3>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            Détails du restaurant
+          </h3>
+          {% if r.statut == "actif" %}
+            <a href="{% url 'client:apercu' r.pk %}" target="_blank" rel="noopener" class="r-preview">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+
+            </a>
+          {% else %}
+            <span class="r-preview is-disabled" title="Disponible uniquement pour un restaurant actif">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </span>
+          {% endif %}
+        </div>
+
+        <div class="r-banner" style="background-color:{{ r.couleur_principale }};{% if r.banniere %}background-image:url('{{ r.banniere.image.url }}');{% endif %}">
+         
+          {% if r.logo %}<img class="r-banner-logo" src="{{ r.logo.url }}" alt="">
+          {% else %}<span class="r-banner-logo r-banner-logo-txt" style="background:{{ r.couleur_principale }}">{{ r.nom|slice:":1"|upper }}</span>{% endif %}
+          <span class="r-banner-name">{{ r.nom }}</span>
+          <span class="u-status is-{{ r.statut }}">{{ r.statut_libelle }}</span>
+        </div>
+
+        <dl class="r-info">
+          <div class="r-info-row"><dt>Adresse</dt><dd>{{ r.adresse|default:"Non renseignée" }}</dd></div>
+          <div class="r-info-row"><dt>Ville</dt><dd>{{ r.ville|default:"Non renseignée" }}</dd></div>
+          <div class="r-info-row"><dt>Téléphone</dt><dd>{{ r.telephone|default:"Non renseigné" }}</dd></div>
+          <div class="r-info-row"><dt>Type de cuisine</dt><dd>{{ r.type_cuisine|default:"Non renseigné" }}</dd></div>
+          <div class="r-info-row"><dt>Description</dt><dd class="r-desc">{{ r.description|default:"Aucune description." }}</dd></div>
+          <div class="r-info-row"><dt>Heures d'ouverture</dt><dd>{{ r.plage_horaire|default:"Non renseignées" }}</dd></div>
+          <div class="r-info-row"><dt>Couleur principale</dt><dd><span class="r-swatch" style="background:{{ r.couleur_principale }}"></span>{{ r.couleur_principale }}</dd></div>
+          <div class="r-info-row"><dt>Abonnement</dt><dd>{% if r.abonnement %}{{ r.abonnement.get_type_abonnement_display }} · jusqu'au {{ r.abonnement.date_expiration|date:"d/m/Y" }}{% else %}Aucun{% endif %}</dd></div>
+        </dl>
+
+        <div class="r-gallery-head"><strong>Galerie</strong><span class="u-muted">{{ r.photos|length }} photo{{ r.photos|length|pluralize }}</span></div>
+        {% if r.photos %}
+          <div class="r-gallery">
+            {% for p in r.photos|slice:":4" %}<img src="{{ p.image.url }}" alt="">{% endfor %}
+          </div>
+        {% else %}
+          <p class="u-muted r-empty">Aucune photo pour l'instant.</p>
+        {% endif %}
+
+        <div class="r-btns">
+          <a href="{% url 'front_super_admin:abonnement_gerer' r.pk %}" class="r-btn is-blue">Abonnement</a>
+          <form method="post" action="{% url 'front_super_admin:restaurant_toggle_actif' r.pk %}"
+                onsubmit="return confirm('{% if r.actif %}Suspendre{% else %}Activer{% endif %} « {{ r.nom|escapejs }} » ?');">
             {% csrf_token %}
-            <button type="submit" class="btn btn-outline btn-sm">{% if restaurant.actif %}Désactiver{% else %}Activer{% endif %}</button>
+            <button type="submit" class="r-btn {% if r.actif %}is-red{% else %}is-green{% endif %}">{% if r.actif %}Suspendre{% else %}Activer{% endif %}</button>
           </form>
-        </td>
-      </tr>
-    {% empty %}
-      <tr class="empty-row"><td colspan="6">Aucun restaurant inscrit pour l'instant.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+        </div>
+      </div>
+            {% empty %}
+        <div class="r-panel-head"><h3>Détails du restaurant</h3></div>
+        <p class="u-muted r-empty">Aucun restaurant à afficher.</p>
+      {% endfor %}
+    </aside>
+
+  </div>
+</div>
+
+<script>
+  (function () {
+    // Sélection d'un restaurant -> affiche son bloc dans le panneau de détails
+    function selectionner(id) {
+      document.querySelectorAll('.r-detail').forEach(function (d) { d.classList.toggle('is-active', d.dataset.id === id); });
+      document.querySelectorAll('.r-row').forEach(function (r) { r.classList.toggle('is-selected', r.dataset.id === id); });
+    }
+    document.querySelectorAll('.r-row').forEach(function (row) {
+      row.addEventListener('click', function (e) {
+        if (e.target.closest('a, button, input, summary, details, form')) {
+          var btn = e.target.closest('[data-select]');
+          if (btn) selectionner(btn.dataset.select);
+          return;
+        }
+        selectionner(row.dataset.id);
+      });
+    });
+    var tout = document.getElementById('r-check-all');
+    if (tout) tout.addEventListener('change', function () {
+      document.querySelectorAll('.r-check').forEach(function (c) { c.checked = tout.checked; });
+    });
+  })();
+</script>
 {% endblock %}

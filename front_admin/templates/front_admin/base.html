@@ -26,9 +26,7 @@
   <div class="sidebar-top">
     <a class="logo" href="{% url 'front_admin:tableau_de_bord' %}">Menu<span>Klik</span></a>
     <span class="logo-mark" aria-hidden="true">M</span>
-    <button type="button" class="sidebar-collapse-btn" id="sidebar-collapse-btn" aria-label="Réduire le menu" aria-expanded="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-    </button>
+    
   </div>
   <div class="restaurant-name nav-label">{{ restaurant.nom|default:"Votre restaurant" }}</div>
 
@@ -145,13 +143,23 @@
     </a>
   </div>
 </aside>
+<label for="dash-toggle" class="sidebar-overlay" aria-label="Fermer le menu"></label>
+
 
 <div class="app-main">
   <header class="topbar">
-    <label for="dash-toggle" class="dash-burger" aria-label="Ouvrir le menu">
-      <span></span><span></span><span></span>
-    </label>
+  <div class="topbar-left">
+    <button type="button" class="dash-burger" id="sidebar-toggle"
+      aria-label="Réduire ou agrandir le menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="4" y1="6" x2="20" y2="6"/>
+        <line x1="4" y1="12" x2="20" y2="12"/>
+        <line x1="4" y1="18" x2="20" y2="18"/>
+      </svg>
+    </button>
     <h1>{% block page_title %}{% endblock %}</h1>
+  </div>
 
     <div class="topbar-actions">
       <a class="icon-btn" href="{% url 'front_admin:notifications' %}" aria-label="Notifications">
@@ -215,27 +223,28 @@
   });
 
   (function () {
-    var btn = document.getElementById("sidebar-collapse-btn");
-    if (!btn) return;
+  var bouton = document.getElementById("sidebar-toggle");
+  var caseMobile = document.getElementById("dash-toggle");
+  if (!bouton) return;
 
-    var updateAria = function () {
-      var collapsed = document.documentElement.classList.contains("sidebar-collapsed");
-      btn.setAttribute("aria-expanded", String(!collapsed));
-      btn.setAttribute("aria-label", collapsed ? "Agrandir le menu" : "Réduire le menu");
-    };
-    updateAria();
+  bouton.addEventListener("click", function () {
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      caseMobile.checked = !caseMobile.checked;   // mobile : ouvre / ferme le panneau
+    } else {
+      var reduit = document.documentElement.classList.toggle("sidebar-collapsed");
+      try { localStorage.setItem("sidebarCollapsed", reduit ? "1" : "0"); } catch (e) {}
+    }
+  });
 
-    btn.addEventListener("click", function () {
-      document.documentElement.classList.toggle("sidebar-collapsed");
-      try {
-        localStorage.setItem(
-          "sidebarCollapsed",
-          document.documentElement.classList.contains("sidebar-collapsed") ? "1" : "0"
-        );
-      } catch (e) {}
-      updateAria();
-    });
-  })();
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") caseMobile.checked = false;
+  });
+})();
+
+
+
+
+
 </script>
 {% include "front_admin/_toasts.html" %}
 

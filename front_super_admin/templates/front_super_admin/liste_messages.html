@@ -4,34 +4,216 @@
 {% block nav_messages %}active{% endblock %}
 
 {% block content %}
-<table class="data-table">
-  <thead>
-    <tr>
-      <th>Statut</th>
-      <th>Expéditeur</th>
-      <th>Restaurant</th>
-      <th>Date</th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for msg in messages_recus %}
-      <tr class="{% if not msg.lu %}non-lu{% endif %}">
-        <td>
-          {% if msg.lu %}
-            <span class="badge badge-lu">Lu</span>
-          {% else %}
-            <span class="badge badge-nouveau">Nouveau</span>
-          {% endif %}
-        </td>
-        <td>
-          <a href="{% url 'front_super_admin:detail_message_contact' msg.pk %}"><strong>{{ msg.nom }}</strong></a>
-        </td>
-        <td>{{ msg.restaurant|default:"-" }}</td>
-        <td>{{ msg.date_envoi|date:"d/m/Y H:i" }}</td>
-      </tr>
-    {% empty %}
-      <tr class="empty-row"><td colspan="4">Aucun message pour l'instant.</td></tr>
-    {% endfor %}
-  </tbody>
-</table>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-m-chat" viewBox="0 0 24 24"><path d="M4 5h16a2 2 0 012 2v9a2 2 0 01-2 2H10l-5 4v-4H4a2 2 0 01-2-2V7a2 2 0 012-2z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></symbol>
+  <symbol id="i-m-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-m-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></symbol>
+  <symbol id="i-m-check" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></symbol>
+  <symbol id="i-m-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-m-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></symbol>
+  <symbol id="i-m-next" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-m-reply" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 016 6v3"/></symbol>
+  <symbol id="i-m-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<div class="ms-page">
+
+  {# ------------------------------ En-tête ------------------------------ #}
+  <div class="ms-head">
+    <div class="ms-head-icon"><svg class="ic" width="30" height="30"><use href="#i-m-chat"/></svg></div>
+    <div>
+      <h2>Messages du site vitrine</h2>
+      <p>Retrouvez ici les messages reçus depuis le formulaire de contact du site vitrine.</p>
+    </div>
+  </div>
+
+  {# --------------------------- Filtres + stats --------------------------- #}
+  <div class="ms-top">
+    <form class="ms-filters" method="get">
+      <div class="ms-search">
+        <svg class="ic" width="18" height="18"><use href="#i-m-search"/></svg>
+        <input type="text" name="q" value="{{ filtre_q }}" placeholder="Rechercher un expéditeur, un restaurant...">
+      </div>
+      <label class="ms-filter">Statut
+        <select name="statut" onchange="this.form.submit()">
+          <option value="">Tous</option>
+          <option value="nouveau" {% if filtre_statut == "nouveau" %}selected{% endif %}>Nouveaux</option>
+          <option value="lu" {% if filtre_statut == "lu" %}selected{% endif %}>Lus</option>
+        </select>
+      </label>
+      <label class="ms-filter">Restaurant
+        <select name="restaurant" onchange="this.form.submit()">
+          <option value="">Tous</option>
+          {% for nom in restaurants_choices %}
+            <option value="{{ nom }}" {% if filtre_restaurant == nom %}selected{% endif %}>{{ nom }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <div class="ms-filter">Période
+        <div class="ms-range">
+          <svg class="ic" width="16" height="16"><use href="#i-m-cal"/></svg>
+          <input type="date" name="du" value="{{ filtre_du }}" onchange="this.form.submit()" aria-label="Du">
+          <span>→</span>
+          <input type="date" name="au" value="{{ filtre_au }}" onchange="this.form.submit()" aria-label="Au">
+        </div>
+      </div>
+    </form>
+
+    <div class="ms-stats">
+      <div class="ms-stat is-blue">
+        <span class="ms-stat-icon"><svg class="ic" width="16" height="16"><use href="#i-m-mail"/></svg></span>
+        <strong>{{ total_messages }}</strong><small>Total messages</small>
+      </div>
+      <div class="ms-stat is-sky">
+        <span class="ms-stat-icon"><svg class="ic" width="16" height="16"><use href="#i-m-dot"/></svg></span>
+        <strong>{{ nb_nouveaux }}</strong><small>Nouveaux</small>
+      </div>
+      <div class="ms-stat is-green">
+        <span class="ms-stat-icon"><svg class="ic" width="16" height="16"><use href="#i-m-check"/></svg></span>
+        <strong>{{ nb_lus }}</strong><small>Lus</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="ms-main">
+
+    {# ------------------------------ Liste ------------------------------ #}
+    <div class="ms-card ms-list-card">
+      <form method="post" action="{% url 'front_super_admin:messages_marquer_lus' %}">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <div class="ms-bulk" id="ms-bulk" hidden>
+          <span><b id="ms-count">0</b> sélectionné(s)</span>
+          <button type="submit">Marquer comme lus</button>
+        </div>
+
+        <div class="ms-table-wrap">
+          <table class="ms-table">
+            <thead>
+              <tr>
+                <th class="ms-c-check"><input type="checkbox" id="ms-all" aria-label="Tout sélectionner"></th>
+                <th>Statut</th><th>Expéditeur</th><th>Restaurant</th><th>Date</th><th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in messages_recus %}
+                <tr class="ms-row {% if not m.lu %}is-new{% endif %} {% if forloop.first %}is-selected{% endif %}" data-target="ms-{{ m.pk }}">
+                  <td class="ms-c-check"><input type="checkbox" name="ids" value="{{ m.pk }}" class="ms-check"></td>
+                  <td><span class="ms-pill {% if m.lu %}is-lu{% else %}is-nouveau{% endif %}">{% if m.lu %}Lu{% else %}Nouveau{% endif %}</span></td>
+                  <td><span class="ms-sender"><strong>{{ m.nom }}</strong><small>{{ m.email }}</small></span></td>
+                  <td>
+                    {% if m.restaurant %}
+                      <span class="ms-resto">
+                        {% if m.logo %}<img class="ms-logo" src="{{ m.logo.url }}" alt="">
+                        {% else %}<span class="ms-logo ms-logo-txt ms-av-{{ m.couleur_idx }}">{{ m.restaurant|first|upper }}</span>{% endif %}
+                        {{ m.restaurant }}
+                      </span>
+                    {% else %}<span class="ms-muted">-</span>{% endif %}
+                  </td>
+                  <td class="ms-muted">{{ m.date_envoi|date:"d/m/Y H:i" }}</td>
+                  <td><button type="button" class="ms-chevron" aria-label="Voir le détail"><svg class="ic" width="16" height="16"><use href="#i-m-next"/></svg></button></td>
+                </tr>
+              {% empty %}
+                <tr class="ms-empty"><td colspan="6">Aucun message ne correspond à ces critères.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </form>
+
+      <div class="ms-pager">
+        <span>Affichage de {{ page_obj.start_index }} à {{ page_obj.end_index }} sur {{ page_obj.paginator.count }} messages</span>
+        {% if page_obj.paginator.num_pages > 1 %}
+        <nav>
+          {% if page_obj.has_previous %}
+            <a class="ms-page-link" href="?{% if qs %}{{ qs }}&{% endif %}page={{ page_obj.previous_page_number }}">‹</a>
+          {% else %}<span class="ms-page-link is-disabled">‹</span>{% endif %}
+          {% for num in page_obj.paginator.page_range %}
+            <a class="ms-page-link {% if num == page_obj.number %}is-current{% endif %}" href="?{% if qs %}{{ qs }}&{% endif %}page={{ num }}">{{ num }}</a>
+          {% endfor %}
+          {% if page_obj.has_next %}
+            <a class="ms-page-link" href="?{% if qs %}{{ qs }}&{% endif %}page={{ page_obj.next_page_number }}">›</a>
+          {% else %}<span class="ms-page-link is-disabled">›</span>{% endif %}
+        </nav>
+        {% endif %}
+      </div>
+    </div>
+
+    {# ------------------------- Colonne latérale ------------------------- #}
+    <aside class="ms-side">
+      <div class="ms-inform">
+        <div class="ms-inform-title"><span class="ms-round"><svg class="ic" width="16" height="16"><use href="#i-m-mail"/></svg></span> Restez informé</div>
+        <p>Les messages du site vitrine vous permettent de répondre aux demandes des clients et partenaires.</p>
+      </div>
+
+      <div class="ms-card ms-detail-card">
+        <div class="ms-inform-title"><span class="ms-round is-solid"><svg class="ic" width="16" height="16"><use href="#i-m-mail"/></svg></span> Détail du message</div>
+
+        {% for m in messages_recus %}
+        <div class="ms-detail {% if forloop.first %}is-active{% endif %}" id="ms-{{ m.pk }}">
+          <dl class="ms-info">
+            <div><dt>De</dt><dd><strong>{{ m.nom }}</strong><small>{{ m.email }}</small></dd></div>
+            <div><dt>Restaurant</dt>
+              <dd class="is-row">
+                {% if m.restaurant %}
+                  {% if m.logo %}<img class="ms-logo" src="{{ m.logo.url }}" alt="">
+                  {% else %}<span class="ms-logo ms-logo-txt ms-av-{{ m.couleur_idx }}">{{ m.restaurant|first|upper }}</span>{% endif %}
+                  {{ m.restaurant }}
+                {% else %}<span class="ms-muted">-</span>{% endif %}
+              </dd>
+            </div>
+            <div><dt>Date d'envoi</dt><dd class="is-row">{{ m.date_envoi|date:"d/m/Y H:i" }}</dd></div>
+            <div><dt>Statut</dt><dd class="is-row"><span class="ms-pill {% if m.lu %}is-lu{% else %}is-nouveau{% endif %}">{% if m.lu %}Lu{% else %}Nouveau{% endif %}</span></dd></div>
+          </dl>
+
+          <div class="ms-body">
+            <strong>Message</strong>
+            <div class="ms-body-text">{{ m.message|linebreaksbr }}</div>
+          </div>
+
+          <div class="ms-btns">
+            <a class="ms-btn is-outline" href="mailto:{{ m.email }}?subject=Re%3A%20Votre%20message%20sur%20MenuKlik"><svg class="ic" width="18" height="18"><use href="#i-m-reply"/></svg> Répondre</a>
+            {% if m.lien_detail %}
+              <a class="ms-btn is-primary" href="{{ m.lien_detail }}"><svg class="ic" width="18" height="18"><use href="#i-m-eye"/></svg> Voir le message</a>
+            {% endif %}
+          </div>
+        </div>
+        {% empty %}
+          <p class="ms-muted ms-none">Aucun message à afficher.</p>
+        {% endfor %}
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  var rows = document.querySelectorAll('.ms-row');
+  var details = document.querySelectorAll('.ms-detail');
+  rows.forEach(function (row) {
+    row.addEventListener('click', function (e) {
+      if (e.target.closest('input, a, label')) return;
+      rows.forEach(function (r) { r.classList.toggle('is-selected', r === row); });
+      details.forEach(function (d) { d.classList.toggle('is-active', d.id === row.dataset.target); });
+    });
+  });
+
+  // Sélection multiple + barre « Marquer comme lus »
+  var all = document.getElementById('ms-all');
+  var checks = document.querySelectorAll('.ms-check');
+  var bulk = document.getElementById('ms-bulk');
+  var count = document.getElementById('ms-count');
+  function refresh() {
+    var n = document.querySelectorAll('.ms-check:checked').length;
+    count.textContent = n;
+    bulk.hidden = n === 0;
+    all.checked = n > 0 && n === checks.length;
+  }
+  if (all) all.addEventListener('change', function () {
+    checks.forEach(function (c) { c.checked = all.checked; });
+    refresh();
+  });
+  checks.forEach(function (c) { c.addEventListener('change', refresh); });
+})();
+</script>
 {% endblock %}

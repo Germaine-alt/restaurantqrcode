@@ -4,8 +4,8 @@ Routes de l'app front_super_admin. À inclure dans restaurantqrcode/urls.py :
     path("super-admin/", include("front_super_admin.urls")),
 """
 from django.urls import path
-
 from . import views
+from .views_statistiques import StatistiqueView
 
 app_name = "front_super_admin"
 
@@ -28,12 +28,14 @@ urlpatterns = [
     # Abonnements
     path("abonnements/", views.AbonnementsListView.as_view(), name="abonnements"),
     path("abonnements/<int:restaurant_pk>/gerer/", views.AbonnementGererView.as_view(), name="abonnement_gerer"),
+    path("abonnements/<int:restaurant_pk>/prolonger/", views.AbonnementProlongerView.as_view(), name="abonnement_prolonger"),
+    path("abonnements/<int:restaurant_pk>/toggle/", views.AbonnementToggleView.as_view(), name="abonnement_toggle"),
 
     # Statistiques et notifications
-    path("statistiques/", views.StatistiqueView.as_view(), name="statistiques"),
+    path("statistiques/", StatistiqueView.as_view(), name="statistiques"),
     path("notifications/", views.NotificationView.as_view(), name="notifications"),
 
     # Messages du formulaire de contact
     path("messages/", views.ListeMessagesContactView.as_view(), name="liste_messages_contact"),
-    path("messages/<int:pk>/", views.DetailMessageContactView.as_view(), name="detail_message_contact"),
+    path("messages/marquer-lus/", views.MessagesMarquerLusView.as_view(), name="messages_marquer_lus"),
 ]

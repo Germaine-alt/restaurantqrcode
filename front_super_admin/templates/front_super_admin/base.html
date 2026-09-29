@@ -21,30 +21,74 @@
     <a class="logo" href="{% url 'front_super_admin:tableau_de_bord' %}">Menu<span>Klik</span></a>
     <div class="restaurant-name">Super administration</div>
     <nav>
-      <a href="{% url 'front_super_admin:tableau_de_bord' %}" class="{% block nav_dashboard %}{% endblock %}">Tableau de
-        bord</a>
-      <a href="{% url 'front_super_admin:restaurants' %}"
-        class="{% block nav_restaurants %}{% endblock %}">Restaurants</a>
-      <a href="{% url 'front_super_admin:utilisateurs' %}"
-        class="{% block nav_utilisateurs %}{% endblock %}">Utilisateurs</a>
-      <a href="{% url 'front_super_admin:abonnements' %}"
-        class="{% block nav_abonnements %}{% endblock %}">Abonnements</a>
-      <a href="{% url 'front_super_admin:statistiques' %}"
-        class="{% block nav_statistiques %}{% endblock %}">Statistiques</a>
-      <a href="{% url 'front_super_admin:liste_messages_contact' %}"
-        class="{% block nav_messages %}{% endblock %}">Messages</a>
-      <a href="{% url 'front_super_admin:notifications' %}"
-        class="{% block nav_notifications %}{% endblock %}">Notifications</a>
-    </nav>
+  <a href="{% url 'front_super_admin:tableau_de_bord' %}" class="{% block nav_dashboard %}{% endblock %}">
+    <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="3" width="7" height="9" rx="1"/>
+      <rect x="14" y="3" width="7" height="5" rx="1"/>
+      <rect x="14" y="12" width="7" height="9" rx="1"/>
+      <rect x="3" y="16" width="7" height="5" rx="1"/>
+    </svg>
+    <span>Tableau de bord</span>
+  </a>
+
+  <a href="{% url 'front_super_admin:restaurants' %}" class="{% block nav_restaurants %}{% endblock %}">
+    <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+      <path d="M7 2v20"/>
+      <path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+    </svg>
+    <span>Restaurants</span>
+  </a>
+
+  <a href="{% url 'front_super_admin:utilisateurs' %}" class="{% block nav_utilisateurs %}{% endblock %}">
+    <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+      <circle cx="9" cy="7" r="4"/>
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+      <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    </svg>
+    <span>Utilisateurs</span>
+  </a>
+
+  <a href="{% url 'front_super_admin:abonnements' %}" class="{% block nav_abonnements %}{% endblock %}">
+    <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="5" width="20" height="14" rx="2"/>
+      <path d="M2 10h20"/>
+    </svg>
+    <span>Abonnements</span>
+  </a>
+
+  <a href="{% url 'front_super_admin:statistiques' %}" class="{% block nav_statistiques %}{% endblock %}">
+    <svg class="nav-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20V10"/>
+      <path d="M18 20V4"/>
+      <path d="M6 20v-4"/>
+    </svg>
+    <span>Statistiques</span>
+  </a>
+</nav>
   </aside>
+<label for="dash-toggle" class="sidebar-overlay" aria-label="Fermer le menu"></label>
 
   <div class="app-main">
     <header class="topbar">
-      <label for="dash-toggle" class="dash-burger" aria-label="Ouvrir le menu">
-        <span></span><span></span><span></span>
-      </label>
-      <h1>{% block page_title %}{% endblock %}</h1>
-
+  <div class="topbar-left">
+    <button type="button" class="dash-burger" id="sidebar-toggle"
+      aria-label="Réduire ou agrandir le menu">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="4" y1="6" x2="20" y2="6"/>
+        <line x1="4" y1="12" x2="20" y2="12"/>
+        <line x1="4" y1="18" x2="20" y2="18"/>
+      </svg>
+    </button>
+    <h1>{% block page_title %}{% endblock %}</h1>
+  </div>
       <div class="topbar-actions">
         <a class="icon-btn" href="{% url 'front_super_admin:liste_messages_contact' %}" aria-label="Messages">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -73,6 +117,15 @@
           </div>
         </details>
       </div>
+
+
+      <script>
+  try {
+    if (localStorage.getItem("sidebar-collapsed") === "1") {
+      document.documentElement.classList.add("sidebar-collapsed");
+    }
+  } catch (e) {}
+</script>
     </header>
 
     <main class="app-content">
@@ -93,6 +146,21 @@
         if (!menu.contains(evenement.target)) menu.removeAttribute("open");
       });
     });
+
+    const boutonMenu = document.getElementById("sidebar-toggle");
+const caseMobile = document.getElementById("dash-toggle");
+
+boutonMenu.addEventListener("click", () => {
+  if (window.matchMedia("(max-width: 900px)").matches) {
+    caseMobile.checked = !caseMobile.checked;
+  } else {
+    const reduit = document.documentElement.classList.toggle("sidebar-collapsed");
+    try { localStorage.setItem("sidebar-collapsed", reduit ? "1" : "0"); } catch (e) {}
+  }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") document.getElementById("dash-toggle").checked = false;
+});
   </script>
 </body>
 
