@@ -1,0 +1,27 @@
+{% extends "site_vitrine/base.html" %}
+{% block title %}Mot de passe oublié — MenuKlik{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-bottom: 40px;">
+  <div class="wrap" style="max-width: 640px;">
+    <span class="eyebrow-badge">Espace administrateur</span>
+    <h1>Mot de passe oublié ?</h1>
+    <p>Saisissez l'adresse e-mail de votre compte, nous vous enverrons un lien pour choisir un nouveau mot de passe.</p>
+  </div>
+</section>
+
+<section style="padding-top: 0;">
+  <div class="wrap" style="max-width: 420px;">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="{{ form.email.id_for_label }}">Adresse e-mail</label>
+        {{ form.email }}
+        {{ form.email.errors }}
+      </div>
+      <button type="submit" class="btn btn-primary">Envoyer le lien</button>
+    </form>
+    <p style="margin-top: 20px; font-size: 0.9rem;"><a href="{% url 'front_admin:connexion' %}">← Retour à la connexion</a></p>
+  </div>
+</section>
+{% endblock %}

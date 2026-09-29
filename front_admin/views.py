@@ -6,6 +6,7 @@ notifications, profil).
 """
 import os
 import calendar
+import logging
 from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import login, logout, update_session_auth_hash
@@ -58,7 +59,10 @@ from backend.abonnements import PRIX_ABONNEMENT, activer_abonnement_depuis_paiem
 from backend.models import DUREE_ESSAI_JOURS
 from django.http import JsonResponse
 
+from django.contrib.auth.views import PasswordResetView, PasswordResetDoneView
+from django.contrib.auth.views import PasswordResetConfirmView, PasswordResetCompleteView
 
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # Authentification
@@ -1511,17 +1515,26 @@ class ProfilView(RestaurantActifRequiredMixin, TemplateView):
             return redirect("front_admin:profil")    
 
         if action == "reset":
-            form = PasswordResetForm({"email": request.user.email})
-            if request.user.email and form.is_valid():
-                try:
-                    form.save(request=request, use_https=request.is_secure())
-                    messages.success(request, "Un e-mail de réinitialisation vous a été envoyé.")
-                except Exception:
-                    messages.error(request, "L'e-mail n'a pas pu être envoyé pour le moment.")
-            else:
+            if not request.user.email:
                 messages.error(request, "Aucune adresse e-mail n'est associée à ce compte.")
-            return redirect("front_admin:profil")
+                return redirect("front_admin:profil")
 
+            form = PasswordResetForm({"email": request.user.email})
+            if form.is_valid():
+                try:
+                    form.save(
+                        request=request,
+                        use_https=request.is_secure(),
+                        from_email=getattr(settings, "EMAIL_HOST_USER", None),
+                        email_template_name="front_admin/emails/reinitialisation_email.txt",
+                        subject_template_name="front_admin/emails/reinitialisation_sujet.txt",
+                    )
+                    messages.success(request, f"Un e-mail de réinitialisation a été envoyé à {request.user.email}.")
+                except Exception:
+                    logger.exception("Échec de l'envoi de l'e-mail de réinitialisation")
+                    messages.error(request, "L'e-mail n'a pas pu être envoyé pour le moment.")
+            return redirect("front_admin:profil")
+                        
         return redirect("front_admin:profil")
 
 
@@ -1957,3 +1970,27 @@ class NotificationsLiveView(RestaurantActifRequiredMixin, View):
                 for n in nouvelles
             ],
         })        
+
+
+
+class ReinitialisationConfirmationView(PasswordResetConfirmView):
+    """Page ouverte depuis le lien reçu par e-mail : l'utilisateur choisit son nouveau mot de passe."""
+    template_name = "front_admin/reinitialisation_confirmation.html"
+    success_url = reverse_lazy("front_admin:reinitialisation_terminee")
+
+
+class ReinitialisationTermineeView(PasswordResetCompleteView):
+    template_name = "front_admin/reinitialisation_terminee.html"
+
+
+class MotDePasseOublieView(PasswordResetView):
+    """Page où l'utilisateur déconnecté saisit son e-mail pour recevoir le lien."""
+    template_name = "front_admin/mot_de_passe_oublie.html"
+    email_template_name = "front_admin/emails/reinitialisation_email.txt"
+    subject_template_name = "front_admin/emails/reinitialisation_sujet.txt"
+    from_email = getattr(settings, "EMAIL_HOST_USER", None)
+    success_url = reverse_lazy("front_admin:mot_de_passe_oublie_envoye")
+
+
+class MotDePasseOublieEnvoyeView(PasswordResetDoneView):
+    template_name = "front_admin/mot_de_passe_oublie_envoye.html"

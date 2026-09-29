@@ -16,7 +16,13 @@ urlpatterns = [
     path("connexion/", views.ConnexionAdminView.as_view(), name="connexion"),
     path("deconnexion/", views.deconnexion, name="deconnexion"),
     path("en-attente-activation/", views.en_attente_activation, name="en_attente_activation"),
-
+    # Réinitialisation du mot de passe (accessibles sans connexion)
+    path("mot-de-passe/reinitialiser/<uidb64>/<token>/", views.ReinitialisationConfirmationView.as_view(), name="reinitialisation_confirmation"),
+    path("mot-de-passe/reinitialise/", views.ReinitialisationTermineeView.as_view(), name="reinitialisation_terminee"),
+    
+    path("mot-de-passe-oublie/", views.MotDePasseOublieView.as_view(), name="mot_de_passe_oublie"),
+    path("mot-de-passe-oublie/envoye/", views.MotDePasseOublieEnvoyeView.as_view(), name="mot_de_passe_oublie_envoye"),
+    
     # Tableau de bord
     path("tableau-de-bord/", views.TableauDeBordView.as_view(), name="tableau_de_bord"),
     path("commandes/", views.CommandeHistoriqueView.as_view(), name="commandes"),

@@ -1,0 +1,11 @@
+{% autoescape off %}Bonjour {{ user.get_username }},
+
+Vous avez demandé la réinitialisation du mot de passe de votre compte MenuKlik.
+
+Cliquez sur ce lien pour choisir un nouveau mot de passe :
+{{ protocol }}://{{ domain }}{% url 'front_admin:reinitialisation_confirmation' uidb64=uid token=token %}
+
+Ce lien est valable 1 heure. Si vous n'êtes pas à l'origine de cette demande, ignorez simplement cet e-mail : votre mot de passe ne sera pas modifié.
+
+L'équipe MenuKlik
+{% endautoescape %}

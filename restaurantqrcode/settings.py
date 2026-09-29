@@ -193,3 +193,4 @@ FEDAPAY_ENCRYPTION_KEY = os.environ["FEDAPAY_ENCRYPTION_KEY"]
 #Clé sécret MAPTILER API KEY(Maps)
 MAPTILER_API_KEY = os.environ.get("MAPTILER_API_KEY", "")
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
+PASSWORD_RESET_TIMEOUT = 60 * 60  # validité du lien : 1 heure (défaut Django : 3 jours)

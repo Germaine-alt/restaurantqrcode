@@ -1,0 +1,14 @@
+{% extends "site_vitrine/base.html" %}
+{% block title %}Mot de passe mis à jour — MenuKlik{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-bottom: 40px;">
+    <div class="wrap" style="max-width: 640px;">
+        <span class="eyebrow-badge">Espace administrateur</span>
+        <h1>Mot de passe mis à jour.</h1>
+        <p>Vous pouvez maintenant vous connecter avec votre nouveau mot de passe.</p>
+        <p style="margin-top: 20px;"><a href="{% url 'front_admin:connexion' %}" class="btn btn-primary">Se
+                connecter</a></p>
+    </div>
+</section>
+{% endblock %}

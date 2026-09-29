@@ -13,26 +13,30 @@
 <section style="padding-top: 0;">
   <div class="wrap" style="max-width: 420px;">
     {% if messages %}
-      {% for message in messages %}
-        <p class="message message-{{ message.tags }}">{{ message }}</p>
-      {% endfor %}
+    {% for message in messages %}
+    <p class="message message-{{ message.tags }}">{{ message }}</p>
+    {% endfor %}
     {% endif %}
     {% if form.errors %}
-      <p class="message message-error">Nom d'utilisateur ou mot de passe incorrect.</p>
+    <p class="message message-error">Nom d'utilisateur ou mot de passe incorrect.</p>
     {% endif %}
     <form method="post" novalidate>
       {% csrf_token %}
       {% for field in form %}
-        <div class="field">
-          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-          {{ field }}
-          {{ field.errors }}
-        </div>
+      <div class="field">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {{ field.errors }}
+      </div>
       {% endfor %}
+      <p style="margin: -4px 0 16px; text-align: right; font-size: 0.9rem;">
+        <a href="{% url 'front_admin:mot_de_passe_oublie' %}">Mot de passe oublié ?</a>
+      </p>
       <input type="hidden" name="next" value="{{ next }}">
       <button type="submit" class="btn btn-primary">Se connecter</button>
     </form>
-    <p style="margin-top: 20px; font-size: 0.9rem;">Pas encore de compte ? <a href="{% url 'front_admin:inscription' %}">Inscrivez votre restaurant</a>.</p>
+    <p style="margin-top: 20px; font-size: 0.9rem;">Pas encore de compte ? <a
+        href="{% url 'front_admin:inscription' %}">Inscrivez votre restaurant</a>.</p>
   </div>
 </section>
 {% endblock %}

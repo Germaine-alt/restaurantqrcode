@@ -2719,7 +2719,20 @@ html { scroll-behavior: smooth; }
 .pf-btn--soft { background: #F5F3FF; border-color: #D9D2FB; color: #4F46E5; }
 .pf-btn--soft:hover { background: #ECE8FF; }
 
-
+/* Bouton « Supprimer la photo » : en miroir du bouton appareil photo */
+.pf-photo-remove { position: absolute; left: 0; bottom: 2px; margin: 0; }
+.pf-trash {
+  width: 38px; height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--p-red);
+  border: 3px solid #FFFFFF;
+  color: #FFFFFF;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.pf-trash:hover { background: var(--p-red-deep); }
+.pf-trash svg.ico { width: 16px; height: 16px; }
 
 /* ==========================================================================
    25. Sidebar — nouvelle structure (icônes, sous-menu "Menu", bloc abonnement)

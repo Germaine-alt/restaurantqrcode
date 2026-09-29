@@ -1,0 +1,13 @@
+{% extends "site_vitrine/base.html" %}
+{% block title %}E-mail envoyé — MenuKlik{% endblock %}
+
+{% block content %}
+<section class="hero" style="padding-bottom: 40px;">
+  <div class="wrap" style="max-width: 640px;">
+    <span class="eyebrow-badge">Espace administrateur</span>
+    <h1>Vérifiez votre boîte mail.</h1>
+    <p>Si un compte correspond à cette adresse, un e-mail contenant le lien de réinitialisation vient de partir (valable 1 heure). Pensez à regarder dans vos courriers indésirables.</p>
+    <p style="margin-top: 20px;"><a href="{% url 'front_admin:connexion' %}" class="btn btn-primary">Retour à la connexion</a></p>
+  </div>
+</section>
+{% endblock %}
