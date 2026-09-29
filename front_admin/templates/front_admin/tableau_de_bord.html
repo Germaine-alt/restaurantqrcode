@@ -381,4 +381,12 @@
   });
 </script>
 
+<script>
+  document.addEventListener("commande:nouvelle", function () {
+    // ne pas recharger si un menu ⋮ est ouvert
+    if (document.querySelector(".row-menu[open]")) return;
+    setTimeout(function () { location.reload(); }, 1500); // laisse le toast visible un instant
+  });
+</script>
+
 {% endblock %}

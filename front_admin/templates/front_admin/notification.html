@@ -182,6 +182,12 @@
     var btnBas = document.getElementById("notif-mark-read-bottom");
     if (btnHaut) btnHaut.addEventListener("click", marquerLu);
     if (btnBas) btnBas.addEventListener("click", marquerLu);
+  
+  document.addEventListener("commande:nouvelle", function () {
+  setTimeout(function () { location.reload(); }, 1500);
+});
+  
+  
   })();
 </script>
 {% endblock %}

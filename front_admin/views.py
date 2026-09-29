@@ -53,6 +53,13 @@ from backend.fedapay_client import FedaPayError
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill
 from openpyxl.utils import get_column_letter
+
+from backend.abonnements import PRIX_ABONNEMENT, activer_abonnement_depuis_paiement
+from backend.models import DUREE_ESSAI_JOURS
+from django.http import JsonResponse
+
+
+
 # ---------------------------------------------------------------------------
 # Authentification
 # ---------------------------------------------------------------------------
@@ -233,7 +240,7 @@ class TableauDeBordView(RestaurantActifRequiredMixin, TemplateView):
         # Abonnement (statut, jours restants, progression)
         abonnement = getattr(self.restaurant, "abonnement", None)
         if abonnement:
-            duree_totale = 365 if abonnement.type_abonnement == abonnement.TypeAbonnement.ANNUEL else 30
+            duree_totale = abonnement.duree_totale_jours()
             jours_restants = max((abonnement.date_expiration - maintenant).days, 0)
             jours_ecoules = max(duree_totale - jours_restants, 0)
             context["abonnement"] = abonnement
@@ -1174,7 +1181,7 @@ class StatistiqueView(RestaurantActifRequiredMixin, TemplateView):
         abonnement = getattr(self.restaurant, "abonnement", None)
         context["abonnement"] = abonnement
         if abonnement:
-            duree_totale = 365 if abonnement.type_abonnement == abonnement.TypeAbonnement.ANNUEL else 30
+            duree_totale = abonnement.duree_totale_jours()
             jours_restants = max((abonnement.date_expiration - maintenant).days, 0)
             jours_ecoules = max(duree_totale - jours_restants, 0)
             context["abonnement_jours_restants"] = jours_restants
@@ -1368,25 +1375,25 @@ class NotificationView(RestaurantActifRequiredMixin, TemplateView):
             })
 
         abonnement = getattr(self.restaurant, "abonnement", None)
-        if abonnement:
-            if abonnement.date_expiration < maintenant:
+        if abonnement and abonnement.actif:
+            essai = abonnement.est_essai()
+            nom = "essai gratuit" if essai else "abonnement"
+            reste = abonnement.date_expiration - maintenant
+            if reste <= timedelta(0):
                 notifications.append({
-                    "type": "avertissement",
-                    "categorie": "abonnement",
-                    "titre": "Abonnement expiré",
-                    "texte": "Votre abonnement est expiré : l'accès admin sera désactivé.",
+                    "type": "avertissement", "categorie": "abonnement",
+                    "titre": "Essai gratuit terminé" if essai else "Abonnement expiré",
+                    "texte": f"Votre {nom} est terminé : l'accès au tableau de bord est suspendu. "
+                            "Choisissez une offre pour continuer.",
                     "date": abonnement.date_expiration,
                 })
-            elif abonnement.date_expiration < maintenant + timedelta(days=7):
+            elif reste <= timedelta(days=7):
                 notifications.append({
-                    "type": "avertissement",
-                    "categorie": "abonnement",
-                    "titre": "Abonnement expirant bientôt",
-                    "texte": (
-                        "Votre abonnement est valable jusqu'au "
-                        f"{timezone.localtime(abonnement.date_expiration).strftime('%d/%m/%Y')}. "
-                        "Renouvelez-le pour éviter toute interruption."
-                    ),
+                    "type": "avertissement", "categorie": "abonnement",
+                    "titre": f"Fin de l'{nom} proche" if essai else "Abonnement expirant bientôt",
+                    "texte": f"Votre {nom} se termine le "
+                            f"{timezone.localtime(abonnement.date_expiration):%d/%m/%Y}. "
+                            "Souscrivez pour éviter toute interruption.",
                     "date": abonnement.date_expiration,
                 })
 
@@ -1527,49 +1534,11 @@ class ProfilView(RestaurantActifRequiredMixin, TemplateView):
 
 # Grille tarifaire des 2 offres (section "Nos offres" du template) : accès
 # complet aux fonctionnalités dans les deux cas, seule la périodicité change.
-PRIX_ABONNEMENT = {
-    Abonnement.TypeAbonnement.MENSUEL: {"montant": 30000, "duree": timedelta(days=30)},
-    Abonnement.TypeAbonnement.ANNUEL: {"montant": 300000, "duree": timedelta(days=365)},
-}
+
 
 from django.db import transaction  # à ajouter aux imports
 
 
-def activer_abonnement_depuis_paiement(paiement, donnees_brutes=None):
-    """
-    Confirme un paiement d'abonnement : passe le Paiement à REUSSI et applique
-    l'offre payée (type, montant, dates, actif=True). Idempotent : sans effet
-    si le paiement est déjà REUSSI. À appeler depuis le webhook ET depuis la
-    resynchronisation de AbonnementView.
-    """
-    with transaction.atomic():
-        paiement = Paiement.objects.select_for_update().get(pk=paiement.pk)
-        if paiement.statut == Paiement.Statut.REUSSI:
-            return False
-
-        abonnement = paiement.abonnement
-        type_paye = (paiement.details or {}).get("type_abonnement") or abonnement.type_abonnement
-        infos = PRIX_ABONNEMENT[type_paye]
-        maintenant = timezone.now()
-
-        # Renouvellement anticipé : on prolonge à partir de l'échéance en cours
-        if abonnement.actif and abonnement.date_expiration > maintenant:
-            debut = abonnement.date_expiration
-        else:
-            debut = maintenant
-
-        abonnement.type_abonnement = type_paye
-        abonnement.montant = infos["montant"]
-        abonnement.date_debut = maintenant
-        abonnement.date_expiration = debut + infos["duree"]
-        abonnement.actif = True
-        abonnement.save()
-
-        paiement.statut = Paiement.Statut.REUSSI
-        if donnees_brutes is not None:
-            paiement.details = {**(paiement.details or {}), "fedapay": donnees_brutes}
-        paiement.save()  # date_paiement est posée par Paiement.save()
-        return True
 
 
 class AbonnementView(RestaurantActifRequiredMixin, TemplateView):
@@ -1622,17 +1591,52 @@ class AbonnementView(RestaurantActifRequiredMixin, TemplateView):
             if abonnement and abonnement.actif and not abonnement.est_expire()
             else None
         )
+        context["essai_disponible"] = self.restaurant.essai_disponible()
+        context["en_essai"] = bool(abonnement and abonnement.est_valide() and abonnement.est_essai())
+        context["duree_essai"] = DUREE_ESSAI_JOURS
         context["prix_mensuel"] = PRIX_ABONNEMENT[Abonnement.TypeAbonnement.MENSUEL]["montant"]
         context["prix_annuel"] = PRIX_ABONNEMENT[Abonnement.TypeAbonnement.ANNUEL]["montant"]
         return context
 
     def post(self, request, *args, **kwargs):
         type_choisi = request.POST.get("type_abonnement")
-        if type_choisi not in Abonnement.TypeAbonnement.values:
+        abonnement = getattr(self.restaurant, "abonnement", None)
+
+        # --- Essai gratuit : aucun paiement ---
+        if type_choisi == Abonnement.TypeAbonnement.ESSAI:
+            if not self.restaurant.essai_disponible():
+                messages.error(request, "L'essai gratuit n'est plus disponible pour ce restaurant.")
+                return redirect("front_admin:abonnement")
+            maintenant = timezone.now()
+            valeurs = {
+                "type_abonnement": Abonnement.TypeAbonnement.ESSAI,
+                "montant": 0,
+                "mode_paiement": "",
+                "date_debut": maintenant,
+                "date_expiration": maintenant + timedelta(days=DUREE_ESSAI_JOURS),
+                "actif": True,
+                "essai_utilise": True,
+                "dernier_rappel": "",
+            }
+            if abonnement is None:
+                Abonnement.objects.create(restaurant=self.restaurant, **valeurs)
+            else:
+                for champ, valeur in valeurs.items():
+                    setattr(abonnement, champ, valeur)
+                abonnement.save()
+            messages.success(request, f"Votre essai gratuit de {DUREE_ESSAI_JOURS} jours a commencé.")
+            return redirect("front_admin:tableau_de_bord")
+
+        # --- Abonnement payant ---
+        if type_choisi not in PRIX_ABONNEMENT:
             messages.error(request, "Offre invalide.")
             return redirect("front_admin:abonnement")
 
-        abonnement = getattr(self.restaurant, "abonnement", None)
+        if abonnement and abonnement.est_valide() and abonnement.type_abonnement == type_choisi:
+            messages.info(request, "Vous êtes déjà sur cette offre.")
+            return redirect("front_admin:abonnement")
+            
+
         if abonnement and abonnement.actif and abonnement.type_abonnement == type_choisi and not abonnement.est_expire():
             messages.info(request, "Vous êtes déjà sur cette offre.")
             return redirect("front_admin:abonnement")
@@ -1922,3 +1926,34 @@ class TransactionsFedapayView(RestaurantActifRequiredMixin, ListView):
         params.pop("page", None)
         context["querystring"] = params.urlencode()
         return context
+
+
+
+
+
+class NotificationsLiveView(RestaurantActifRequiredMixin, View):
+    """Appelé en boucle par le JS de base.html : compteur + nouvelles commandes."""
+
+    def get(self, request):
+        commandes = Commande.objects.filter(restaurant=self.restaurant)
+        en_attente = commandes.filter(statut=Commande.Statut.EN_ATTENTE)
+
+        dernier_id = commandes.order_by("-id").values_list("id", flat=True).first() or 0
+
+        nouvelles = []
+        depuis = request.GET.get("depuis")
+        if depuis is not None and depuis.isdigit():
+            nouvelles = list(
+                en_attente.filter(id__gt=int(depuis))
+                .order_by("id")
+                .values("id", "numero_commande", "table__numero")[:10]
+            )
+
+        return JsonResponse({
+            "en_attente": en_attente.count(),
+            "dernier_id": dernier_id,
+            "nouvelles": [
+                {"id": n["id"], "numero": n["numero_commande"], "table": n["table__numero"]}
+                for n in nouvelles
+            ],
+        })        

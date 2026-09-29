@@ -54,6 +54,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'backend.middleware.AbonnementRequisMiddleware',
+
 ]
 
 ROOT_URLCONF = 'restaurantqrcode.urls'
@@ -75,6 +77,7 @@ TEMPLATES = [
                 "backend.context_processors.maptiler_key",
                 "front_admin.utils.abonnement_restaurant",
                 "front_admin.utils.profil_utilisateur",
+                "backend.context_processors.alerte_abonnement",
 
 
 

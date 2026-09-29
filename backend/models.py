@@ -6,7 +6,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 
-
+DUREE_ESSAI_JOURS = 10
 # ---------------------------------------------------------------------------
 # Rôles et utilisateurs
 # ---------------------------------------------------------------------------
@@ -84,6 +84,20 @@ class Restaurant(models.Model):
     latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True)
     
+
+    def abonnement_est_actif(self):
+        abonnement = getattr(self, "abonnement", None)
+        return abonnement is not None and abonnement.est_valide()
+
+    def essai_disponible(self):
+        abonnement = getattr(self, "abonnement", None)
+        if abonnement is None:
+            return True
+        return (
+            not abonnement.essai_utilise
+            and not abonnement.est_valide()
+            and not abonnement.paiements.filter(statut=Paiement.Statut.REUSSI).exists()
+        )
 
     def a_une_localisation(self):
         return self.latitude is not None and self.longitude is not None
@@ -457,6 +471,7 @@ class LigneCommande(models.Model):
 
 class Abonnement(models.Model):
     class TypeAbonnement(models.TextChoices):
+        ESSAI = "ESSAI", "Essai gratuit"
         MENSUEL = "MENSUEL", "Mensuel"
         ANNUEL = "ANNUEL", "Annuel"
 
@@ -469,12 +484,26 @@ class Abonnement(models.Model):
     date_debut = models.DateTimeField()
     date_expiration = models.DateTimeField()
     actif = models.BooleanField(default=False)
-
+    dernier_rappel = models.CharField(max_length=10, blank=True, default="")
+    
     def __str__(self):
         return f"Abonnement {self.type_abonnement} - {self.restaurant}"
 
     def est_expire(self):
         return timezone.now() > self.date_expiration
+
+
+    essai_utilise = models.BooleanField(default=False)
+
+    def est_valide(self):
+        maintenant = timezone.now()
+        return self.actif and self.date_debut <= maintenant <= self.date_expiration
+
+    def est_essai(self):
+        return self.type_abonnement == self.TypeAbonnement.ESSAI
+
+    def duree_totale_jours(self):
+        return {"ESSAI": DUREE_ESSAI_JOURS, "MENSUEL": 30, "ANNUEL": 365}[self.type_abonnement]    
 
 
 class Paiement(models.Model):
@@ -554,3 +583,9 @@ class MessageContact(models.Model):
 
     def __str__(self):
         return f"Message de {self.nom} ({self.restaurant or 'Sans restaurant'})"
+
+
+
+
+
+

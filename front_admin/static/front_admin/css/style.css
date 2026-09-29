@@ -4100,3 +4100,39 @@ html { scroll-behavior: smooth; }
 .abonnement-page .table-footer { padding-top: 14px; border-top: 1px solid var(--p-line); margin-top: 8px; }
 .abonnement-page .page-btn { border-color: var(--p-line); color: var(--p-navy); border-radius: 8px; }
 .abonnement-page .page-btn.is-current { background: var(--p-primary); border-color: var(--p-primary); color: #FFFFFF; }
+
+
+/* ==========================================================================
+   34. Page Abonnement — carte « Essai gratuit »
+   ========================================================================== */
+
+.abo-trial {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  background: linear-gradient(120deg, #F3F7FF 0%, #F6F2FF 100%);
+  border: 1px solid #D6E4FF;
+  border-radius: 14px;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+}
+.abo-trial-icon {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--p-purple);
+  color: #FFFFFF;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.abo-trial-icon svg { width: 24px; height: 24px; }
+.abo-trial-info { flex: 1 1 260px; min-width: 200px; }
+.abo-trial-info h2 { margin: 0 0 4px; font-size: 1.15rem; color: var(--p-navy); }
+.abo-trial-info p { margin: 0; font-size: 0.85rem; color: var(--p-muted); max-width: 480px; }
+.abo-trial form { margin: 0; flex-shrink: 0; }
+
+
+.abo-alert{padding:.7rem 1rem;border-radius:8px;margin-bottom:1rem;font-weight:500}
+.abo-alert--bientot{background:#fff4e0;color:#8a5300}
+.abo-alert--expire{background:#fde8e8;color:#9b1c1c}
+.abo-alert a{margin-left:.5rem;font-weight:700;text-decoration:underline}

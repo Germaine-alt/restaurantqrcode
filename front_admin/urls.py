@@ -50,6 +50,7 @@ urlpatterns = [
     path("statistiques/", views.StatistiqueView.as_view(), name="statistiques"),
     path("statistiques/export/", views.StatistiqueExportView.as_view(), name="statistique_export"),
     path("notifications/", views.NotificationView.as_view(), name="notifications"),
+    path("notifications/live/", views.NotificationsLiveView.as_view(), name="notifications_live"),
     path("profil/", views.ProfilView.as_view(), name="profil"),
     path("abonnement/", views.AbonnementView.as_view(), name="abonnement"),
     path("abonnement/historique/", views.HistoriquePaiementView.as_view(), name="historique_paiement"),

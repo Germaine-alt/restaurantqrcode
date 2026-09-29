@@ -45,14 +45,23 @@
       </div>
       <div class="abo-current-info">
         <h2>{{ abonnement.get_type_abonnement_display }}</h2>
-        <p>Profitez de toutes les fonctionnalités pour gérer votre restaurant en toute simplicité.</p>
+        
+        
+<p>
+  {% if en_essai %}
+    Essai gratuit en cours : il vous reste {{ abonnement.date_expiration|timeuntil }}. Choisissez une offre ci-dessous pour continuer ensuite.
+  {% else %}
+    Profitez de toutes les fonctionnalités pour gérer votre restaurant en toute simplicité.
+  {% endif %}
+</p>      
+      
       </div>
       <div class="abo-current-date">
         <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" />
             <path d="M16 2v4M8 2v4M3 10h18" />
-          </svg> Prochaine échéance</span>
+          </svg>{% if en_essai %}Fin de l'essai{% else %}Prochaine échéance{% endif %}</span>
         <strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong>
 
 
@@ -67,6 +76,28 @@
   </div>
   {% endif %}
 
+
+  {% if essai_disponible %}
+<div class="abo-trial">
+  <div class="abo-trial-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+      stroke-linejoin="round">
+      <rect x="3" y="8" width="18" height="4" rx="1" />
+      <path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+      <path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5" />
+    </svg>
+  </div>
+  <div class="abo-trial-info">
+    <h2>Essayez MenuKlik gratuitement pendant {{ duree_essai }} jours</h2>
+    <p>Accès à toutes les fonctionnalités, sans paiement. À la fin de l'essai, choisissez une offre pour continuer.</p>
+  </div>
+  <form method="post" action="{% url 'front_admin:abonnement' %}">
+    {% csrf_token %}
+    <input type="hidden" name="type_abonnement" value="ESSAI">
+    <button type="submit" class="btn btn-primary">Commencer l'essai gratuit</button>
+  </form>
+</div>
+{% endif %}
   <h2 class="abo-section-title">Nos offres</h2>
   <div class="abo-offers">
 
@@ -181,7 +212,10 @@
         </div>
       </div>
       <div class="abo-pay-meta">
-        {% if plan_actuel %}
+        {% if en_essai %}
+        <div><span>Fin de l'essai</span><strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong></div>
+        <div><span>Montant</span><strong>Gratuit</strong></div>
+        {% elif plan_actuel %}
         <div><span>Prochain prélèvement</span><strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong></div>
         <div><span>Montant</span><strong>{{ abonnement.montant|floatformat:0 }} FCFA</strong></div>
         {% else %}

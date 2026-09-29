@@ -20,6 +20,8 @@ from .serializers import (
     PaiementWebhookSerializer,
     RestaurantFedaPayConfigSerializer,
 )
+from .abonnements import activer_abonnement_depuis_paiement
+
 
 def get_restaurant_admin(user):
     """
@@ -371,6 +373,19 @@ class PaiementWebhookAPIView(APIView):
             # rien à changer sur le Paiement pour cet événement.
             return Response({"detail": "ok"})
 
+        if paiement.abonnement_id:
+            if nouveau_statut == Paiement.Statut.REUSSI:
+                premiere_fois = activer_abonnement_depuis_paiement(paiement, request.data)
+                restaurant = paiement.abonnement.restaurant
+                if premiere_fois and not restaurant.peut_recevoir_paiements_en_ligne():
+                    _envoyer_invitation_configuration_fedapay(request, restaurant)
+            else:
+                paiement.statut = nouveau_statut
+                paiement.details = {**(paiement.details or {}), "fedapay": request.data}
+                paiement.save(update_fields=["statut", "details"])
+            return Response({"detail": "ok"})    
+
+
         paiement.statut = nouveau_statut
         paiement.details = request.data
         paiement.save(update_fields=["statut", "details"])
@@ -404,18 +419,6 @@ class PaiementWebhookAPIView(APIView):
             if champs_modifies:
                 commande.save(update_fields=champs_modifies)
 
-        if paiement.abonnement_id and paiement.statut == Paiement.Statut.REUSSI:
-            abonnement = paiement.abonnement
-            etait_deja_actif = abonnement.actif
-            abonnement.actif = True
-            if abonnement.date_expiration < timezone.now():
-                abonnement.date_debut = timezone.now()
-            abonnement.save()
-
-            if not etait_deja_actif and not abonnement.restaurant.peut_recevoir_paiements_en_ligne():
-                _envoyer_invitation_configuration_fedapay(request, abonnement.restaurant)
-
-        return Response({"detail": "ok"})
 
     def _secret_webhook_pour(self, paiement):
         """
