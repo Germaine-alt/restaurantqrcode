@@ -141,15 +141,40 @@ class CommandeCreateAPIView(APIView):
 
 
 
+def _verifier_paiement_en_attente(commande):
+    """Filet de sécurité si le webhook FedaPay est en retard ou perdu."""
+    paiement = getattr(commande, "paiement", None)
+    if not (paiement and paiement.statut == Paiement.Statut.EN_ATTENTE and paiement.reference_externe):
+        return
+    try:
+        data = fedapay_client.recuperer_transaction(
+            commande.restaurant.get_fedapay_cle_secrete(), paiement.reference_externe
+        )
+    except FedaPayError:
+        return
+    trx = data.get("v1/transaction") or data.get("transaction") or {}
+    statut = trx.get("status")
+    if statut in ("approved", "transferred"):
+        paiement.statut = Paiement.Statut.REUSSI
+    elif statut in ("declined", "canceled"):
+        paiement.statut = Paiement.Statut.ECHOUE
+    else:
+        return
+    paiement.save(update_fields=["statut"])
+
+
 class CommandeDetailAPIView(APIView):
-    """GET /commandes/suivi/<numero_commande>/ - suivi de statut côté client (aucune donnée sensible exposée)."""
+    """GET /commandes/suivi/<numero_commande>/ - suivi de statut côté client."""
     authentication_classes = []
     permission_classes = [AllowAny]
 
     def get(self, request, numero_commande):
-        commande = get_object_or_404(Commande, numero_commande=numero_commande)
+        commande = get_object_or_404(
+            Commande.objects.select_related("restaurant", "paiement"),
+            numero_commande=numero_commande,
+        )
+        _verifier_paiement_en_attente(commande)
         return Response(CommandeSerializer(commande).data)
-
 
 class CommandesAdminListAPIView(APIView):
     """GET /admin/commandes/ - tableau de bord temps réel, isolé par restaurant de l'admin connecté."""
@@ -157,7 +182,7 @@ class CommandesAdminListAPIView(APIView):
 
     def get(self, request):
         restaurant = get_restaurant_admin(request.user)
-        commandes = Commande.objects.filter(restaurant=restaurant).prefetch_related("lignes")
+        commandes = Commande.objects.visibles_restaurant().filter(restaurant=restaurant).prefetch_related("lignes")
         return Response(CommandeSerializer(commandes, many=True).data)
 
 
@@ -418,7 +443,7 @@ class PaiementWebhookAPIView(APIView):
                 champs_modifies.append("telephone_client")
             if champs_modifies:
                 commande.save(update_fields=champs_modifies)
-
+        return Response({"detail":"ok"})
 
     def _secret_webhook_pour(self, paiement):
         """

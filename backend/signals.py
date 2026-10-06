@@ -50,7 +50,8 @@ def notifier_activation_restaurant(sender, instance, **kwargs):
 
 def get_commande_pour_ticket(**filtres):
     return get_object_or_404(
-        Commande.objects.select_related("restaurant", "table", "paiement")
-                        .prefetch_related("lignes__produit"),
+        Commande.objects.visibles_restaurant()
+        .select_related("restaurant", "table", "paiement")
+        .prefetch_related("lignes__produit"),
         **filtres,
     )

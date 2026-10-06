@@ -1,13 +1,23 @@
-{% load static %}<!DOCTYPE html>
-<html lang="fr">
+{% load static i18n %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% block title %}Tableau de bord — MenuKlik{% endblock %}</title>
+<title>{% block title %}{% trans "Tableau de bord" %} — MenuKlik{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'front_admin/css/style.css' %}">
+<script>
+  (function () {
+    var t = "light";
+    try {
+      t = localStorage.getItem("theme") || "light";
+    } catch (e) {}
+    document.documentElement.setAttribute("data-theme", t);
+  })();
+</script>
+
 </head>
 <body>
 <script>
@@ -26,36 +36,36 @@
   <div class="sidebar-top">
     <a class="logo" href="{% url 'front_admin:tableau_de_bord' %}">Menu<span>Klik</span></a>
     <span class="logo-mark" aria-hidden="true">M</span>
-    
+
   </div>
-  <div class="restaurant-name nav-label">{{ restaurant.nom|default:"Votre restaurant" }}</div>
+  <div class="restaurant-name nav-label">{{ restaurant.nom|default:_("Votre restaurant") }}</div>
 
   <nav>
-    <a href="{% url 'front_admin:tableau_de_bord' %}" class="{% block nav_dashboard %}{% endblock %}" title="Tableau de bord">
+    <a href="{% url 'front_admin:tableau_de_bord' %}" class="{% block nav_dashboard %}{% endblock %}" title="{% trans 'Tableau de bord' %}">
       <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>
       </svg>
-      <span class="nav-label">Tableau de bord</span>
+      <span class="nav-label">{% trans "Tableau de bord" %}</span>
     </a>
 
-    <a href="{% url 'front_admin:commandes' %}" class="{% block nav_commandes %}{% endblock %}" title="Commandes">
+    <a href="{% url 'front_admin:commandes' %}" class="{% block nav_commandes %}{% endblock %}" title="{% trans 'Commandes' %}">
       <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/>
       </svg>
-      <span class="nav-label">Commandes</span>
+      <span class="nav-label">{% trans "Commandes" %}</span>
        <span class="badge-count" data-live-badge {% if not nombre_en_attente %}hidden{% endif %}>{{ nombre_en_attente }}</span>
 
     </a>
 
     <div class="dash-menu">
       <input type="checkbox" id="dash-menu-toggle" class="dash-menu-toggle" {% block menu_open %}{% endblock %}>
-      <label for="dash-menu-toggle" class="dash-menu-summary" title="Menu">
+      <label for="dash-menu-toggle" class="dash-menu-summary" title="{% trans 'Menu' %}">
         <span class="dash-menu-label">
           <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M7 2v7a2 2 0 002 2 2 2 0 002-2V2"/><path d="M9 11v11"/>
             <path d="M17 2c-1.7 0-3 1.7-3 4.5S15.3 10 17 10v11"/>
           </svg>
-          <span class="nav-label">Menu</span>
+          <span class="nav-label">{% trans "Menu" %}</span>
         </span>
         <svg class="dash-menu-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
       </label>
@@ -65,18 +75,18 @@
             <path d="M20.59 13.41L11 3.83A2 2 0 009.59 3.24L4 3a1 1 0 00-1 1l.24 5.59a2 2 0 00.59 1.41l9.58 9.58a2 2 0 002.83 0l4.35-4.35a2 2 0 000-2.82z"/>
             <circle cx="7.5" cy="7.5" r="1.4" fill="currentColor" stroke="none"/>
           </svg>
-          Catégories
+          {% trans "Catégories" %}
         </a>
         <a href="{% url 'front_admin:produits' %}" class="{% block nav_produits %}{% endblock %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M6 8h12l-1 13H7L6 8z"/><path d="M9 8V6a3 3 0 016 0v2"/>
           </svg>
-          Produits
+          {% trans "Produits" %}
         </a>
       </div>
     </div>
 
-    <a href="{% url 'front_admin:tables_qrcode' %}" class="{% block nav_tables %}{% endblock %}" title="Tables & QR codes">
+    <a href="{% url 'front_admin:tables_qrcode' %}" class="{% block nav_tables %}{% endblock %}" title="{% trans 'Tables & QR codes' %}">
       <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="3" width="7" height="7" rx="1"/>
         <rect x="14" y="3" width="7" height="7" rx="1"/>
@@ -86,71 +96,71 @@
         <rect x="14.5" y="18.5" width="2.5" height="2.5" rx="0.5"/>
         <rect x="18.5" y="18.5" width="2.5" height="2.5" rx="0.5"/>
       </svg>
-      <span class="nav-label">Tables &amp; QR codes</span>
+      <span class="nav-label">{% trans "Tables & QR codes" %}</span>
     </a>
 
-    <a href="{% url 'front_admin:statistiques' %}" class="{% block nav_statistiques %}{% endblock %}" title="Statistiques">
+    <a href="{% url 'front_admin:statistiques' %}" class="{% block nav_statistiques %}{% endblock %}" title="{% trans 'Statistiques' %}">
       <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
       </svg>
-      <span class="nav-label">Statistiques</span>
+      <span class="nav-label">{% trans "Statistiques" %}</span>
     </a>
 
-    <a href="{% url 'front_admin:restaurant' %}" class="{% block nav_restaurant %}{% endblock %}" title="Paramètres du restaurant">
+    <a href="{% url 'front_admin:restaurant' %}" class="{% block nav_restaurant %}{% endblock %}" title="{% trans 'Paramètres du restaurant' %}">
       <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"/>
         <path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>
       </svg>
-      <span class="nav-label">Paramètres du restaurant</span>
+      <span class="nav-label">{% trans "Paramètres du restaurant" %}</span>
     </a>
 
 
-    <a href="{% url 'front_admin:paiement_en_ligne' %}" class="{% block nav_paiement_en_ligne %}{% endblock %}" title="Paiement en ligne">
+    <a href="{% url 'front_admin:paiement_en_ligne' %}" class="{% block nav_paiement_en_ligne %}{% endblock %}" title="{% trans 'Paiement en ligne' %}">
       <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <rect width="20" height="14" x="2" y="5" rx="2"/>
         <line x1="2" x2="22" y1="10" y2="10"/>
       </svg>
-      <span class="nav-label">Paiement en ligne</span>
+      <span class="nav-label">{% trans "Paiement en ligne" %}</span>
     </a>
 
-    <a href="{% url 'front_admin:profil' %}" class="{% block nav_profil %}{% endblock %}" title="Mon compte">
+    <a href="{% url 'front_admin:profil' %}" class="{% block nav_profil %}{% endblock %}" title="{% trans 'Mon compte' %}">
       <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>
       </svg>
-      <span class="nav-label">Mon compte</span>
+      <span class="nav-label">{% trans "Mon compte" %}</span>
     </a>
   </nav>
 
   <div class="sidebar-bottom">
-    <a href="{% url 'front_admin:abonnement' %}" class="sidebar-sub-card {% block nav_abonnement %}{% endblock %}" title="Abonnement Premium">
+    <a href="{% url 'front_admin:abonnement' %}" class="sidebar-sub-card {% block nav_abonnement %}{% endblock %}" title="{% trans 'Abonnement Premium' %}">
   <div class="sidebar-sub-card-top">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>
-    <span class="nav-label">Abonnement Premium</span>
+    <span class="nav-label">{% trans "Abonnement Premium" %}</span>
     {% if abonnement_actif %}
-      <span class="sidebar-sub-badge nav-label">Actif</span>
+      <span class="sidebar-sub-badge nav-label">{% trans "Actif" %}</span>
     {% else %}
-      <span class="sidebar-sub-badge is-inactive nav-label">Inactif</span>
+      <span class="sidebar-sub-badge is-inactive nav-label">{% trans "Inactif" %}</span>
     {% endif %}
   </div>
   <p class="nav-label">
-    {% if abonnement_actif %}Expire le {{ abonnement.date_expiration|date:"d/m/Y" }}{% else %}Aucun abonnement actif{% endif %}
+    {% if abonnement_actif %}{% blocktrans with date=abonnement.date_expiration|date:"SHORT_DATE_FORMAT" %}Expire le {{ date }}{% endblocktrans %}{% else %}{% trans "Aucun abonnement actif" %}{% endif %}
   </p>
 </a>
 
-    <a href="{% url 'front_admin:deconnexion' %}" class="logout-link" title="Déconnexion">
+    <a href="{% url 'front_admin:deconnexion' %}" class="logout-link" title="{% trans 'Déconnexion' %}">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-      <span class="nav-label">Déconnexion</span>
+      <span class="nav-label">{% trans "Déconnexion" %}</span>
     </a>
   </div>
 </aside>
-<label for="dash-toggle" class="sidebar-overlay" aria-label="Fermer le menu"></label>
+<label for="dash-toggle" class="sidebar-overlay" aria-label="{% trans 'Fermer le menu' %}"></label>
 
 
 <div class="app-main">
   <header class="topbar">
   <div class="topbar-left">
     <button type="button" class="dash-burger" id="sidebar-toggle"
-      aria-label="Réduire ou agrandir le menu">
+      aria-label="{% trans 'Réduire ou agrandir le menu' %}">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <line x1="4" y1="6" x2="20" y2="6"/>
@@ -162,17 +172,30 @@
   </div>
 
     <div class="topbar-actions">
-      <a class="icon-btn" href="{% url 'front_admin:notifications' %}" aria-label="Notifications">
+
+      <form action="{% url 'set_language' %}" method="post" class="lang-switch">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button type="submit" name="language" value="fr"
+                class="{% if LANGUAGE_CODE == 'fr' %}is-active{% endif %}">FR</button>
+        <button type="submit" name="language" value="en"
+                class="{% if LANGUAGE_CODE == 'en' %}is-active{% endif %}">EN</button>
+      </form>
+
+      <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="{% trans 'Changer de thème' %}">
+        <svg class="ico-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
+        <svg class="ico-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <a class="icon-btn" href="{% url 'front_admin:notifications' %}" aria-label="{% trans 'Notifications' %}">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
           <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
         </svg>
         <span class="badge-count" data-live-badge {% if not nombre_en_attente %}hidden{% endif %}>{{ nombre_en_attente }}</span>
-        <!-- {% if notifications_count %}<span class="badge-count">{{ notifications_count }}</span>{% endif %} -->
       </a>
 
       <details class="user-menu">
-        <summary class="user-chip" aria-label="Menu du compte">
+        <summary class="user-chip" aria-label="{% trans 'Menu du compte' %}">
 
           <span class="user-avatar" aria-hidden="true">
   {% if association.photo_profil %}
@@ -184,15 +207,15 @@
 
 
           <span class="user-text">
-            <strong>Admin Établissement</strong>
+            <strong>{% trans "Admin Établissement" %}</strong>
             <small>{{ restaurant.nom|default:"—" }}</small>
           </span>
           <svg class="user-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </summary>
         <div class="dropdown">
-          <a href="{% url 'front_admin:profil' %}">Profil</a>
-          <a href="{% url 'front_admin:deconnexion' %}">Se déconnecter</a>
-          <a href="{% url 'site_vitrine:accueil' %}">Site MenuKlik</a>
+          <a href="{% url 'front_admin:profil' %}">{% trans "Profil" %}</a>
+          <a href="{% url 'front_admin:deconnexion' %}">{% trans "Se déconnecter" %}</a>
+          <a href="{% url 'site_vitrine:accueil' %}">{% trans "Site MenuKlik" %}</a>
 
         </div>
       </details>
@@ -203,12 +226,17 @@
     {% if alerte_abonnement %}
   <div class="abo-alert abo-alert--{{ alerte_abonnement.niveau }}">
     {% if alerte_abonnement.niveau == "expire" %}
-      {% if alerte_abonnement.essai %}Votre essai gratuit est terminé.{% else %}Votre abonnement a expiré.{% endif %}
+      {% if alerte_abonnement.essai %}{% trans "Votre essai gratuit est terminé." %}{% else %}{% trans "Votre abonnement a expiré." %}{% endif %}
+    {% elif alerte_abonnement.jours == 0 %}
+      {% if alerte_abonnement.essai %}{% trans "Votre essai gratuit se termine aujourd'hui." %}{% else %}{% trans "Votre abonnement expire aujourd'hui." %}{% endif %}
     {% else %}
-      {% if alerte_abonnement.essai %}Votre essai gratuit se termine{% else %}Votre abonnement expire{% endif %}
-      {% if alerte_abonnement.jours == 0 %}aujourd'hui{% else %}dans {{ alerte_abonnement.jours }} jour{{ alerte_abonnement.jours|pluralize }}{% endif %}.
+      {% if alerte_abonnement.essai %}
+        {% blocktrans count n=alerte_abonnement.jours %}Votre essai gratuit se termine dans {{ n }} jour.{% plural %}Votre essai gratuit se termine dans {{ n }} jours.{% endblocktrans %}
+      {% else %}
+        {% blocktrans count n=alerte_abonnement.jours %}Votre abonnement expire dans {{ n }} jour.{% plural %}Votre abonnement expire dans {{ n }} jours.{% endblocktrans %}
+      {% endif %}
     {% endif %}
-    <a href="{% url 'front_admin:abonnement' %}">{% if alerte_abonnement.essai %}Choisir une offre{% else %}Renouveler{% endif %}</a>
+    <a href="{% url 'front_admin:abonnement' %}">{% if alerte_abonnement.essai %}{% trans "Choisir une offre" %}{% else %}{% trans "Renouveler" %}{% endif %}</a>
   </div>
 {% endif %}
     {% block content %}{% endblock %}
@@ -240,11 +268,6 @@
     if (e.key === "Escape") caseMobile.checked = false;
   });
 })();
-
-
-
-
-
 </script>
 {% include "front_admin/_toasts.html" %}
 
@@ -253,14 +276,50 @@
 (function () {
   var URL_LIVE = "{% url 'front_admin:notifications_live' %}";
   var INTERVALLE = 5000;
-  var CLE = "derniereCommandeVue";
 
-  function dernierVu() {
-    try { return localStorage.getItem(CLE); } catch (e) { return null; }
-  }
-  function memoriser(id) {
-    try { localStorage.setItem(CLE, String(id)); } catch (e) {}
-  }
+  // Textes traduits (injectés par Django)
+  {% trans "Nouvelle commande" as t_nouvelle_commande %}
+  {% trans "table" as t_table %}
+  var TXT_NOUVELLE_COMMANDE = "{{ t_nouvelle_commande|escapejs }}";
+  var TXT_TABLE = "{{ t_table|escapejs }}";
+
+  var CLE = "commandesVues";
+
+function lireVus() {
+  try {
+    var brut = localStorage.getItem(CLE);
+    return brut === null ? null : JSON.parse(brut);
+  } catch (e) { return null; }
+}
+function ecrireVus(ids) {
+  try { localStorage.setItem(CLE, JSON.stringify(ids)); } catch (e) {}
+}
+
+function verifier() {
+  if (document.hidden) return;
+  fetch(URL_LIVE, { credentials: "same-origin", headers: { "Accept": "application/json" } })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (data) {
+      if (!data) return;
+      majBadges(data.en_attente);
+
+      var ids = data.commandes.map(function (c) { return c.id; });
+      var vus = lireVus();               // null = premier chargement : on mémorise sans notifier
+      if (vus !== null) {
+        var nouvelles = data.commandes.filter(function (c) { return vus.indexOf(c.id) === -1; });
+        nouvelles.forEach(function (c) {
+          toast(TXT_NOUVELLE_COMMANDE + " " + c.numero + " (" + TXT_TABLE + " " + c.table + ")",
+                "{% url 'front_admin:commandes' %}");
+        });
+        if (nouvelles.length) {
+          bip();
+          document.dispatchEvent(new CustomEvent("commande:nouvelle", { detail: nouvelles }));
+        }
+      }
+      ecrireVus(ids);
+    })
+    .catch(function () {});
+}
 
   function majBadges(n) {
     document.querySelectorAll("[data-live-badge]").forEach(function (el) {
@@ -285,6 +344,18 @@
     setTimeout(function () { a.remove(); }, 8000);
   }
 
+
+  (function () {
+  var btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  btn.addEventListener("click", function () {
+    var suivant = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", suivant);
+    try { localStorage.setItem("theme", suivant); } catch (e) {}
+    document.dispatchEvent(new CustomEvent("theme:change", { detail: suivant }));
+  });
+})();
+
   function bip() {
     try {
       var ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -296,28 +367,7 @@
     } catch (e) {}
   }
 
-  function verifier() {
-    if (document.hidden) return;                      // onglet inactif : on économise
-    var depuis = dernierVu();
-    var url = URL_LIVE + (depuis !== null ? "?depuis=" + encodeURIComponent(depuis) : "");
-    fetch(url, { credentials: "same-origin", headers: { "Accept": "application/json" } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!data) return;
-        majBadges(data.en_attente);
-        data.nouvelles.forEach(function (c) {
-          toast("Nouvelle commande " + c.numero + " (table " + c.table + ")",
-                "{% url 'front_admin:commandes' %}");
-        });
-        if (data.nouvelles.length) {
-          bip();
-          // la page tableau de bord peut écouter cet événement pour rafraîchir ses colonnes
-          document.dispatchEvent(new CustomEvent("commande:nouvelle", { detail: data.nouvelles }));
-        }
-        memoriser(data.dernier_id);
-      })
-      .catch(function () {});
-  }
+  
 
   verifier();
   setInterval(verifier, INTERVALLE);

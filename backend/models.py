@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
-from django.db.models import Count, DecimalField, ExpressionWrapper, F, Sum
+from django.db.models import Count, DecimalField, ExpressionWrapper, F, Sum, Q
 
 
 DUREE_ESSAI_JOURS = 10
@@ -372,6 +372,12 @@ class ProduitHistorique(models.Model):
 # Commandes
 # ---------------------------------------------------------------------------
 
+class CommandeQuerySet(models.QuerySet):
+    def visibles_restaurant(self):
+        return self.filter(
+            Q(mode_paiement="TABLE") | Q(paiement__statut="REUSSI")
+        )
+
 class Commande(models.Model):
     class Statut(models.TextChoices):
         EN_ATTENTE = "EN_ATTENTE", "En attente"
@@ -409,6 +415,8 @@ class Commande(models.Model):
     date_commande = models.DateTimeField(auto_now_add=True)
     date_preparation = models.DateTimeField(null=True, blank=True, editable=False)
     date_service = models.DateTimeField(null=True, blank=True, editable=False)
+
+    objects = CommandeQuerySet.as_manager()
 
     class Meta:
         ordering = ["-date_commande"]
@@ -585,9 +593,3 @@ class MessageContact(models.Model):
 
     def __str__(self):
         return f"Message de {self.nom} ({self.restaurant or 'Sans restaurant'})"
-
-
-
-
-
-

@@ -10,6 +10,7 @@ urlpatterns = [
     path('api/', include("backend.urls")),
     path('front_admin/', include("front_admin.urls")),
     path('super_admin/', include("front_super_admin.urls")),
+    path("i18n/", include("django.conf.urls.i18n")),  # fournit la vue set_language
 
 ]
 

@@ -9,7 +9,13 @@
   <div class="page-head stats-head">
     <div class="page-head-title">
       <div class="page-icon stats-page-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M3 3v18h18" />
+          <rect x="7" y="12" width="3" height="6" />
+          <rect x="12" y="8" width="3" height="10" />
+          <rect x="17" y="5" width="3" height="13" />
+        </svg>
       </div>
       <div>
         <h1>Statistiques</h1>
@@ -18,7 +24,11 @@
     </div>
     <div class="page-head-actions stats-head-actions">
       <div class="stats-daterange">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <path d="M16 2v4M8 2v4M3 10h18" />
+        </svg>
         <span>Du {{ date_debut_periode|date:"d/m/Y" }} au {{ date_fin_periode|date:"d/m/Y" }}</span>
       </div>
       <div class="stats-period-toggle">
@@ -31,11 +41,16 @@
 
 
       <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}" class="btn btn-outline stats-export">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <path d="M7 10l5 5 5-5" />
+          <path d="M12 15V3" />
+        </svg>
         Exporter
       </a>
-    
-    
+
+
     </div>
   </div>
 
@@ -43,60 +58,91 @@
   <div class="stats-kpis">
     <div class="stats-kpi">
       <div class="stats-kpi-icon stats-kpi-icon--green">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="5" width="3" height="13"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M3 3v18h18" />
+          <rect x="7" y="12" width="3" height="6" />
+          <rect x="12" y="8" width="3" height="10" />
+          <rect x="17" y="5" width="3" height="13" />
+        </svg>
       </div>
       <span class="stats-kpi-label">Nombre de commandes</span>
       <strong class="stats-kpi-value">{{ commandes_nb }}</strong>
       {% if variation_commandes is not None %}
-        <span class="stats-kpi-trend {% if variation_commandes >= 0 %}is-up{% else %}is-down{% endif %}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">{% if variation_commandes >= 0 %}<path d="M12 19V5M5 12l7-7 7 7"/>{% else %}<path d="M12 5v14M5 12l7 7 7-7"/>{% endif %}</svg>
-          {{ variation_commandes }}%
-        </span>
+      <span class="stats-kpi-trend {% if variation_commandes >= 0 %}is-up{% else %}is-down{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+          stroke-linejoin="round">{% if variation_commandes >= 0 %}
+          <path d="M12 19V5M5 12l7-7 7 7" />{% else %}
+          <path d="M12 5v14M5 12l7 7 7-7" />{% endif %}
+        </svg>
+        {{ variation_commandes }}%
+      </span>
       {% endif %}
       <span class="stats-kpi-sub">par rapport à la période précédente</span>
     </div>
 
     <div class="stats-kpi">
       <div class="stats-kpi-icon stats-kpi-icon--purple">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <rect x="2" y="7" width="20" height="14" rx="2" />
+          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+        </svg>
       </div>
       <span class="stats-kpi-label">Chiffre d'affaires</span>
       <strong class="stats-kpi-value">{{ chiffre_affaires }} FCFA</strong>
       {% if variation_ca is not None %}
-        <span class="stats-kpi-trend {% if variation_ca >= 0 %}is-up{% else %}is-down{% endif %}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">{% if variation_ca >= 0 %}<path d="M12 19V5M5 12l7-7 7 7"/>{% else %}<path d="M12 5v14M5 12l7 7 7-7"/>{% endif %}</svg>
-          {{ variation_ca }}%
-        </span>
+      <span class="stats-kpi-trend {% if variation_ca >= 0 %}is-up{% else %}is-down{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+          stroke-linejoin="round">{% if variation_ca >= 0 %}
+          <path d="M12 19V5M5 12l7-7 7 7" />{% else %}
+          <path d="M12 5v14M5 12l7 7 7-7" />{% endif %}
+        </svg>
+        {{ variation_ca }}%
+      </span>
       {% endif %}
       <span class="stats-kpi-sub">par rapport à la période précédente</span>
     </div>
 
     <div class="stats-kpi">
       <div class="stats-kpi-icon stats-kpi-icon--orange">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8 12h8M12 8v8" />
+        </svg>
       </div>
       <span class="stats-kpi-label">Produit le plus vendu</span>
       {% if produit_vedette %}
-        <strong class="stats-kpi-value stats-kpi-value--text">{{ produit_vedette.produit__nom }}</strong>
-        <span class="stats-kpi-sub">{{ produit_vedette.total_quantite }} vendu(s)</span>
+      <strong class="stats-kpi-value stats-kpi-value--text">{{ produit_vedette.produit__nom }}</strong>
+      <span class="stats-kpi-sub">{{ produit_vedette.total_quantite }} vendu(s)</span>
       {% else %}
-        <strong class="stats-kpi-value stats-kpi-value--text">—</strong>
-        <span class="stats-kpi-sub">Pas encore de vente sur la période</span>
+      <strong class="stats-kpi-value stats-kpi-value--text">—</strong>
+      <span class="stats-kpi-sub">Pas encore de vente sur la période</span>
       {% endif %}
       <a href="{% url 'front_admin:produits' %}" class="stats-kpi-link">Voir détails →</a>
     </div>
 
     <div class="stats-kpi">
       <div class="stats-kpi-icon stats-kpi-icon--blue">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <circle cx="9" cy="21" r="1" />
+          <circle cx="20" cy="21" r="1" />
+          <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+        </svg>
       </div>
       <span class="stats-kpi-label">Panier moyen</span>
       <strong class="stats-kpi-value">{{ panier_moyen }} FCFA</strong>
       {% if variation_panier is not None %}
-        <span class="stats-kpi-trend {% if variation_panier >= 0 %}is-up{% else %}is-down{% endif %}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">{% if variation_panier >= 0 %}<path d="M12 19V5M5 12l7-7 7 7"/>{% else %}<path d="M12 5v14M5 12l7 7 7-7"/>{% endif %}</svg>
-          {{ variation_panier }}%
-        </span>
+      <span class="stats-kpi-trend {% if variation_panier >= 0 %}is-up{% else %}is-down{% endif %}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+          stroke-linejoin="round">{% if variation_panier >= 0 %}
+          <path d="M12 19V5M5 12l7-7 7 7" />{% else %}
+          <path d="M12 5v14M5 12l7 7 7-7" />{% endif %}
+        </svg>
+        {{ variation_panier }}%
+      </span>
       {% endif %}
       <span class="stats-kpi-sub">par rapport à la période précédente</span>
     </div>
@@ -107,8 +153,14 @@
     <div class="stats-panel">
       <div class="stats-panel-head">
         <h2>Évolution des commandes et du chiffre d'affaires</h2>
-        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=evolution" class="stats-panel-download">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=evolution"
+          class="stats-panel-download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="M7 10l5 5 5-5" />
+            <path d="M12 15V3" />
+          </svg>
         </a>
       </div>
       <div class="stats-legend">
@@ -148,7 +200,10 @@
       <div class="stats-panel-head">
         <h2>Top 5 produits vendus</h2>
         <button type="button" class="stats-panel-collapse">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="m18 15-6-6-6 6" />
+          </svg>
         </button>
       </div>
 
@@ -157,9 +212,9 @@
         <li>
           <span class="stats-top-rank">{{ forloop.counter }}</span>
           {% if p.produit.image %}
-            <img src="{{ p.produit.image.url }}" alt="" class="stats-top-thumb">
+          <img src="{{ p.produit.image.url }}" alt="" class="stats-top-thumb">
           {% else %}
-            <span class="stats-top-thumb stats-top-thumb--empty"></span>
+          <span class="stats-top-thumb stats-top-thumb--empty"></span>
           {% endif %}
           <span class="stats-top-info">
             <strong>{{ p.produit.nom }}</strong>
@@ -180,8 +235,14 @@
     <div class="stats-panel">
       <div class="stats-panel-head">
         <h2>Ventes par catégorie</h2>
-        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=categorie" class="stats-panel-download">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=categorie"
+          class="stats-panel-download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="M7 10l5 5 5-5" />
+            <path d="M12 15V3" />
+          </svg>
         </a>
       </div>
       <div class="stats-chart-wrap">
@@ -192,8 +253,14 @@
     <div class="stats-panel">
       <div class="stats-panel-head">
         <h2>Commandes par jour <small>(Semaine en cours)</small></h2>
-        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=semaine" class="stats-panel-download">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=semaine"
+          class="stats-panel-download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <path d="M7 10l5 5 5-5" />
+            <path d="M12 15V3" />
+          </svg>
         </a>
       </div>
       <div class="stats-chart-wrap">
@@ -207,24 +274,42 @@
       </div>
       <ul class="stats-ca-list">
         <li>
-          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg></span>
           <span class="stats-ca-label">Aujourd'hui</span>
           <strong>{{ ca_aujourd_hui }} FCFA</strong>
-          {% if variation_ca_jour is not None %}<span class="stats-ca-trend {% if variation_ca_jour >= 0 %}is-up{% else %}is-down{% endif %}">{{ variation_ca_jour }}%</span>{% endif %}
+          {% if variation_ca_jour is not None %}<span
+            class="stats-ca-trend {% if variation_ca_jour >= 0 %}is-up{% else %}is-down{% endif %}">{{ variation_ca_jour }}%</span>{% endif %}
         </li>
         <li>
-          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg></span>
           <span class="stats-ca-label">Cette semaine</span>
           <strong>{{ ca_semaine }} FCFA</strong>
-          {% if variation_ca_semaine is not None %}<span class="stats-ca-trend {% if variation_ca_semaine >= 0 %}is-up{% else %}is-down{% endif %}">{{ variation_ca_semaine }}%</span>{% endif %}
+          {% if variation_ca_semaine is not None %}<span
+            class="stats-ca-trend {% if variation_ca_semaine >= 0 %}is-up{% else %}is-down{% endif %}">{{ variation_ca_semaine }}%</span>{% endif %}
         </li>
         <li>
-          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg></span>
           <span class="stats-ca-label">Ce mois</span>
           <strong>{{ ca_mois }} FCFA</strong>
         </li>
         <li>
-          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg></span>
           <span class="stats-ca-label">Mois précédent</span>
           <strong>{{ ca_mois_passe }} FCFA</strong>
         </li>
@@ -242,7 +327,13 @@
       <table class="data-table stats-table">
         <thead>
           <tr>
-            <th>N° Commande</th><th>Table</th><th>Client</th><th>Produits</th><th>Montant</th><th>Statut</th><th>Heure</th>
+            <th>N° Commande</th>
+            <th>Table</th>
+            <th>Client</th>
+            <th>Produits</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th>Heure</th>
           </tr>
         </thead>
         <tbody>
@@ -257,34 +348,42 @@
             <td class="nowrap">{{ c.date_commande|date:"H:i" }}</td>
           </tr>
           {% empty %}
-          <tr class="empty-row"><td colspan="7">Aucune commande pour l'instant.</td></tr>
+          <tr class="empty-row">
+            <td colspan="7">Aucune commande pour l'instant.</td>
+          </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
 
     <div class="stats-panel stats-panel--sub">
-      <div class="stats-panel-head"><h2>Statut de votre abonnement</h2>
+      <div class="stats-panel-head">
+        <h2>Statut de votre abonnement</h2>
         {% if abonnement and abonnement.actif %}<span class="rp-badge rp-badge-active">Actif</span>{% endif %}
       </div>
       {% if abonnement %}
-        <div class="stats-sub-body">
-          <div class="stats-sub-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-          </div>
-          <div>
-            <p class="stats-sub-line">Formule : <strong>{{ abonnement.get_type_abonnement_display }}</strong></p>
-            <p class="stats-sub-line">Date d'expiration : <strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong></p>
-          </div>
+      <div class="stats-sub-body">
+        <div class="stats-sub-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
         </div>
-        <div class="stats-sub-progress">
-          <div class="stats-sub-progress-bar" style="width: {{ abonnement_progression }}%;"></div>
+        <div>
+          <p class="stats-sub-line">Formule : <strong>{{ abonnement.get_type_abonnement_display }}</strong></p>
+          <p class="stats-sub-line">Date d'expiration : <strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong>
+          </p>
         </div>
-        <p class="stats-sub-days">{{ abonnement_jours_restants }} jour{{ abonnement_jours_restants|pluralize }} restant{{ abonnement_jours_restants|pluralize }}</p>
-        <a href="{% url 'front_admin:abonnement' %}" class="btn btn-primary btn-block">Voir les détails</a>
+      </div>
+      <div class="stats-sub-progress">
+        <div class="stats-sub-progress-bar" style="width: {{ abonnement_progression }}%;"></div>
+      </div>
+      <p class="stats-sub-days">{{ abonnement_jours_restants }} jour{{ abonnement_jours_restants|pluralize }} restant{{ abonnement_jours_restants|pluralize }}</p>
+      <a href="{% url 'front_admin:abonnement' %}" class="btn btn-primary btn-block">Voir les détails</a>
       {% else %}
-        <p class="stats-sub-empty">Aucun abonnement enregistré pour l'instant — vous êtes sur l'offre découverte.</p>
-        <a href="{% url 'front_admin:abonnement' %}" class="btn btn-primary btn-block">Choisir une offre</a>
+      <p class="stats-sub-empty">Aucun abonnement enregistré pour l'instant — vous êtes sur l'offre découverte.</p>
+      <a href="{% url 'front_admin:abonnement' %}" class="btn btn-primary btn-block">Choisir une offre</a>
       {% endif %}
     </div>
   </div>
@@ -295,45 +394,47 @@
 {{ semaine_labels|json_script:"data-semaine-labels" }}
 {{ semaine_valeurs|json_script:"data-semaine-valeurs" }}
 <script>
-document.addEventListener("DOMContentLoaded", function () {
-  const css = getComputedStyle(document.documentElement);
-  const primary = css.getPropertyValue("--p-primary").trim();
-  const green = css.getPropertyValue("--p-green").trim();
-  const orange = "#F97316";
-  const purple = css.getPropertyValue("--p-purple").trim();
-  const red = css.getPropertyValue("--p-red").trim();
-  const muted = css.getPropertyValue("--p-muted").trim();
-  const line = css.getPropertyValue("--p-line").trim();
+  document.addEventListener("DOMContentLoaded", function () {
+    const css = getComputedStyle(document.documentElement);
+    const primary = css.getPropertyValue("--p-primary").trim();
+    const green = css.getPropertyValue("--p-green").trim();
+    const orange = "#F97316";
+    const purple = css.getPropertyValue("--p-purple").trim();
+    const red = css.getPropertyValue("--p-red").trim();
+    const muted = css.getPropertyValue("--p-muted").trim();
+    const line = css.getPropertyValue("--p-line").trim();
+    const couleurGrille = () => getComputedStyle(document.documentElement)
+      .getPropertyValue("--p-line").trim();
+    const axeY = { border: { display: false }, grid: { color: couleurGrille, drawTicks: false } };
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.color = muted;
 
-  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
-  Chart.defaults.color = muted;
-
-  // Évolution commandes + CA
-  new Chart(document.getElementById("chartEvolution"), {
-    type: "bar",
-    data: {
-      labels: {{ evolution_labels|safe }},
-      datasets: [
-        {
-          type: "bar", label: "Commandes", data: {{ evolution_commandes|safe }},
-          backgroundColor: primary, borderRadius: 4, yAxisID: "y", order: 2,
+    // Évolution commandes + CA
+    new Chart(document.getElementById("chartEvolution"), {
+      type: "bar",
+      data: {
+        labels: {{ evolution_labels| safe }},
+    datasets: [
+    {
+      type: "bar", label: "Commandes", data: {{ evolution_commandes| safe }},
+    backgroundColor: primary, borderRadius: 4, yAxisID: "y", order: 2,
         },
-        {
-          type: "line", label: "Chiffre d'affaires", data: {{ evolution_ca|safe }},
-          borderColor: green, backgroundColor: "transparent", tension: 0.35,
-          pointRadius: 0, borderWidth: 2, yAxisID: "y1", order: 1,
+    {
+      type: "line", label: "Chiffre d'affaires", data: {{ evolution_ca| safe }},
+    borderColor: green, backgroundColor: "transparent", tension: 0.35,
+    pointRadius: 0, borderWidth: 2, yAxisID: "y1", order: 1,
         },
-      ],
+  ],
     },
     options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        x: { grid: { display: false } },
-        y: { position: "left", grid: { color: line }, title: { display: true, text: "Nombre de commandes" } },
-        y1: { position: "right", grid: { display: false }, title: { display: true, text: "Chiffre d'affaires (FCFA)" } },
-      },
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { display: false }, border: { display: false } },
+      y: { position: "left", ...axeY, title: { display: true, text: "Nombre de commandes" } },
+      y1: { position: "right", grid: { display: false }, border: { display: false }, title: { display: true, text: "Chiffre d'affaires (FCFA)" } },
     },
+  },
   });
 
   // Répartition par statut (donut)
@@ -341,16 +442,16 @@ document.addEventListener("DOMContentLoaded", function () {
     type: "doughnut",
     data: {
       labels: [{% for r in repartition_statuts %}"{{ r.label }}",{% endfor %}],
-      datasets: [{
-        data: [{% for r in repartition_statuts %}{{ r.n }},{% endfor %}],
-        backgroundColor: [orange, primary, green, purple],
-        borderWidth: 0,
+    datasets: [{
+      data: [{% for r in repartition_statuts %}{{ r.n }}, {% endfor %}],
+    backgroundColor: [orange, primary, green, purple],
+    borderWidth: 0,
       }],
     },
     options: {
-      responsive: true, maintainAspectRatio: false, cutout: "72%",
-      plugins: { legend: { display: false }, tooltip: { enabled: true } },
-    },
+    responsive: true, maintainAspectRatio: false, cutout: "72%",
+    plugins: { legend: { display: false }, tooltip: { enabled: true } },
+  },
   });
 
   // Ventes par catégorie
@@ -358,19 +459,32 @@ document.addEventListener("DOMContentLoaded", function () {
     type: "bar",
     data: {
       labels: [{% for c in ventes_categorie %}"{{ c.produit__categorie__nom|default:'Sans catégorie' }}",{% endfor %}],
-      datasets: [{
-        data: [{% for c in ventes_categorie %}{{ c.total }},{% endfor %}],
-        backgroundColor: [orange, primary, purple, green, red, muted],
-        borderRadius: 6, maxBarThickness: 56,
+    datasets: [{
+      data: [{% for c in ventes_categorie %}{{ c.total }}, {% endfor %}],
+    backgroundColor: [orange, primary, purple, green, red, muted],
+    borderRadius: 6, maxBarThickness: 56,
       }],
     },
     options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: { x: { grid: { display: false } }, y: { grid: { color: line } } },
-    },
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: { x: { grid: { display: false }, border: { display: false } }, y: axeY },
+
+  },
   });
 
+
+
+  function couleursTheme() {
+    var s = getComputedStyle(document.documentElement);
+    return { texte: s.getPropertyValue("--p-muted").trim(), grille: s.getPropertyValue("--p-line").trim() };
+  }
+  document.addEventListener("theme:change", function () {
+    var c = couleursTheme();
+    Chart.defaults.color = c.texte;
+    Chart.defaults.borderColor = c.grille;
+    Object.values(Chart.instances).forEach(function (g) { g.update(); });
+  });
   // Commandes par jour (semaine en cours)
   const semaineLabels = JSON.parse(document.getElementById("data-semaine-labels").textContent);
   const semaineValeurs = JSON.parse(document.getElementById("data-semaine-valeurs").textContent);
@@ -388,7 +502,8 @@ document.addEventListener("DOMContentLoaded", function () {
     options: {
       responsive: true, maintainAspectRatio: false,
       plugins: { legend: { display: false } },
-      scales: { x: { grid: { display: false } }, y: { grid: { color: line }, beginAtZero: true } },
+      scales: { x: { grid: { display: false }, border: { display: false } }, y: { ...axeY, beginAtZero: true } },
+
     },
   });
 

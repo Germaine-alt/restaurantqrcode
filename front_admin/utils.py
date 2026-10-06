@@ -12,19 +12,29 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
 from reportlab.pdfgen import canvas
 from backend.models import Commande, RestaurantUtilisateur, Abonnement,Restaurant
+from restaurantqrcode import settings
+from django.conf import settings
 
 
 def generer_qr_code(table, request):
-    """
-    Génère (ou régénère) l'image QR code d'une table à partir de son URL
-    publique (basée sur le token imprévisible, cf. RestaurantTable.token) et
-    l'enregistre directement sur le modèle.
-    """
-    url = request.build_absolute_uri(table.get_url_publique())
+    url = f"{settings.SITE_BASE_URL}{table.get_url_publique()}"
     image = qrcode.make(url)
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
     table.qr_code.save(f"table_{table.numero}.png", ContentFile(buffer.getvalue()), save=True)
+       
+
+# def generer_qr_code(table, request):
+#     """
+#     Génère (ou régénère) l'image QR code d'une table à partir de son URL
+#     publique (basée sur le token imprévisible, cf. RestaurantTable.token) et
+#     l'enregistre directement sur le modèle.
+#     """
+#     url = request.build_absolute_uri(table.get_url_publique())
+#     image = qrcode.make(url)
+#     buffer = io.BytesIO()
+#     image.save(buffer, format="PNG")
+#     table.qr_code.save(f"table_{table.numero}.png", ContentFile(buffer.getvalue()), save=True)
 
 
 def generer_pdf_qr_codes(restaurant, tables):

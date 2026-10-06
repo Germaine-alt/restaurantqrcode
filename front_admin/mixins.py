@@ -54,12 +54,15 @@ class RestaurantActifRequiredMixin(LoginRequiredMixin):
         context.setdefault("restaurant", self.restaurant)
         # requête légère (juste un count), affichée comme badge sur la cloche
         # de la topbar, sur toutes les pages du dashboard
-        context.setdefault(
-            "notifications_count",
-            Commande.objects.filter(
-                restaurant=self.restaurant, statut=Commande.Statut.EN_ATTENTE
-            ).count(),
+
+        # dans get_context_data
+        en_attente = (
+            Commande.objects.visibles_restaurant()
+            .filter(restaurant=self.restaurant, statut=Commande.Statut.EN_ATTENTE)
+            .count()
         )
+        context.setdefault("nombre_en_attente", en_attente)
+        context.setdefault("notifications_count", en_attente)
         return context
 
 

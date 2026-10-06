@@ -1,0 +1,1319 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: MenuKlik\n"
+"Report-Msgid-Bugs-To: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+# ---- Sidebar ----
+msgid "Tableau de bord"
+msgstr "Dashboard"
+
+msgid "Commandes"
+msgstr "Orders"
+
+msgid "Menu"
+msgstr "Menu"
+
+msgid "Catégories"
+msgstr "Categories"
+
+msgid "Produits"
+msgstr "Products"
+
+msgid "Tables & QR codes"
+msgstr "Tables & QR codes"
+
+msgid "Statistiques"
+msgstr "Statistics"
+
+msgid "Paramètres du restaurant"
+msgstr "Restaurant settings"
+
+msgid "Paiement en ligne"
+msgstr "Online payment"
+
+msgid "Mon compte"
+msgstr "My account"
+
+msgid "Votre restaurant"
+msgstr "Your restaurant"
+
+msgid "Abonnement Premium"
+msgstr "Premium subscription"
+
+msgid "Actif"
+msgstr "Active"
+
+msgid "Inactif"
+msgstr "Inactive"
+
+msgid "Expire le %(date)s"
+msgstr "Expires on %(date)s"
+
+msgid "Aucun abonnement actif"
+msgstr "No active subscription"
+
+msgid "Déconnexion"
+msgstr "Log out"
+
+msgid "Fermer le menu"
+msgstr "Close menu"
+
+# ---- Topbar ----
+msgid "Réduire ou agrandir le menu"
+msgstr "Collapse or expand the menu"
+
+msgid "Changer de thème"
+msgstr "Switch theme"
+
+msgid "Notifications"
+msgstr "Notifications"
+
+msgid "Menu du compte"
+msgstr "Account menu"
+
+msgid "Admin Établissement"
+msgstr "Establishment Admin"
+
+msgid "Profil"
+msgstr "Profile"
+
+msgid "Se déconnecter"
+msgstr "Log out"
+
+msgid "Site MenuKlik"
+msgstr "MenuKlik website"
+
+# ---- Alerte abonnement ----
+msgid "Votre essai gratuit est terminé."
+msgstr "Your free trial has ended."
+
+msgid "Votre abonnement a expiré."
+msgstr "Your subscription has expired."
+
+msgid "Votre essai gratuit se termine aujourd'hui."
+msgstr "Your free trial ends today."
+
+msgid "Votre abonnement expire aujourd'hui."
+msgstr "Your subscription expires today."
+
+msgid "Votre essai gratuit se termine dans %(n)s jour."
+msgid_plural "Votre essai gratuit se termine dans %(n)s jours."
+msgstr[0] "Your free trial ends in %(n)s day."
+msgstr[1] "Your free trial ends in %(n)s days."
+
+msgid "Votre abonnement expire dans %(n)s jour."
+msgid_plural "Votre abonnement expire dans %(n)s jours."
+msgstr[0] "Your subscription expires in %(n)s day."
+msgstr[1] "Your subscription expires in %(n)s days."
+
+msgid "Choisir une offre"
+msgstr "Choose a plan"
+
+msgid "Renouveler"
+msgstr "Renew"
+
+# ---- JavaScript (toast nouvelle commande) ----
+msgid "Nouvelle commande"
+msgstr "New order"
+
+msgid "table"
+msgstr "table"
+
+# ---- Messages des vues ----
+msgid "Catégorie ajoutée avec succès."
+msgstr "Category added successfully."
+
+msgid "Commande %(numero)s : statut mis à jour."
+msgstr "Order %(numero)s: status updated."
+
+# ---- Page Tableau de bord : en-tête et cartes de synthèse ----
+msgid "Suivez vos commandes et la performance de votre restaurant"
+msgstr "Track your orders and your restaurant's performance"
+
+msgid "Commandes aujourd'hui"
+msgstr "Orders today"
+
+msgid "par rapport à hier"
+msgstr "compared to yesterday"
+
+msgid "En attente"
+msgstr "Pending"
+
+msgid "dont %(n)s depuis plus de 10 min"
+msgstr "%(n)s for more than 10 min"
+
+msgid "Total catégories"
+msgstr "Total categories"
+
+msgid "Total produits"
+msgstr "Total products"
+
+msgid "dont %(n)s indisponible"
+msgid_plural "dont %(n)s indisponibles"
+msgstr[0] "including %(n)s unavailable"
+msgstr[1] "including %(n)s unavailable"
+
+msgid "Chiffre d'affaires aujourd'hui"
+msgstr "Revenue today"
+
+# ---- Page Tableau de bord : graphiques ----
+msgid "Évolution des commandes"
+msgstr "Orders trend"
+
+msgid "Période"
+msgstr "Period"
+
+msgid "Cette semaine"
+msgstr "This week"
+
+msgid "Semaine passée"
+msgstr "Last week"
+
+msgid "Ce mois-ci"
+msgstr "This month"
+
+msgid "Mois passé"
+msgstr "Last month"
+
+msgid "Produits les plus vendus"
+msgstr "Best-selling products"
+
+msgid "Autres"
+msgstr "Others"
+
+msgid "Aucune vente enregistrée pour l'instant."
+msgstr "No sales recorded yet."
+
+# ---- Page Tableau de bord : commandes récentes ----
+msgid "Commandes récentes"
+msgstr "Recent orders"
+
+msgid "Voir toutes les commandes →"
+msgstr "View all orders →"
+
+msgid "N° Commande"
+msgstr "Order no."
+
+msgid "Table"
+msgstr "Table"
+
+msgid "Table %(num)s"
+msgstr "Table %(num)s"
+
+msgid "Montant"
+msgstr "Amount"
+
+msgid "Statut"
+msgstr "Status"
+
+msgid "Heure"
+msgstr "Time"
+
+msgid "Action"
+msgstr "Action"
+
+msgid "Voir"
+msgstr "View"
+
+msgid "Plus d'actions"
+msgstr "More actions"
+
+msgid "Voir le détail"
+msgstr "View details"
+
+msgid "Aucune commande pour le moment."
+msgstr "No orders yet."
+
+# ---- Page Tableau de bord : raccourcis ----
+msgid "Gérer le menu"
+msgstr "Manage the menu"
+
+msgid "Ajouter, modifier ou désactiver des produits"
+msgstr "Add, edit or disable products"
+
+msgid "Générer les QR codes"
+msgstr "Generate QR codes"
+
+msgid "Télécharger les QR codes de vos tables"
+msgstr "Download your tables' QR codes"
+
+msgid "Voir les statistiques"
+msgstr "View statistics"
+
+msgid "Détails des ventes et performances"
+msgstr "Sales and performance details"
+
+msgid "Logo, infos, horaires, etc."
+msgstr "Logo, info, opening hours, etc."
+
+# ---- Page Commandes ----
+msgid "Suivez et gérez toutes les commandes de votre restaurant."
+msgstr "Track and manage all your restaurant's orders."
+
+msgid "Total commandes"
+msgstr "Total orders"
+
+msgid "toutes périodes"
+msgstr "all time"
+
+msgid "à traiter"
+msgstr "to process"
+
+msgid "En préparation"
+msgstr "In preparation"
+
+msgid "en cours"
+msgstr "in progress"
+
+msgid "Servies"
+msgstr "Served"
+
+msgid "prêtes à être payées"
+msgstr "ready to be paid"
+
+msgid "Payées"
+msgstr "Paid"
+
+msgid "encaissées"
+msgstr "collected"
+
+msgid "Tous les statuts"
+msgstr "All statuses"
+
+msgid "Toutes les tables"
+msgstr "All tables"
+
+msgid "Rechercher (n° commande, client, table...)"
+msgstr "Search (order no., customer, table...)"
+
+msgid "Rafraîchir"
+msgstr "Refresh"
+
+msgid "N° commande"
+msgstr "Order no."
+
+msgid "Client"
+msgstr "Customer"
+
+msgid "Actions"
+msgstr "Actions"
+
+msgid "+%(n)s autres"
+msgstr "+%(n)s more"
+
+msgid "Payée"
+msgstr "Paid"
+
+msgid "Aucune commande pour l'instant."
+msgstr "No orders yet."
+
+msgid "Affichage de %(start)s à %(end)s sur %(counter)s commande"
+msgid_plural "Affichage de %(start)s à %(end)s sur %(counter)s commandes"
+msgstr[0] "Showing %(start)s to %(end)s of %(counter)s order"
+msgstr[1] "Showing %(start)s to %(end)s of %(counter)s orders"
+
+msgid "Page précédente"
+msgstr "Previous page"
+
+msgid "Page suivante"
+msgstr "Next page"
+
+msgid "Non renseigné"
+msgstr "Not provided"
+
+msgid "Fermer"
+msgstr "Close"
+
+msgid "Commande %(numero)s"
+msgstr "Order %(numero)s"
+
+msgid "Produits (%(n)s)"
+msgstr "Products (%(n)s)"
+
+msgid "Montant total"
+msgstr "Total amount"
+
+msgid "Marquer en préparation"
+msgstr "Mark as in preparation"
+
+msgid "Marquer comme servie"
+msgstr "Mark as served"
+
+msgid "Encaisser"
+msgstr "Collect payment"
+
+msgid "Voir les détails"
+msgstr "View details"
+
+msgid "Sélectionnez une commande pour voir son détail."
+msgstr "Select an order to see its details."
+
+# ---- Page Détail d'une commande ----
+msgid "Détail de la commande"
+msgstr "Order details"
+
+msgid "Retour aux commandes"
+msgstr "Back to orders"
+
+msgid "Commande annulée"
+msgstr "Order cancelled"
+
+msgid "Cette commande a été annulée et n'est plus comptabilisée."
+msgstr "This order has been cancelled and is no longer counted."
+
+msgid "Servie"
+msgstr "Served"
+
+msgid "Produits commandés"
+msgstr "Ordered products"
+
+msgid "Produit"
+msgstr "Product"
+
+msgid "Quantité"
+msgstr "Quantity"
+
+msgid "Prix unitaire"
+msgstr "Unit price"
+
+msgid "Total"
+msgstr "Total"
+
+msgid "Résumé financier"
+msgstr "Financial summary"
+
+msgid "Sous-total"
+msgstr "Subtotal"
+
+msgid "Paiement reçu"
+msgstr "Payment received"
+
+msgid "Le paiement a été enregistré."
+msgstr "The payment has been recorded."
+
+msgid "Paiement en attente"
+msgstr "Payment pending"
+
+msgid "Le client n'a pas encore payé."
+msgstr "The customer has not paid yet."
+
+msgid "En attente de la confirmation du paiement mobile."
+msgstr "Waiting for mobile payment confirmation."
+
+msgid "Marquer comme payée"
+msgstr "Mark as paid"
+
+msgid "Historique de la commande"
+msgstr "Order history"
+
+msgid "Commande reçue"
+msgstr "Order received"
+
+msgid "La commande a été enregistrée."
+msgstr "The order has been recorded."
+
+msgid "En attente..."
+msgstr "Pending..."
+
+msgid "La cuisine a commencé la préparation."
+msgstr "The kitchen has started preparing it."
+
+msgid "La commande a été servie."
+msgstr "The order has been served."
+
+msgid "Imprimer"
+msgstr "Print"
+
+msgid "Voir le ticket"
+msgstr "View ticket"
+
+msgid "Commentaire"
+msgstr "Comment"
+
+msgid "Annuler la commande"
+msgstr "Cancel order"
+
+msgid "Informations de la commande"
+msgstr "Order information"
+
+msgid "Copier le numéro"
+msgstr "Copy number"
+
+msgid "Date et heure"
+msgstr "Date and time"
+
+msgid "à"
+msgstr "at"
+
+msgid "Mode de paiement"
+msgstr "Payment method"
+
+msgid "État du paiement"
+msgstr "Payment status"
+
+msgid "Non payée"
+msgstr "Unpaid"
+
+msgid "Heure de passage"
+msgstr "Order time"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "Le client n'a pas de compte sur la plateforme."
+msgstr "The customer does not have an account on the platform."
+
+msgid "Actions rapides"
+msgstr "Quick actions"
+
+msgid "Passer en préparation"
+msgstr "Start preparation"
+
+msgid "Numéro non renseigné"
+msgstr "Number not provided"
+
+msgid "Contacter le client"
+msgstr "Contact the customer"
+
+msgid "Commentaire sur la commande"
+msgstr "Comment on the order"
+
+msgid "Ajoutez une note pour %(numero)s (allergie, demande particulière, remarque de service...)."
+msgstr "Add a note for %(numero)s (allergy, special request, service remark...)."
+
+msgid "Votre commentaire..."
+msgstr "Your comment..."
+
+msgid "Pour le moment, le commentaire est conservé uniquement sur cet appareil."
+msgstr "For now, the comment is stored only on this device."
+
+msgid "Annuler"
+msgstr "Cancel"
+
+msgid "Enregistrer"
+msgstr "Save"
+
+msgid "Annuler la commande ?"
+msgstr "Cancel the order?"
+
+msgid "La commande <strong>%(numero)s</strong> sera marquée comme annulée. Cette action est définitive."
+msgstr "Order <strong>%(numero)s</strong> will be marked as cancelled. This action is permanent."
+
+msgid "Garder la commande"
+msgstr "Keep the order"
+
+msgid "Oui, annuler"
+msgstr "Yes, cancel"
+
+msgid "Numéro copié"
+msgstr "Number copied"
+
+msgid "Commentaire enregistré sur cet appareil"
+msgstr "Comment saved on this device"
+
+# ---- Page Catégories ----
+
+msgid "Gérez les catégories de votre menu. Ajoutez, modifiez ou désactivez une catégorie à tout moment."
+msgstr "Manage your menu categories. Add, edit or disable a category at any time."
+
+msgid "Rechercher une catégorie..."
+msgstr "Search for a category..."
+
+msgid "Ajouter une catégorie"
+msgstr "Add a category"
+
+msgid "Total des catégories"
+msgstr "Total categories"
+
+msgid "Catégories actives"
+msgstr "Active categories"
+
+msgid "Catégories désactivées"
+msgstr "Disabled categories"
+
+msgid "Image"
+msgstr "Image"
+
+msgid "Nom"
+msgstr "Name"
+
+msgid "Ordre"
+msgstr "Order"
+
+msgid "Active"
+msgstr "Active"
+
+msgid "Inactive"
+msgstr "Inactive"
+
+msgid "Ajouter un produit dans « %(nom)s »"
+msgstr "Add a product to “%(nom)s”"
+
+msgid "Modifier"
+msgstr "Edit"
+
+msgid "Supprimer"
+msgstr "Delete"
+
+msgid "Aucune catégorie ne correspond à cette recherche."
+msgstr "No category matches this search."
+
+msgid "Aucune catégorie pour l'instant. Cliquez sur « Ajouter une catégorie » pour commencer."
+msgstr "No categories yet. Click “Add a category” to get started."
+
+msgid "Modifier la catégorie"
+msgstr "Edit category"
+
+msgid "Modifiez les informations de « %(nom)s »."
+msgstr "Edit the details of “%(nom)s”."
+
+msgid "Glissez une image ici"
+msgstr "Drag an image here"
+
+msgid "ou cliquez pour sélectionner"
+msgstr "or click to select"
+
+msgid "PNG, JPG, JPEG (max 2 Mo)"
+msgstr "PNG, JPG, JPEG (max 2 MB)"
+
+msgid "Aperçu de la catégorie"
+msgstr "Category preview"
+
+msgid "Aperçu"
+msgstr "Preview"
+
+msgid "Nom de la catégorie"
+msgstr "Category name"
+
+msgid "Ordre d'affichage"
+msgstr "Display order"
+
+msgid "Plus le numéro est petit, plus la catégorie apparaît en premier."
+msgstr "The lower the number, the earlier the category appears."
+
+msgid "La catégorie sera visible dans le menu."
+msgstr "The category will be visible in the menu."
+
+msgid "Supprimer cette catégorie ?"
+msgstr "Delete this category?"
+
+msgid "« %(nom)s » sera définitivement retiré du menu. Cette action est irréversible."
+msgstr "“%(nom)s” will be permanently removed from the menu. This action cannot be undone."
+
+msgid "Ajouter un produit"
+msgstr "Add a product"
+
+msgid "Ce produit sera ajouté dans la catégorie « %(nom)s »."
+msgstr "This product will be added to the “%(nom)s” category."
+
+msgid "Aperçu du produit"
+msgstr "Product preview"
+
+msgid "Catégorie"
+msgstr "Category"
+
+msgid "Nom du produit"
+msgstr "Product name"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Plus le numéro est petit, plus le produit apparaît en premier."
+msgstr "The lower the number, the earlier the product appears."
+
+msgid "Prix (FCFA)"
+msgstr "Price (FCFA)"
+
+msgid "Prix promotionnel (FCFA)"
+msgstr "Promotional price (FCFA)"
+
+msgid "Période de promotion"
+msgstr "Promotion period"
+
+msgid "Début"
+msgstr "Start"
+
+msgid "Fin"
+msgstr "End"
+
+msgid "Disponible"
+msgstr "Available"
+
+msgid "Oui"
+msgstr "Yes"
+
+msgid "Le produit est visible dans le menu."
+msgstr "The product is visible in the menu."
+
+msgid "Remplissez les informations ci-dessous pour créer une nouvelle catégorie."
+msgstr "Fill in the information below to create a new category."
+
+msgid "Affichage de %(start)s à %(end)s sur %(counter)s catégorie"
+msgid_plural "Affichage de %(start)s à %(end)s sur %(counter)s catégories"
+msgstr[0] "Showing %(start)s to %(end)s of %(counter)s category"
+msgstr[1] "Showing %(start)s to %(end)s of %(counter)s categories"
+
+# ---- Page Produits ----
+
+msgid "Produits du menu"
+msgstr "Menu products"
+
+msgid "Gérez les produits de votre restaurant. Ajoutez, modifiez ou supprimez vos produits."
+msgstr "Manage your restaurant's products. Add, edit or delete your products."
+
+msgid "Filtres"
+msgstr "Filters"
+
+msgid "Créez d'abord au moins une catégorie avant d'ajouter un produit."
+msgstr "First create at least one category before adding a product."
+
+msgid "Aller aux catégories"
+msgstr "Go to categories"
+
+msgid "Toutes les catégories"
+msgstr "All categories"
+
+msgid "Disponibles"
+msgstr "Available"
+
+msgid "Indisponibles"
+msgstr "Unavailable"
+
+msgid "Rechercher un produit..."
+msgstr "Search for a product..."
+
+msgid "Total des produits"
+msgstr "Total products"
+
+msgid "Produits disponibles"
+msgstr "Available products"
+
+msgid "Produits indisponibles"
+msgstr "Unavailable products"
+
+msgid "Promotions actives"
+msgstr "Active promotions"
+
+msgid "Prix"
+msgstr "Price"
+
+msgid "Prix promo"
+msgstr "Promo price"
+
+msgid "Période promo"
+msgstr "Promo period"
+
+msgid "Non"
+msgstr "No"
+
+msgid "Détails"
+msgstr "Details"
+
+msgid "Aucun produit ne correspond à ces filtres."
+msgstr "No product matches these filters."
+
+msgid "Aucun produit pour l'instant. Cliquez sur « Ajouter un produit » pour commencer."
+msgstr "No products yet. Click “Add a product” to get started."
+
+msgid "Modifier le produit"
+msgstr "Edit product"
+
+msgid "Mettez à jour les informations de ce produit."
+msgstr "Update this product's information."
+
+msgid "Supprimer ce produit ?"
+msgstr "Delete this product?"
+
+msgid "Remplissez les informations ci-dessous pour ajouter un nouveau produit."
+msgstr "Fill in the information below to add a new product."
+
+msgid "Affichage de %(start)s à %(end)s sur %(counter)s produit"
+msgid_plural "Affichage de %(start)s à %(end)s sur %(counter)s produits"
+msgstr[0] "Showing %(start)s to %(end)s of %(counter)s product"
+msgstr[1] "Showing %(start)s to %(end)s of %(counter)s products"
+# ---- Page Détail d'un produit ----
+msgid "Détail du produit"
+msgstr "Product details"
+
+msgid "Retour à la liste des produits"
+msgstr "Back to products list"
+
+msgid "Agrandir"
+msgstr "Enlarge"
+
+msgid "Pas d'image"
+msgstr "No image"
+
+msgid "Cliquer pour changer la disponibilité"
+msgstr "Click to change availability"
+
+msgid "Indisponible"
+msgstr "Unavailable"
+
+msgid "En cours"
+msgstr "Ongoing"
+
+msgid "À venir"
+msgstr "Upcoming"
+
+msgid "Terminée"
+msgstr "Ended"
+
+msgid "Ingrédients principaux"
+msgstr "Main ingredients"
+
+msgid "Ex. Poulet, ail, oignon, tomate…"
+msgstr "E.g. Chicken, garlic, onion, tomato…"
+
+msgid "Détails supplémentaires"
+msgstr "Additional details"
+
+msgid "Créé le"
+msgstr "Created on"
+
+msgid "Dernière modification"
+msgstr "Last modified"
+
+msgid "Prix promotionnel"
+msgstr "Promotional price"
+
+msgid "Période promotion"
+msgstr "Promotion period"
+
+msgid "Galerie d'images"
+msgstr "Image gallery"
+
+msgid "Supprimer cette photo ?"
+msgstr "Delete this photo?"
+
+msgid "Ajouter"
+msgstr "Add"
+
+msgid "Informations tarifaires"
+msgstr "Pricing information"
+
+msgid "Prix de base"
+msgstr "Base price"
+
+msgid "Réduction"
+msgstr "Discount"
+
+msgid "Disponibilité"
+msgstr "Availability"
+
+msgid "Le produit est actuellement disponible à la vente."
+msgstr "The product is currently available for sale."
+
+msgid "Le produit n'est pas visible dans le menu pour le moment."
+msgstr "The product is not visible in the menu at the moment."
+
+msgid "Supprimer le produit"
+msgstr "Delete product"
+
+msgid "Voir dans le menu"
+msgstr "View in menu"
+
+msgid "Historique des modifications"
+msgstr "Change history"
+
+msgid "Voir tout l'historique (%(n)s)"
+msgstr "View full history (%(n)s)"
+
+msgid "Aucune modification enregistrée pour l'instant."
+msgstr "No changes recorded yet."
+
+msgid "Toutes les modifications enregistrées pour « %(nom)s »."
+msgstr "All recorded changes for “%(nom)s”."
+
+# ---- Page Tables & QR codes ----
+msgid "Gérez vos tables et accédez aux QR codes pour permettre à vos clients de consulter le menu digital."
+msgstr "Manage your tables and access the QR codes so your customers can view the digital menu."
+
+msgid "Télécharger tous les QR codes (PDF)"
+msgstr "Download all QR codes (PDF)"
+
+msgid "Ajouter des tables"
+msgstr "Add tables"
+
+msgid "Total des tables"
+msgstr "Total tables"
+
+msgid "Tables libres"
+msgstr "Free tables"
+
+msgid "QR codes générés"
+msgstr "QR codes generated"
+
+msgid "QR codes manquants"
+msgstr "Missing QR codes"
+
+msgid "Liste des tables"
+msgstr "Tables list"
+
+msgid "Rechercher une table"
+msgstr "Search for a table"
+
+msgid "Toutes"
+msgstr "All"
+
+msgid "Libres"
+msgstr "Free"
+
+msgid "Occupées"
+msgstr "Occupied"
+
+msgid "QR code table %(n)s"
+msgstr "QR code table %(n)s"
+
+msgid "Voir le QR code"
+msgstr "View QR code"
+
+msgid "Affichage de %(start)s à %(end)s sur %(counter)s table"
+msgid_plural "Affichage de %(start)s à %(end)s sur %(counter)s tables"
+msgstr[0] "Showing %(start)s to %(end)s of %(counter)s table"
+msgstr[1] "Showing %(start)s to %(end)s of %(counter)s tables"
+
+msgid "Pagination des tables"
+msgstr "Tables pagination"
+
+msgid "Aucune table pour l'instant."
+msgstr "No tables yet."
+
+msgid "QR code non généré"
+msgstr "QR code not generated"
+
+msgid "Scannez ce QR code pour accéder au menu"
+msgstr "Scan this QR code to access the menu"
+
+msgid "Détails de la table"
+msgstr "Table details"
+
+msgid "Numéro de table"
+msgstr "Table number"
+
+msgid "Télécharger le QR code"
+msgstr "Download QR code"
+
+msgid "Copier le lien du menu"
+msgstr "Copy menu link"
+
+msgid "Gérer les tables"
+msgstr "Manage tables"
+
+msgid "Le QR code permet à vos clients de consulter le menu digital directement depuis leur téléphone."
+msgstr "The QR code lets your customers view the digital menu directly from their phone."
+
+msgid "Lien copié !"
+msgstr "Link copied!"
+
+# ---- Modale nombre de tables ----
+msgid "Nombre de tables"
+msgstr "Number of tables"
+
+msgid "Indiquez le nombre total de tables de votre restaurant."
+msgstr "Enter the total number of tables in your restaurant."
+
+msgid "Nombre total de tables"
+msgstr "Total number of tables"
+
+msgid "Les nouvelles tables sont créées avec leur QR code. Pour en retirer, supprimez-les une à une."
+msgstr "New tables are created with their QR code. To remove some, delete them one by one."
+
+msgid "Mettre à jour"
+msgstr "Update"
+
+# ---- Statuts d'une table (modèle) ----
+msgid "Libre"
+msgstr "Free"
+
+msgid "Occupée"
+msgstr "Occupied"
+
+
+# ---- Modèles : rôles ----
+msgid "Super administrateur"
+msgstr "Super administrator"
+
+msgid "Administrateur restaurant"
+msgstr "Restaurant administrator"
+
+# ---- Modèles : restaurant ----
+msgid "Ex. « Cuisine africaine & européenne » - affiché sous le nom sur la fiche restaurant."
+msgstr "E.g. “African & European cuisine” - displayed under the name on the restaurant page."
+
+msgid "Court texte de présentation affiché sur la fiche restaurant vue par le client."
+msgstr "Short presentation text displayed on the restaurant page seen by the customer."
+
+# ---- Modèles : produit ----
+msgid "La catégorie doit appartenir au même restaurant que le produit."
+msgstr "The category must belong to the same restaurant as the product."
+
+msgid "Création"
+msgstr "Creation"
+
+msgid "Autre"
+msgstr "Other"
+
+msgid "Historique de produit"
+msgstr "Product history"
+
+msgid "Historiques de produit"
+msgstr "Product histories"
+
+# ---- Modèles : commandes ----
+msgid "Annulée"
+msgstr "Cancelled"
+
+msgid "Paiement mobile"
+msgstr "Mobile payment"
+
+msgid "Paiement à table"
+msgstr "Pay at the table"
+
+msgid "La table doit appartenir au même restaurant que la commande."
+msgstr "The table must belong to the same restaurant as the order."
+
+# ---- Modèles : abonnements et paiements ----
+msgid "Essai gratuit"
+msgstr "Free trial"
+
+msgid "Mensuel"
+msgstr "Monthly"
+
+msgid "Annuel"
+msgstr "Yearly"
+
+msgid "Réussi"
+msgstr "Successful"
+
+msgid "Échoué"
+msgstr "Failed"
+
+# ---- Modèles : messagerie ----
+msgid "Message de contact"
+msgstr "Contact message"
+
+msgid "Message de %(nom)s (%(restaurant)s)"
+msgstr "Message from %(nom)s (%(restaurant)s)"
+
+msgid "Sans restaurant"
+msgstr "No restaurant"
+
+
+# ---- Formulaires : validations ----
+msgid "Un prix promotionnel nécessite une date de début et une date de fin."
+msgstr "A promotional price requires a start date and an end date."
+
+msgid "La date de début de promotion doit être antérieure à la date de fin."
+msgstr "The promotion start date must be earlier than the end date."
+
+msgid "La date de début doit être antérieure à la date d'expiration."
+msgstr "The start date must be earlier than the expiration date."
+
+msgid "Ce nom d'utilisateur est déjà pris."
+msgstr "This username is already taken."
+
+# ---- Formulaires : libellés ----
+msgid "Clé secrète FedaPay (sk_live_... ou sk_sandbox_...)"
+msgstr "FedaPay secret key (sk_live_... or sk_sandbox_...)"
+
+msgid "Secret du endpoint webhook FedaPay (wh_...)"
+msgstr "FedaPay webhook endpoint secret (wh_...)"
+
+msgid "À créer dans le dashboard FedaPay du restaurant : Webhooks > New webhook, avec comme URL celle fournie par la plateforme."
+msgstr "To be created in the restaurant's FedaPay dashboard: Webhooks > New webhook, using the URL provided by the platform."
+
+msgid "Nom d'utilisateur"
+msgstr "Username"
+
+msgid "Nom du restaurant"
+msgstr "Restaurant name"
+
+msgid "Téléphone"
+msgstr "Phone"
+
+msgid "Adresse"
+msgstr "Address"
+
+
+# ---- Vues : commandes ----
+msgid "Impossible d'encaisser une commande annulée."
+msgstr "Cannot collect payment for a cancelled order."
+
+msgid "Seules les commandes en paiement à table s'encaissent manuellement ici."
+msgstr "Only pay-at-table orders can be collected manually here."
+
+msgid "Commande %(numero)s encaissée."
+msgstr "Order %(numero)s collected."
+
+msgid "Commande %(numero)s : déjà annulée."
+msgstr "Order %(numero)s: already cancelled."
+
+msgid "Une commande déjà servie ne peut plus être annulée."
+msgstr "An order that has already been served can no longer be cancelled."
+
+msgid "Cette commande est déjà payée : elle ne peut pas être annulée sans remboursement."
+msgstr "This order has already been paid: it cannot be cancelled without a refund."
+
+msgid "Commande %(numero)s annulée."
+msgstr "Order %(numero)s cancelled."
+
+msgid "Cette commande n'est pas en paiement mobile."
+msgstr "This order is not a mobile payment."
+
+msgid "Le paiement mobile ne peut être demandé qu'une fois la commande servie."
+msgstr "Mobile payment can only be requested once the order has been served."
+
+msgid "Cette commande est déjà payée."
+msgstr "This order has already been paid."
+
+msgid "Configurez d'abord votre compte FedaPay (Paiement en ligne) avant de demander un paiement mobile."
+msgstr "First configure your FedaPay account (Online payment) before requesting a mobile payment."
+
+msgid "Demande de paiement envoyée. Lien à partager avec le client : %(url)s"
+msgstr "Payment request sent. Link to share with the customer: %(url)s"
+
+# ---- Vues : catégories et produits ----
+msgid "Catégorie modifiée avec succès."
+msgstr "Category updated successfully."
+
+msgid "Catégorie supprimée avec succès."
+msgstr "Category deleted successfully."
+
+msgid "Créez d'abord une catégorie avant d'ajouter un produit."
+msgstr "First create a category before adding a product."
+
+msgid "Produit ajouté avec succès."
+msgstr "Product added successfully."
+
+msgid "Produit modifié avec succès."
+msgstr "Product updated successfully."
+
+msgid "Produit supprimé avec succès."
+msgstr "Product deleted successfully."
+
+msgid "« %(nom)s » est maintenant disponible."
+msgstr "“%(nom)s” is now available."
+
+msgid "« %(nom)s » est maintenant indisponible."
+msgstr "“%(nom)s” is now unavailable."
+
+msgid "Impossible d'ajouter cette image."
+msgstr "Unable to add this image."
+
+msgid "Photo supprimée."
+msgstr "Photo deleted."
+
+msgid "Image principale mise à jour."
+msgstr "Main image updated."
+
+# ---- Vues : historique produit (stocké en base, voir note) ----
+msgid "Produit créé"
+msgstr "Product created"
+
+msgid "Prix promotionnel mis à jour (%(prix).0f FCFA)"
+msgstr "Promotional price updated (%(prix).0f FCFA)"
+
+msgid "Prix promotionnel retiré"
+msgstr "Promotional price removed"
+
+msgid "Prix mis à jour (%(prix).0f FCFA)"
+msgstr "Price updated (%(prix).0f FCFA)"
+
+msgid "Statut changé : %(etat)s"
+msgstr "Status changed: %(etat)s"
+
+msgid "Informations du produit modifiées"
+msgstr "Product information updated"
+
+msgid "Image principale changée"
+msgstr "Main image changed"
+
+# ---- Vues : tables ----
+msgid "%(n)s table(s) ajoutée(s) avec leur QR code."
+msgstr "%(n)s table(s) added with their QR code."
+
+msgid "Pour réduire le nombre de tables, supprimez les tables existantes une à une (impossible si des commandes y sont déjà rattachées)."
+msgstr "To reduce the number of tables, delete existing tables one by one (not possible if orders are already linked to them)."
+
+msgid "Le nombre de tables est déjà à jour."
+msgstr "The number of tables is already up to date."
+
+# ---- Vues : restaurant ----
+msgid "Informations du restaurant mises à jour."
+msgstr "Restaurant information updated."
+
+# ---- Vues : statistiques (libellés) ----
+msgid "7 jours"
+msgstr "7 days"
+
+msgid "30 jours"
+msgstr "30 days"
+
+msgid "90 jours"
+msgstr "90 days"
+
+msgid "1 an"
+msgstr "1 year"
+
+msgid "Résumé"
+msgstr "Summary"
+
+msgid "Statistiques — %(nom)s"
+msgstr "Statistics — %(nom)s"
+
+msgid "Période : %(debut)s au %(fin)s"
+msgstr "Period: %(debut)s to %(fin)s"
+
+msgid "Indicateur"
+msgstr "Indicator"
+
+msgid "Valeur"
+msgstr "Value"
+
+msgid "Variation (%)"
+msgstr "Change (%)"
+
+msgid "Nombre de commandes"
+msgstr "Number of orders"
+
+msgid "Chiffre d'affaires (FCFA)"
+msgstr "Revenue (FCFA)"
+
+msgid "Panier moyen (FCFA)"
+msgstr "Average basket (FCFA)"
+
+msgid "Produit le plus vendu"
+msgstr "Best-selling product"
+
+msgid "Évolution"
+msgstr "Trend"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Répartition par statut"
+msgstr "Breakdown by status"
+
+msgid "Pourcentage"
+msgstr "Percentage"
+
+msgid "Ventes par catégorie"
+msgstr "Sales by category"
+
+msgid "Sans catégorie"
+msgstr "No category"
+
+msgid "Commandes par jour"
+msgstr "Orders per day"
+
+msgid "Jour"
+msgstr "Day"
+
+msgid "Top produits"
+msgstr "Top products"
+
+msgid "Rang"
+msgstr "Rank"
+
+msgid "Quantité vendue"
+msgstr "Quantity sold"
+
+msgid "Dernières commandes"
+msgstr "Latest orders"
+
+msgid "Montant (FCFA)"
+msgstr "Amount (FCFA)"
+
+msgid "Client anonyme"
+msgstr "Anonymous customer"
+
+# ---- Vues : notifications ----
+msgid "Nouvelle commande %(numero)s (table %(table)s)"
+msgstr "New order %(numero)s (table %(table)s)"
+
+msgid "Paiement reçu pour la commande %(numero)s (%(mode)s)"
+msgstr "Payment received for order %(numero)s (%(mode)s)"
+
+msgid "essai gratuit"
+msgstr "free trial"
+
+msgid "abonnement"
+msgstr "subscription"
+
+msgid "Essai gratuit terminé"
+msgstr "Free trial ended"
+
+msgid "Abonnement expiré"
+msgstr "Subscription expired"
+
+msgid "Votre %(nom)s est terminé : l'accès au tableau de bord est suspendu. Choisissez une offre pour continuer."
+msgstr "Your %(nom)s has ended: access to the dashboard is suspended. Choose a plan to continue."
+
+msgid "Fin de l'essai gratuit proche"
+msgstr "Free trial ending soon"
+
+msgid "Abonnement expirant bientôt"
+msgstr "Subscription expiring soon"
+
+msgid "Votre %(nom)s se termine le %(date)s. Souscrivez pour éviter toute interruption."
+msgstr "Your %(nom)s ends on %(date)s. Subscribe to avoid any interruption."
+
+msgid "Paiement en ligne non configuré"
+msgstr "Online payment not configured"
+
+msgid "Vos clients ne peuvent pas encore payer en Mobile Money : configurez votre compte FedaPay pour l'activer."
+msgstr "Your customers cannot pay with Mobile Money yet: configure your FedaPay account to enable it."
+
+# ---- Vues : profil ----
+msgid "Informations mises à jour."
+msgstr "Information updated."
+
+msgid "Mot de passe mis à jour."
+msgstr "Password updated."
+
+msgid "Photo de profil mise à jour."
+msgstr "Profile photo updated."
+
+msgid "Impossible d'utiliser cette image."
+msgstr "Unable to use this image."
+
+msgid "Photo supprimée : l'icône par défaut est rétablie."
+msgstr "Photo deleted: the default icon has been restored."
+
+msgid "Aucune adresse e-mail n'est associée à ce compte."
+msgstr "No email address is associated with this account."
+
+msgid "Un e-mail de réinitialisation a été envoyé à %(email)s."
+msgstr "A reset email has been sent to %(email)s."
+
+msgid "L'e-mail n'a pas pu être envoyé pour le moment."
+msgstr "The email could not be sent at the moment."
+
+# ---- Vues : abonnement ----
+msgid "L'essai gratuit n'est plus disponible pour ce restaurant."
+msgstr "The free trial is no longer available for this restaurant."
+
+msgid "Votre essai gratuit de %(jours)s jours a commencé."
+msgstr "Your %(jours)s-day free trial has started."
+
+msgid "Offre invalide."
+msgstr "Invalid plan."
+
+msgid "Vous êtes déjà sur cette offre."
+msgstr "You are already on this plan."
+
+msgid "Le paiement n'a pas pu être initié auprès de FedaPay : %(erreur)s"
+msgstr "The payment could not be initiated with FedaPay: %(erreur)s"
+
+# ---- Vues : paiement en ligne ----
+msgid "Configuration FedaPay enregistrée. Le paiement en ligne est activé."
+msgstr "FedaPay configuration saved. Online payment is enabled."
+
+msgid "Impossible d'enregistrer cette configuration : vérifiez les champs."
+msgstr "Unable to save this configuration: please check the fields."

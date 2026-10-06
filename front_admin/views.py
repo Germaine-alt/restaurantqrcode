@@ -163,7 +163,7 @@ class TableauDeBordView(RestaurantActifRequiredMixin, TemplateView):
         debut_hier = debut_jour - timedelta(days=1)
         debut_semaine = debut_jour - timedelta(days=debut_jour.weekday())
 
-        commandes = Commande.objects.filter(restaurant=self.restaurant).exclude(statut=Commande.Statut.ANNULEE)
+        commandes = Commande.objects.visibles_restaurant().filter(restaurant=self.restaurant).exclude(statut=Commande.Statut.ANNULEE)
         commandes_jour_qs = commandes.filter(date_commande__gte=debut_jour)
         commandes_hier_qs = commandes.filter(date_commande__gte=debut_hier, date_commande__lt=debut_jour)
 
@@ -216,17 +216,15 @@ class TableauDeBordView(RestaurantActifRequiredMixin, TemplateView):
         }
 
         # Top 5 des produits les plus vendus (toutes commandes du restaurant)
-        lignes_valides = (
-            LigneCommande.objects.filter(commande__restaurant=self.restaurant)
-            .exclude(commande__statut=Commande.Statut.ANNULEE)
-        )
+        # TableauDeBordView : une seule base pour les lignes
+        lignes_valides = LigneCommande.objects.filter(commande__in=commandes)  # `commandes` est déjà visible et non annulé
         top_produits_qs = (
-            LigneCommande.objects.filter(commande__restaurant=self.restaurant)
-            .values("produit__nom")
+            lignes_valides.values("produit__nom")
             .annotate(total_quantite=Sum("quantite"))
             .order_by("-total_quantite")[:5]
         )
-        
+        total_toutes_lignes = lignes_valides.aggregate(total=Sum("quantite"))["total"] or 0
+                
         top_produits = list(top_produits_qs)
         total_quantite_globale = sum(p["total_quantite"] for p in top_produits) or 0
         total_toutes_lignes = (
@@ -297,7 +295,7 @@ class CommandeHistoriqueView(RestaurantActifRequiredMixin, ListView):
 
     def get_queryset(self):
         queryset = (
-            Commande.objects.filter(restaurant=self.restaurant)
+            Commande.objects.visibles_restaurant().filter(restaurant=self.restaurant)
             .select_related("table", "paiement")
             .prefetch_related("lignes__produit")
             .order_by("-date_commande")
@@ -320,7 +318,7 @@ class CommandeHistoriqueView(RestaurantActifRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        toutes = Commande.objects.filter(restaurant=self.restaurant)
+        toutes = Commande.objects.visibles_restaurant().filter(restaurant=self.restaurant)
         context["statuts"] = Commande.Statut.choices
         context["statut_actif"] = self.request.GET.get("statut", "")
         context["table_active"] = self.request.GET.get("table", "")
@@ -425,7 +423,7 @@ class CommandeAnnulerView(RestaurantActifRequiredMixin, View):
 class CategorieListView(RestaurantActifRequiredMixin, ListView):
     template_name = "front_admin/categorie.html"
     context_object_name = "categories"
-    paginate_by = 6
+    paginate_by = 25
 
     def get_queryset(self):
         qs = Categorie.objects.filter(restaurant=self.restaurant).order_by("ordre")
@@ -521,7 +519,7 @@ class CategorieDeleteView(RestaurantActifRequiredMixin, DeleteView):
 class ProduitListView(RestaurantActifRequiredMixin, ListView):
     template_name = "front_admin/produit.html"
     context_object_name = "produits"
-    paginate_by = 6
+    paginate_by = 25
 
     # Une couleur de pastille par catégorie (répartie selon l'id de la catégorie)
     COULEURS_CATEGORIES = ["orange", "blue", "red", "green", "purple"]
@@ -999,8 +997,9 @@ class StatistiqueView(RestaurantActifRequiredMixin, TemplateView):
     JOURS_COURTS = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"]
 
     def _ca(self, debut, fin=None):
+        # StatistiqueView._ca
         qs = LigneCommande.objects.filter(
-            commande__restaurant=self.restaurant,
+            commande__in=Commande.objects.visibles_restaurant().filter(restaurant=self.restaurant),
             commande__date_commande__gte=debut,
         ).exclude(commande__statut=Commande.Statut.ANNULEE)
         if fin:
@@ -1039,7 +1038,7 @@ class StatistiqueView(RestaurantActifRequiredMixin, TemplateView):
             "date_fin_periode": aujourd_hui,
         })
 
-        commandes = Commande.objects.filter(restaurant=self.restaurant).exclude(statut=Commande.Statut.ANNULEE)
+        commandes = Commande.objects.visibles_restaurant().filter(restaurant=self.restaurant).exclude(statut=Commande.Statut.ANNULEE)
         cmd_periode_qs = commandes.filter(date_commande__gte=debut_periode)
         cmd_prec_qs = commandes.filter(date_commande__gte=debut_periode_prec, date_commande__lt=debut_periode)
 
@@ -1098,7 +1097,7 @@ class StatistiqueView(RestaurantActifRequiredMixin, TemplateView):
         })
 
         # --- Répartition par statut (donut) ---
-        cmd_toutes_periode = Commande.objects.filter(restaurant=self.restaurant, date_commande__gte=debut_periode)
+        cmd_toutes_periode = Commande.objects.visibles_restaurant().filter(restaurant=self.restaurant, date_commande__gte=debut_periode)
         rep = {r["statut"]: r["n"] for r in cmd_toutes_periode.values("statut").annotate(n=Count("id"))}
         total_rep = sum(rep.values()) or 1
         definitions = [
@@ -1352,21 +1351,31 @@ class NotificationView(RestaurantActifRequiredMixin, TemplateView):
         maintenant = timezone.now()
         notifications = []
 
-        commandes_attente = Commande.objects.filter(
-            restaurant=self.restaurant, statut=Commande.Statut.EN_ATTENTE
-        ).select_related("table").order_by("-date_commande")[:10]
+        commandes_attente = (
+            Commande.objects.visibles_restaurant()
+            .filter(restaurant=self.restaurant, statut=Commande.Statut.EN_ATTENTE)
+            .select_related("table", "paiement").order_by("-date_commande")[:10]
+        )
         for commande in commandes_attente:
+            if commande.mode_paiement == Commande.ModePaiement.MOBILE_MONEY:
+                date_notif = commande.paiement.date_paiement or commande.date_commande
+                suffixe = "déjà payée"
+            else:
+                date_notif = commande.date_commande
+                suffixe = "paiement à table"
             notifications.append({
-                "type": "info",
-                "categorie": "commande",
-                "titre": "Nouvelle commande",
-                "texte": f"Nouvelle commande {commande.numero_commande} (table {commande.table.numero})",
-                "date": commande.date_commande,
+                "type": "info", "categorie": "commande", "titre": "Nouvelle commande",
+                "texte": f"Nouvelle commande {commande.numero_commande} (table {commande.table.numero}), {suffixe}",
+                "date": date_notif,
             })
 
         paiements_reussis = Paiement.objects.filter(
-            commande__restaurant=self.restaurant, statut=Paiement.Statut.REUSSI
+            commande__restaurant=self.restaurant,
+            commande__mode_paiement=Commande.ModePaiement.TABLE,
+            statut=Paiement.Statut.REUSSI,
         ).select_related("commande").order_by("-date_creation")[:10]
+            
+      
         for paiement in paiements_reussis:
             mode = paiement.commande.get_mode_paiement_display() if paiement.commande else ""
             numero = paiement.commande.numero_commande if paiement.commande else ""
@@ -1937,40 +1946,25 @@ class TransactionsFedapayView(RestaurantActifRequiredMixin, ListView):
 
         params = self.request.GET.copy()
         params.pop("page", None)
+        params.pop("trx", None)   # ← à ajouter
         context["querystring"] = params.urlencode()
         return context
 
 
 
 
-
 class NotificationsLiveView(RestaurantActifRequiredMixin, View):
-    """Appelé en boucle par le JS de base.html : compteur + nouvelles commandes."""
-
     def get(self, request):
-        commandes = Commande.objects.filter(restaurant=self.restaurant)
-        en_attente = commandes.filter(statut=Commande.Statut.EN_ATTENTE)
-
-        dernier_id = commandes.order_by("-id").values_list("id", flat=True).first() or 0
-
-        nouvelles = []
-        depuis = request.GET.get("depuis")
-        if depuis is not None and depuis.isdigit():
-            nouvelles = list(
-                en_attente.filter(id__gt=int(depuis))
-                .order_by("id")
-                .values("id", "numero_commande", "table__numero")[:10]
-            )
-
+        visibles = Commande.objects.visibles_restaurant().filter(restaurant=self.restaurant)
+        en_attente = visibles.filter(statut=Commande.Statut.EN_ATTENTE)
         return JsonResponse({
             "en_attente": en_attente.count(),
-            "dernier_id": dernier_id,
-            "nouvelles": [
-                {"id": n["id"], "numero": n["numero_commande"], "table": n["table__numero"]}
-                for n in nouvelles
+            "commandes": [
+                {"id": c["id"], "numero": c["numero_commande"], "table": c["table__numero"]}
+                for c in en_attente.order_by("-id")
+                .values("id", "numero_commande", "table__numero")[:50]
             ],
-        })        
-
+        })
 
 
 class ReinitialisationConfirmationView(PasswordResetConfirmView):

@@ -13,6 +13,8 @@ https://docs.djangoproject.com/en/5.0/ref/settings/
 from pathlib import Path
 import os
 from dotenv import load_dotenv
+from django.utils.translation import gettext_lazy as _
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -21,6 +23,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Doit venir après la définition de BASE_DIR (utilisé pour localiser le .env).
 load_dotenv(BASE_DIR / ".env")
 
+LANGUAGE_CODE = "fr"
+LANGUAGES = [
+    ("fr", "Français"),
+    ("en", "English"),
+]
+USE_I18N = True
+LOCALE_PATHS = [BASE_DIR / "locale"]
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.0/howto/deployment/checklist/
@@ -39,6 +48,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.humanize',
+    'rest_framework',
     'client',
     'backend',
     'front_admin',
@@ -49,6 +59,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    "django.middleware.locale.LocaleMiddleware",
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
@@ -71,7 +82,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
-
+                "django.template.context_processors.i18n",
                 'front_super_admin.utils.notifications_super_admin',
                 "front_admin.utils.notifications_commandes",
                 "backend.context_processors.maptiler_key",
@@ -94,6 +105,7 @@ SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.getenv("DJANGO_DEBUG", "false").lower() == "true"
 
 ALLOWED_HOSTS = [h for h in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
+
 
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
@@ -132,7 +144,6 @@ AUTH_PASSWORD_VALIDATORS = [
 # Internationalization
 # https://docs.djangoproject.com/en/5.0/topics/i18n/
 
-LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
 
@@ -194,3 +205,9 @@ FEDAPAY_ENCRYPTION_KEY = os.environ["FEDAPAY_ENCRYPTION_KEY"]
 MAPTILER_API_KEY = os.environ.get("MAPTILER_API_KEY", "")
 SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 PASSWORD_RESET_TIMEOUT = 60 * 60  # validité du lien : 1 heure (défaut Django : 3 jours)
+
+
+
+SITE_BASE_URL = os.getenv("SITE_BASE_URL", "https://bolster-trustable-unsheathe.ngrok-free.dev")
+CSRF_TRUSTED_ORIGINS = ["https://bolster-trustable-unsheathe.ngrok-free.dev"]
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
