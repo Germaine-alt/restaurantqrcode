@@ -212,15 +212,8 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 
 
-
-
-
-
-
-
-
 SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "afriksms")  # "afriksms" ou "ikoddi"
 
-AFRIKSMS_CLIENT_ID = os.environ.get("AFRIKSMS_CLIENT_ID", "")
-AFRIKSMS_API_KEY = os.environ.get("AFRIKSMS_API_KEY", "")
+AFRIKSMS_CLIENT_ID = os.environ.get("AFRIKSMS_CLIENT_ID", "51648233")
+AFRIKSMS_API_KEY = os.environ.get("AFRIKSMS_API_KEY", "_czpetiQGR8R60mZ5rqKsv5JMznhbZEE")
 AFRIKSMS_SENDER_ID = os.environ.get("AFRIKSMS_SENDER_ID", "AFRIKSMS")  # 11 caractères max

@@ -15,6 +15,8 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import ensure_csrf_cookie
 
 from backend.signals import get_commande_pour_ticket
+from django.http import Http404
+from front_admin.mixins import RestaurantActifRequiredMixin
 
 
 class MenuView(View):
@@ -142,23 +144,14 @@ class RestaurantInfosView(View):
 
 
 
-class ApercuMenuView(View):
-    """
-    GET /menu/apercu/<restaurant_id>/ - vue réservée aux admins pour
-    prévisualiser le menu sans scanner de QR code. Récupère (ou crée) une
-    table "virtuelle" pour le restaurant, puis redirige vers l'URL client
-    normale avec son token, afin de réutiliser exactement le même rendu.
-    """
 
+class ApercuMenuView(RestaurantActifRequiredMixin, View):
     def get(self, request, restaurant_id):
-        restaurant = get_object_or_404(Restaurant, id=restaurant_id, actif=True)
+        if restaurant_id != self.restaurant.id:
+            raise Http404
         table, _ = RestaurantTable.objects.get_or_create(
-            restaurant=restaurant,
-            numero=0,
-            defaults={"token": uuid.uuid4()},
-        )
+            restaurant=self.restaurant, numero=0, defaults={"token": uuid.uuid4()})
         return redirect("client:menu", token=table.token)
-
 
 
 

@@ -1,4 +1,5 @@
 import logging
+import unicodedata
 
 import requests
 from django.conf import settings
@@ -10,6 +11,10 @@ logger = logging.getLogger(__name__)
 AFRIKSMS_URL = "https://api.afriksms.com/api/web/web_v1/outbounds"
 
 
+# ---------------------------------------------------------------------------
+# Utilitaires
+# ---------------------------------------------------------------------------
+
 def normaliser_numero(numero):
     """Chiffres uniquement, indicatif inclus, sans + ni 00 (format attendu par AfrikSMS et Ikoddi)."""
     chiffres = "".join(c for c in (numero or "") if c.isdigit())
@@ -17,6 +22,17 @@ def normaliser_numero(numero):
         chiffres = chiffres[2:]
     return chiffres or None
 
+
+def sans_accents(texte):
+    """Retire les accents pour rester dans l'alphabet SMS standard (160 caractères par SMS)."""
+    texte = texte.replace("’", "'")
+    decompose = unicodedata.normalize("NFKD", texte)
+    return "".join(c for c in decompose if not unicodedata.combining(c))
+
+
+# ---------------------------------------------------------------------------
+# Fournisseurs
+# ---------------------------------------------------------------------------
 
 def _envoyer_afriksms(numero, message):
     try:
@@ -38,7 +54,9 @@ def _envoyer_afriksms(numero, message):
         logger.error("AfrikSMS : requête échouée pour %s (%s)", numero, type(exc).__name__)
         return False
 
-    if r.status_code == 200 and data.get("code") == 100:
+    # AfrikSMS répond HTTP 201 en cas de succès : r.ok accepte tout statut < 400.
+    # La vraie condition de succès est le code 100 renvoyé dans le corps.
+    if r.ok and data.get("code") == 100:
         return True
     logger.error("AfrikSMS : refus pour %s (HTTP %s) : %s", numero, r.status_code, str(data)[:300])
     return False
@@ -68,6 +86,7 @@ def _envoyer_ikoddi(numero, message, campagne):
 
 
 def envoyer_sms(numero, message, campagne="Commande servie"):
+    """Point d'entrée unique : choisit le fournisseur selon settings.SMS_PROVIDER."""
     numero = normaliser_numero(numero)
     if not numero:
         return False
@@ -75,15 +94,22 @@ def envoyer_sms(numero, message, campagne="Commande servie"):
         return _envoyer_ikoddi(numero, message, campagne)
     return _envoyer_afriksms(numero, message)
 
+
+# ---------------------------------------------------------------------------
+# Notification client
+# ---------------------------------------------------------------------------
+
 def notifier_commande_servie(commande):
     """
-    SMS envoyé au client quand sa commande passe à SERVIE.
+    SMS envoyé au client quand sa commande payée en ligne passe à SERVIE.
     Appelée via transaction.on_commit depuis CommandeStatutUpdateAPIView.
-    Ne lève jamais d'exception : un SMS raté ne doit pas faire échouer le changement de statut.
+    Ne lève jamais d'exception : un SMS raté ne doit pas faire échouer le
+    changement de statut.
     """
     try:
-        # Pas de numéro (typiquement paiement à table) -> rien à envoyer
-        if not normaliser_numero(commande.telephone_client):
+        # Pas payée en ligne ou pas de numéro (typiquement paiement à table) :
+        # rien à envoyer, et on ne consomme pas le verrou.
+        if not (commande.est_payee and normaliser_numero(commande.telephone_client)):
             return False
 
         # Verrou anti-doublon : un seul appel "gagne" le passage False -> True
@@ -93,9 +119,9 @@ def notifier_commande_servie(commande):
         if not marque:
             return False
 
-        message = (
+        message = sans_accents(
             f"{commande.restaurant.nom} : votre commande {commande.numero_commande} "
-            f"est servie. Bon appétit !"
+            f"est servie. Bon appetit !"
         )
         ok = envoyer_sms(commande.telephone_client, message, campagne="Commande servie")
         if not ok:
@@ -104,4 +130,4 @@ def notifier_commande_servie(commande):
         return ok
     except Exception:
         logger.exception("notifier_commande_servie : erreur pour la commande %s", commande.pk)
-        return False    
+        return False
