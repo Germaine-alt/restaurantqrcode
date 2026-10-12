@@ -4,7 +4,7 @@ from django.core.exceptions import ValidationError
 from .models import Abonnement, Categorie, Produit, ProduitPhoto, Restaurant, RestaurantPhoto, RestaurantUtilisateur
 from django.contrib.auth import get_user_model
 from backend.models import Restaurant
-
+from django.utils.translation import gettext_lazy as _
 
 class RestaurantForm(forms.ModelForm):
     class Meta:
@@ -103,11 +103,11 @@ class ProduitForm(forms.ModelForm):
         promo_fin = cleaned_data.get("promo_fin")
         if prix_promo and (not promo_debut or not promo_fin):
             raise ValidationError(
-                "Un prix promotionnel nécessite une date de début et une date de fin."
+                _("Un prix promotionnel nécessite une date de début et une date de fin.")
             )
         if promo_debut and promo_fin and promo_debut >= promo_fin:
             raise ValidationError(
-                "La date de début de promotion doit être antérieure à la date de fin."
+                _("La date de début de promotion doit être antérieure à la date de fin.")
             )
         return cleaned_data
 
@@ -133,7 +133,7 @@ class RestaurantTableCountForm(forms.Form):
     retirer les tables nécessaires et de régénérer les QR codes en conséquence.
     """
     nombre_tables = forms.IntegerField(
-        min_value=1, max_value=200, label="Nombre de tables"
+        min_value=1, max_value=200, label=_("Nombre de tables")
     )
 
 
@@ -152,7 +152,7 @@ class AbonnementForm(forms.ModelForm):
         date_debut = cleaned_data.get("date_debut")
         date_expiration = cleaned_data.get("date_expiration")
         if date_debut and date_expiration and date_debut >= date_expiration:
-            raise ValidationError("La date de début doit être antérieure à la date d'expiration.")
+            raise ValidationError(_("La date de début doit être antérieure à la date d'expiration."))
         return cleaned_data
 
 
@@ -185,7 +185,7 @@ class ProfilForm(forms.Form):
         username = self.cleaned_data["username"]
         User = get_user_model()
         if User.objects.filter(username__iexact=username).exclude(pk=self.user.pk).exists():
-            raise forms.ValidationError("Ce nom d'utilisateur est déjà pris.")
+            raise forms.ValidationError(_("Ce nom d'utilisateur est déjà pris."))
         return username
 
     def save(self):
@@ -219,15 +219,15 @@ class FedaPayConfigForm(forms.Form):
     un secret déjà stocké, on ne fait que le remplacer.
     """
     fedapay_cle_secrete = forms.CharField(
-        label="Clé secrète FedaPay (sk_live_... ou sk_sandbox_...)",
+        label=_("Clé secrète FedaPay (sk_live_... ou sk_sandbox_...)"),
         widget=forms.PasswordInput(render_value=False),
     )
     fedapay_secret_webhook = forms.CharField(
-        label="Secret du endpoint webhook FedaPay (wh_...)",
+        label=_("Secret du endpoint webhook FedaPay (wh_...)"),
         widget=forms.PasswordInput(render_value=False),
         required=False,
-        help_text=(
-            "À créer dans le dashboard FedaPay du restaurant : Webhooks > "
+        help_text=_(
+            "À créer dans le dashboard FedaPay de l'établissement : Webhooks > "
             "New webhook, avec comme URL celle fournie par la plateforme."
         ),
     )

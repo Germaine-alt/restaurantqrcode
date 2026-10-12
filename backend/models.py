@@ -6,7 +6,7 @@ from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils import timezone
 from django.db.models import Count, DecimalField, ExpressionWrapper, F, Sum, Q
-
+from django.utils.translation import gettext_lazy as _
 
 DUREE_ESSAI_JOURS = 10
 # ---------------------------------------------------------------------------
@@ -14,8 +14,8 @@ DUREE_ESSAI_JOURS = 10
 # ---------------------------------------------------------------------------
 
 class Role(models.TextChoices):
-    SUPER_ADMIN = "SUPER_ADMIN", "Super administrateur"
-    ADMIN = "ADMIN", "Administrateur restaurant"
+    SUPER_ADMIN = "SUPER_ADMIN", _("Super administrateur")
+    ADMIN = "ADMIN", _("Administrateur établissement")
 
 
 class Profil(models.Model):
@@ -46,11 +46,11 @@ class Restaurant(models.Model):
     # encore renseignés.
     type_cuisine = models.CharField(
         max_length=150, blank=True,
-        help_text="Ex. « Cuisine africaine & européenne » - affiché sous le nom sur la fiche restaurant.",
+        help_text=_("Ex. « Cuisine africaine & européenne » - affiché sous le nom sur la fiche établissement."),
     )
     description = models.TextField(
         blank=True,
-        help_text="Court texte de présentation affiché sur la fiche restaurant vue par le client.",
+        help_text=_("Court texte de présentation affiché sur la fiche établissement vue par le client."),
     )
     heure_ouverture = models.TimeField(null=True, blank=True)
     heure_fermeture = models.TimeField(null=True, blank=True)
@@ -215,8 +215,8 @@ class RestaurantUtilisateur(models.Model):
 
 class RestaurantTable(models.Model):
     class Statut(models.TextChoices):
-        LIBRE = "LIBRE", "Libre"
-        OCCUPEE = "OCCUPEE", "Occupée"
+        LIBRE = "LIBRE", _("Libre")
+        OCCUPEE = "OCCUPEE", _("Occupée")
 
     restaurant = models.ForeignKey(
         Restaurant, on_delete=models.CASCADE, related_name="tables"
@@ -317,7 +317,7 @@ class Produit(models.Model):
     def clean(self):
         if self.categorie_id and self.categorie.restaurant_id != self.restaurant_id:
             raise ValidationError(
-                "La catégorie doit appartenir au même restaurant que le produit."
+                _("La catégorie doit appartenir au même établissement que le produit.")
             )
 
 
@@ -340,21 +340,27 @@ class ProduitPhoto(models.Model):
 
 
 class ProduitHistorique(models.Model):
-    """
-    Historique des modifications d'un produit (encart "Historique des
-    modifications"). Alimenté depuis les vues : création, changement de
-    prix/promo, changement de disponibilité.
-    """
     class TypeEvenement(models.TextChoices):
-        CREATION = "CREATION", "Création"
-        PRIX = "PRIX", "Prix"
-        STATUT = "STATUT", "Statut"
-        AUTRE = "AUTRE", "Autre"
+        CREATION = "CREATION", _("Création")
+        PRIX = "PRIX", _("Prix")
+        STATUT = "STATUT", _("Statut")
+        AUTRE = "AUTRE", _("Autre")
 
-    produit = models.ForeignKey(
-        Produit, on_delete=models.CASCADE, related_name="historique"
-    )
-    texte = models.CharField(max_length=255)
+    # Modèles de messages : traduits à l'AFFICHAGE, pas à l'écriture
+    MESSAGES = {
+        "cree": _("Produit créé"),
+        "promo_maj": _("Prix promotionnel mis à jour (%(prix).0f FCFA)"),
+        "promo_retire": _("Prix promotionnel retiré"),
+        "prix_maj": _("Prix mis à jour (%(prix).0f FCFA)"),
+        "statut": _("Statut changé : %(etat)s"),
+        "infos": _("Informations du produit modifiées"),
+        "image": _("Image principale changée"),
+    }
+
+    produit = models.ForeignKey(Produit, on_delete=models.CASCADE, related_name="historique")
+    texte = models.CharField(max_length=255, blank=True, default="")  # anciennes lignes
+    cle = models.CharField(max_length=30, blank=True, default="")
+    params = models.JSONField(default=dict, blank=True)
     type_evenement = models.CharField(
         max_length=20, choices=TypeEvenement.choices, default=TypeEvenement.AUTRE
     )
@@ -362,11 +368,23 @@ class ProduitHistorique(models.Model):
 
     class Meta:
         ordering = ["-date"]
-        verbose_name = "Historique de produit"
-        verbose_name_plural = "Historiques de produit"
+        verbose_name = _("Historique de produit")
+        verbose_name_plural = _("Historiques de produit")
+
+    @property
+    def texte_affiche(self):
+        from django.utils.translation import gettext
+        modele = self.MESSAGES.get(self.cle)
+        if not modele:
+            return self.texte  # anciennes lignes, restent figées
+        params = dict(self.params)
+        if self.cle == "statut":
+            params["etat"] = gettext("Disponible") if params.get("disponible") else gettext("Indisponible")
+        return str(modele) % params
 
     def __str__(self):
-        return f"{self.produit} - {self.texte}"
+        return f"{self.produit} - {self.texte_affiche}"
+
 
 # ---------------------------------------------------------------------------
 # Commandes
@@ -380,14 +398,14 @@ class CommandeQuerySet(models.QuerySet):
 
 class Commande(models.Model):
     class Statut(models.TextChoices):
-        EN_ATTENTE = "EN_ATTENTE", "En attente"
-        EN_PREPARATION = "EN_PREPARATION", "En préparation"
-        SERVIE = "SERVIE", "Servie"
-        ANNULEE = "ANNULEE", "Annulée"
+        EN_ATTENTE = "EN_ATTENTE", _("En attente")
+        EN_PREPARATION = "EN_PREPARATION", _("En préparation")
+        SERVIE = "SERVIE", _("Servie")
+        ANNULEE = "ANNULEE", _("Annulée")
 
     class ModePaiement(models.TextChoices):
-        MOBILE_MONEY = "MOBILE_MONEY", "Paiement mobile"
-        TABLE = "TABLE", "Paiement à table"
+        MOBILE_MONEY = "MOBILE_MONEY", _("Paiement mobile")
+        TABLE = "TABLE", _("Paiement à table")
 
     restaurant = models.ForeignKey(
         Restaurant, on_delete=models.CASCADE, related_name="commandes"
@@ -415,6 +433,10 @@ class Commande(models.Model):
     date_commande = models.DateTimeField(auto_now_add=True)
     date_preparation = models.DateTimeField(null=True, blank=True, editable=False)
     date_service = models.DateTimeField(null=True, blank=True, editable=False)
+    sms_confirmation_envoye = models.BooleanField(default=False)
+    sms_service_envoye = models.BooleanField(default=False)
+
+
 
     objects = CommandeQuerySet.as_manager()
 
@@ -435,7 +457,7 @@ class Commande(models.Model):
     def clean(self):
         if self.table_id and self.table.restaurant_id != self.restaurant_id:
             raise ValidationError(
-                "La table doit appartenir au même restaurant que la commande."
+                _("La table doit appartenir au même établissement que la commande.")
             )
 
 
@@ -481,9 +503,9 @@ class LigneCommande(models.Model):
 
 class Abonnement(models.Model):
     class TypeAbonnement(models.TextChoices):
-        ESSAI = "ESSAI", "Essai gratuit"
-        MENSUEL = "MENSUEL", "Mensuel"
-        ANNUEL = "ANNUEL", "Annuel"
+        ESSAI = "ESSAI", _("Essai gratuit")
+        MENSUEL = "MENSUEL", _("Mensuel")
+        ANNUEL = "ANNUEL", _("Annuel")
 
     restaurant = models.OneToOneField(
         Restaurant, on_delete=models.CASCADE, related_name="abonnement"
@@ -524,9 +546,9 @@ class Paiement(models.Model):
     commandes alors que les abonnements sont eux aussi payés en mobile money.
     """
     class Statut(models.TextChoices):
-        EN_ATTENTE = "EN_ATTENTE", "En attente"
-        REUSSI = "REUSSI", "Réussi"
-        ECHOUE = "ECHOUE", "Échoué"
+        EN_ATTENTE = "EN_ATTENTE", _("En attente")
+        REUSSI = "REUSSI", _("Réussi")
+        ECHOUE = "ECHOUE", _("Échoué")
 
     commande = models.OneToOneField(
         Commande, on_delete=models.CASCADE, related_name="paiement",
@@ -589,7 +611,24 @@ class MessageContact(models.Model):
 
     class Meta:
         ordering = ["-date_envoi"]
-        verbose_name = "Message de contact"
+        verbose_name = _("Message de contact")
 
     def __str__(self):
-        return f"Message de {self.nom} ({self.restaurant or 'Sans restaurant'})"
+        return _("Message de %(nom)s (%(restaurant)s)") % {
+            "nom": self.nom,
+            "restaurant": self.restaurant or _("Sans restaurant"),
+        }
+
+
+class AbonneNewsletter(models.Model):
+    email = models.EmailField(unique=True)
+    date_inscription = models.DateTimeField(auto_now_add=True)
+    actif = models.BooleanField(default=True)  # pour gérer un futur désabonnement
+
+    class Meta:
+        ordering = ["-date_inscription"]
+        verbose_name = _("Abonné newsletter")
+        verbose_name_plural = _("Abonnés newsletter")
+
+    def __str__(self):
+        return self.email        

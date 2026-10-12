@@ -1,6 +1,7 @@
 {% extends "front_admin/base.html" %}
-{% block title %}Paramètres du restaurant — MenuKlik{% endblock %}
-{% block page_title %}Paramètres du restaurant{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Paramètres de l'établissement" %} — MenuKlik{% endblock %}
+{% block page_title %}{% trans "Paramètres de l'établissement" %}{% endblock %}
 {% block nav_restaurant %}active{% endblock %}
 
 {% block content %}
@@ -17,12 +18,13 @@
         </svg>
       </div>
       <div>
-        <h1>Paramètres du restaurant</h1>
-        <p>Gérez toutes les informations de votre restaurant et votre galerie de photos.</p>
+        <h1>{% trans "Paramètres de l'établissement" %}</h1>
+        <p>{% trans "Gérez toutes les informations de votre établissement et votre galerie de photos." %}</p>
+      
       </div>
     </div>
     <div class="rp-head-actions">
-      <a href="{% url 'front_admin:tables_qrcode' %}" class="btn btn-tables btn-icon-text" title="Tables & QR codes">
+      <a href="{% url 'front_admin:tables_qrcode' %}" class="btn btn-tables btn-icon-text" title="{% trans 'Tables & QR codes' %}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
           stroke-linejoin="round">
           <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -33,7 +35,8 @@
           <rect x="14.5" y="18.5" width="2.5" height="2.5" rx="0.5" />
           <rect x="18.5" y="18.5" width="2.5" height="2.5" rx="0.5" />
         </svg>
-        Tables &amp; QR codes
+          {% trans "Tables & QR codes" %}
+
       </a>
       <a href="{% url 'client:apercu' restaurant.pk %}" target="_blank" class="btn btn-outline-blue btn-icon-text">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -41,7 +44,7 @@
           <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z" />
           <circle cx="12" cy="12" r="3" />
         </svg>
-        Aperçu du menu (client)
+          {% trans "Aperçu du menu (client)" %}
       </a>
       <button type="submit" form="rp-form-restaurant" class="btn btn-primary btn-icon-text">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -51,7 +54,7 @@
           <rect x="3" y="14" width="7" height="7" rx="1" />
           <rect x="14" y="14" width="7" height="7" rx="1" />
         </svg>
-        Enregistrer les modifications
+          {% trans "Enregistrer les modifications" %}
       </button>
     </div>
   </div>
@@ -74,8 +77,9 @@
               </svg>
             </div>
             <div>
-              <h2>Informations du restaurant</h2>
-              <p>Nom, logo et coordonnées affichés sur le menu vu par vos clients.</p>
+              <h2>{% trans "Informations de l'établissement" %}</h2>
+              <p>{% trans "Nom, logo et coordonnées affichés sur le menu vu par vos clients." %}</p>
+            
             </div>
           </div>
         </div>
@@ -89,7 +93,7 @@
             <div>
               <div class="rp-logo-card">
                 {% if restaurant.logo %}
-                <img src="{{ restaurant.logo.url }}" alt="Logo de {{ restaurant.nom }}">
+                <img src="{{ restaurant.logo.url }}" alt="{% blocktrans with nom=restaurant.nom %}Logo de {{ nom }}{% endblocktrans %}">
                 {% else %}
                 <span class="rp-logo-ring">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -101,8 +105,9 @@
                     <line x1="14" y1="1" x2="14" y2="4" />
                   </svg>
                 </span>
-                <span class="rp-logo-name">{{ restaurant.nom|default:"Votre restaurant" }}</span>
-                <span class="rp-logo-sub">Restaurant</span>
+                <span class="rp-logo-name">{% if restaurant.nom %}{{ restaurant.nom }}{% else %}{% trans "Votre restaurant" %}{% endif %}</span>
+                <span class="rp-logo-sub">{% trans "Etablissement" %}</span>
+                
                 {% endif %}
               </div>
               <label class="rp-logo-actions btn btn-outline-blue btn-sm btn-icon-text">
@@ -112,28 +117,30 @@
                   <polyline points="17 8 12 3 7 8" />
                   <line x1="12" y1="3" x2="12" y2="15" />
                 </svg>
-                Changer le logo
+                {% trans "Changer le logo" %}
                 <span class="rp-file-hidden">{{ restaurant_form.logo }}</span>
               </label>
-              <p class="rp-logo-hint">Format recommandé : PNG, JPG<br>Taille max : 2 Mo</p>
+              
+              <p class="rp-logo-hint">{% trans "Format recommandé : PNG, JPG" %}<br>{% trans "Taille max : 2 Mo" %}</p>
+            
             </div>
 
             <div class="rp-fields">
               <div class="field">
-                <label for="{{ restaurant_form.nom.id_for_label }}">Nom du restaurant <span class="req">*</span></label>
+                <label for="{{ restaurant_form.nom.id_for_label }}">{% trans "Nom de l'établissement" %} <span class="req">*</span></label>
                 {{ restaurant_form.nom }}
                 {{ restaurant_form.nom.errors }}
               </div>
 
               <div class="field">
-                <label for="{{ restaurant_form.type_cuisine.id_for_label }}">Type de cuisine <span
+                <label for="{{ restaurant_form.type_cuisine.id_for_label }}">{% trans "Type de cuisine" %} <span
                     class="req">*</span></label>
                 {{ restaurant_form.type_cuisine }}
                 {{ restaurant_form.type_cuisine.errors }}
               </div>
 
               <div class="field">
-                <label for="{{ restaurant_form.description.id_for_label }}">Description <span
+                <label for="{{ restaurant_form.description.id_for_label }}">{% trans "Description" %} <span
                     class="req">*</span></label>
                 <div class="rp-textarea-wrap">
                   {{ restaurant_form.description }}
@@ -148,7 +155,7 @@
           <div class="rp-fields rp-fields-bottom">
             <div class="rp-row">
               <div class="field rp-input-icon">
-                <label for="{{ restaurant_form.adresse.id_for_label }}">Adresse <span class="req">*</span></label>
+                <label for="{{ restaurant_form.adresse.id_for_label }}">{% trans "Adresse" %} <span class="req">*</span></label>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
                   <path d="M21 10c0 7-9 12-9 12s-9-5-9-12a9 9 0 0 1 18 0Z" />
@@ -158,7 +165,7 @@
                 {{ restaurant_form.adresse.errors }}
               </div>
               <div class="field rp-input-icon">
-                <label for="{{ restaurant_form.ville.id_for_label }}">Ville <span class="req">*</span></label>
+                <label for="{{ restaurant_form.ville.id_for_label }}">{% trans "Ville" %} <span class="req">*</span></label>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
                   <path d="M3 21h18" />
@@ -172,7 +179,7 @@
 
             <div class="rp-row">
               <div class="field rp-input-icon">
-                <label for="{{ restaurant_form.telephone.id_for_label }}">Téléphone <span class="req">*</span></label>
+                <label for="{{ restaurant_form.telephone.id_for_label }}">{% trans "Téléphone" %} <span class="req">*</span></label>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
                   <path
@@ -182,21 +189,22 @@
                 {{ restaurant_form.telephone.errors }}
               </div>
               <div class="field rp-input-icon">
-                <label>Email <span class="req">*</span></label>
+                <label>{% trans "Email" %} <span class="req">*</span></label>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
                   <path d="M22 6 12 13 2 6" />
                   <rect x="2" y="4" width="20" height="16" rx="2" />
                 </svg>
                 <input type="email" value="{{ admin_email }}" disabled class="rp-input-disabled"
-  title="Cet e-mail vient de votre compte d'inscription : modifiez-le depuis votre profil.">
-                  
+  title="{% trans "Cet e-mail vient de votre compte d'inscription : modifiez-le depuis votre profil." %}">
+             
+
               </div>
             </div>
 
             <div class="rp-row">
               <div class="field rp-input-icon">
-                <label for="{{ restaurant_form.heure_ouverture.id_for_label }}">Heure d'ouverture <span
+                <label for="{{ restaurant_form.heure_ouverture.id_for_label }}">{% trans "Heure d'ouverture" %} <span
                     class="req">*</span></label>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
@@ -207,7 +215,7 @@
                 {{ restaurant_form.heure_ouverture.errors }}
               </div>
               <div class="field rp-input-icon">
-                <label for="{{ restaurant_form.heure_fermeture.id_for_label }}">Heure de fermeture <span
+                <label for="{{ restaurant_form.heure_fermeture.id_for_label }}">{% trans "Heure de fermeture" %} <span
                     class="req">*</span></label>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
@@ -220,7 +228,7 @@
             </div>
 
             <div class="field">
-              <label for="{{ restaurant_form.couleur_principale.id_for_label }}">Couleur principale <span
+              <label for="{{ restaurant_form.couleur_principale.id_for_label }}">{% trans "Couleur principale" %} <span
                   class="req">*</span></label>
               <div class="rp-color-field">
                 <span class="rp-color-swatch"
@@ -235,16 +243,16 @@
             </div>
 
             <div class="field">
-              <label>Localisation sur la carte</label>
+              <label>{% trans "Localisation sur la carte" %}</label>
               <div style="display:flex;gap:8px;margin-bottom:8px;">
-                <input type="text" id="rp-map-search" placeholder="Rechercher une adresse ou un lieu…" style="flex:1;">
-                <button type="button" id="rp-map-search-btn" class="btn btn-outline-blue btn-sm">Rechercher</button>
-                <button type="button" id="rp-map-locate-btn" class="btn btn-outline-blue btn-sm">Ma position</button>
+                <input type="text" id="rp-map-search" placeholder="{% trans "Rechercher une adresse ou un lieu…" %}" style="flex:1;">
+                <button type="button" id="rp-map-search-btn" class="btn btn-outline-blue btn-sm">{% trans "Rechercher" %}</button>
+                <button type="button" id="rp-map-locate-btn" class="btn btn-outline-blue btn-sm">{% trans "Ma position" %}</button>
               </div>
 
 
               <div id="rp-map-picker" style="height:280px;border-radius:10px;overflow:hidden;"></div>
-              <p class="rp-logo-hint">Cliquez sur la carte pour placer le repère de votre restaurant.</p>
+              <p class="rp-logo-hint">{% trans "Cliquez sur la carte pour placer le repère de votre établissement." %}</p>
               {{ restaurant_form.latitude }}
               {{ restaurant_form.longitude }}
             </div>
@@ -257,7 +265,6 @@
 
     </div>
 
-    {# ---------------- Colonne droite ---------------- #}
     {# ---------------- Colonne droite ---------------- #}
     <div class="rp-col">
 
@@ -274,8 +281,9 @@
               </svg>
             </div>
             <div>
-              <h2>Galerie de photos</h2>
-              <p>Ajoutez des photos de vos plats, de votre salle et de votre ambiance.</p>
+              <h2>{% trans "Galerie de photos" %}</h2>
+              <p>{% trans "Ajoutez des photos de vos plats, de votre salle et de votre ambiance." %}</p>
+            
             </div>
           </div>
           <form method="post" enctype="multipart/form-data" novalidate id="rp-form-galerie">
@@ -287,7 +295,8 @@
                 <line x1="12" y1="5" x2="12" y2="19" />
                 <line x1="5" y1="12" x2="19" y2="12" />
               </svg>
-              Ajouter une photo
+              {% trans "Ajouter une photo" %}
+
               <span class="rp-file-hidden" data-autosubmit>{{ photo_form.image }}</span>
             </label>
           </form>
@@ -296,10 +305,10 @@
         <div class="rp-gallery">
           {% for photo in galerie %}
           <div class="rp-gallery-item">
-            <img src="{{ photo.image.url }}" alt="Photo {{ forloop.counter }} de la galerie">
+            <img src="{{ photo.image.url }}" alt="{% blocktrans with n=forloop.counter %}Photo {{ n }} de la galerie{% endblocktrans %}">
             <form method="post" action="{% url 'front_admin:galerie_supprimer' photo.pk %}">
               {% csrf_token %}
-              <button type="submit" class="rp-gallery-delete" aria-label="Supprimer la photo">
+              <button type="submit" class="rp-gallery-delete" aria-label="{% trans 'Supprimer la photo' %}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
                   <polyline points="3 6 5 6 21 6" />
@@ -309,7 +318,7 @@
             </form>
           </div>
           {% empty %}
-          <p class="rp-gallery-empty">Aucune photo pour l'instant.</p>
+          <p class="rp-gallery-empty">{% trans "Aucune photo pour l'instant." %}</p>
           {% endfor %}
         </div>
       </div>
@@ -326,10 +335,9 @@
                 <circle cx="12" cy="12" r="3" />
               </svg>
             </div>
-            <h2>Aperçu sur le menu <small>(côté client)</small></h2>
+            <h2>{% trans "Aperçu sur le menu" %} <small>{% trans "(côté client)" %}</small></h2>
           </div>
-          <a href="{% url 'client:apercu' restaurant.pk %}" target="_blank" class="rp-link rp-link--underline">Voir
-            plus</a>
+          <a href="{% url 'client:apercu' restaurant.pk %}" target="_blank" class="rp-link rp-link--underline">{% trans "Voir plus" %}</a>
         </div>
 
         <div class="rp-preview" style="--rp-accent: {{ restaurant.couleur_principale|default:'#FF7A00' }};">
@@ -351,8 +359,9 @@
               {% endif %}
             </span>
             <div>
-              <div class="rp-preview-name">{{ restaurant.nom|default:"Votre restaurant" }}</div>
-              <div class="rp-preview-sub">{{ restaurant.type_cuisine|default:"Restaurant" }}</div>
+              <div class="rp-preview-name">{% if restaurant.nom %}{{ restaurant.nom }}{% else %}{% trans "Votre établissement" %}{% endif %}</div>
+              <div class="rp-preview-sub">{% if restaurant.type_cuisine %}{{ restaurant.type_cuisine }}{% else %}{% trans "Etablissement" %}{% endif %}</div>
+            
             </div>
           </div>
 
@@ -408,7 +417,7 @@
                 </div>
                 <div class="rp-preview-right">
                   <a href="{% url 'client:apercu' restaurant.pk %}" target="_blank" class="rp-preview-cta">
-                    Voir le menu
+                    {% trans "Voir le menu" %}
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                       stroke-linejoin="round">
                       <line x1="5" y1="12" x2="19" y2="12" />
@@ -439,7 +448,7 @@
                     <span class="rp-mini-prix">{{ p.prix_actuel|floatformat:0 }} FCFA</span>
                   </div>
                   {% empty %}
-                  <p class="rp-mini-empty">Ajoutez des catégories et des produits pour voir l'aperçu du menu.</p>
+                  <p class="rp-mini-empty">{% trans "Ajoutez des catégories et des produits pour voir l'aperçu du menu." %}</p>
                   {% endfor %}
                 </div>
               </div>
@@ -456,21 +465,23 @@
                     {% endif %}
                     <div class="rp-mini-info">
                       <strong>{{ ligne.produit.nom }}</strong>
-                      <small>Quantité : {{ ligne.quantite }}</small>
+                      <small>{% blocktrans with q=ligne.quantite %}Quantité : {{ q }}{% endblocktrans %}</small>
+
+                    
                     </div>
                     <span class="rp-mini-prix">{{ ligne.total|floatformat:0 }} FCFA</span>
                   </div>
                   {% empty %}
-                  <p class="rp-mini-empty">Ajoutez des produits pour voir l'aperçu du panier.</p>
+                  <p class="rp-mini-empty">{% trans "Ajoutez des produits pour voir l'aperçu du panier." %}</p>
                   {% endfor %}
 
                   {% if apercu_panier %}
-                  <div class="rp-mini-total"><span>Total</span><strong>{{ apercu_total|floatformat:0 }} FCFA</strong>
+                  <div class="rp-mini-total"><span>{% trans "Total" %}</span><strong>{{ apercu_total|floatformat:0 }} FCFA</strong>
                   </div>
                   <div class="rp-mini-actions">
-                    <span class="rp-mini-chip">Mobile Money</span>
-                    <span class="rp-mini-chip">Paiement à table</span>
-                    <span class="rp-mini-btn">Valider la commande</span>
+                    <span class="rp-mini-chip">{% trans "Mobile Money" %}</span>
+                    <span class="rp-mini-chip">{% trans "Paiement à table" %}</span>
+                    <span class="rp-mini-btn">{% trans "Valider la commande" %}</span>
                   </div>
                   {% endif %}
                 </div>
@@ -481,13 +492,13 @@
                 <div class="rp-mini">
                   <div class="rp-mini-recap">
                     <strong>{{ restaurant.nom }}</strong>
-                    <small>Table 1 · Exemple de commande</small>
+                    <small>{% trans "Table 1 · Exemple de commande" %}</small>
                   </div>
                   <ol class="rp-mini-steps">
-                    <li class="s-attente is-done"><span>1</span>En attente</li>
-                    <li class="s-prep is-done"><span>2</span>En préparation</li>
-                    <li class="s-servie"><span>3</span>Servie</li>
-                    <li class="s-payee"><span>4</span>Payée</li>
+                    <li class="s-attente is-done"><span>1</span>{% trans "En attente" %}</li>
+                    <li class="s-prep is-done"><span>2</span>{% trans "En préparation" %}</li>
+                    <li class="s-servie"><span>3</span>{% trans "Servie" %}</li>
+                    <li class="s-payee"><span>4</span>{% trans "Payée" %}</li>
                   </ol>
                 </div>
               </div>
@@ -496,10 +507,10 @@
 
             {# Pastilles cliquables #}
             <div class="rp-preview-pager">
-              <button type="button" class="is-active" aria-label="Infos" title="Infos"></button>
-              <button type="button" aria-label="Menu" title="Menu"></button>
-              <button type="button" aria-label="Panier" title="Panier"></button>
-              <button type="button" aria-label="Suivi" title="Suivi"></button>
+              <button type="button" class="is-active" aria-label="{% trans 'Infos' %}" title="{% trans 'Infos' %}"></button>
+              <button type="button" aria-label="{% trans 'Menu' %}" title="{% trans 'Menu' %}"></button>
+              <button type="button" aria-label="{% trans 'Panier' %}" title="{% trans 'Panier' %}"></button>
+              <button type="button" aria-label="{% trans 'Suivi' %}" title="{% trans 'Suivi' %}"></button>
             </div>
           </div>
 
@@ -553,6 +564,19 @@
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  {% trans "Aucun résultat pour cette recherche." as msg_aucun %}
+  {% trans "La recherche a échoué, réessayez." as msg_echec %}
+  {% trans "La géolocalisation n'est pas disponible sur ce navigateur." as msg_geo_indispo %}
+  {% trans "Impossible d'obtenir votre position (autorisation refusée ?)." as msg_geo_refuse %}
+  <script>
+    var MSG = {
+      aucun: "{{ msg_aucun|escapejs }}",
+      echec: "{{ msg_echec|escapejs }}",
+      geoIndispo: "{{ msg_geo_indispo|escapejs }}",
+      geoRefuse: "{{ msg_geo_refuse|escapejs }}"
+    };
+  </script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       var latInput = document.getElementById("id_latitude");
@@ -615,10 +639,11 @@
               var centre = data.features[0].center; // [lng, lat]
               centrerSur(centre[1], centre[0]);
             } else {
-              alert("Aucun résultat pour cette recherche.");
+              alert(MSG.aucun);
+
             }
           })
-          .catch(function () { alert("La recherche a échoué, réessayez."); });
+          .catch(function () { alert(MSG.echec); });
       }
 
       document.getElementById("rp-map-search-btn").addEventListener("click", rechercher);
@@ -629,14 +654,16 @@
 
       document.getElementById("rp-map-locate-btn").addEventListener("click", function () {
         if (!navigator.geolocation) {
-          alert("La géolocalisation n'est pas disponible sur ce navigateur.");
+          alert(MSG.geoIndispo);
+
           return;
         }
         navigator.geolocation.getCurrentPosition(
           function (pos) { centrerSur(pos.coords.latitude, pos.coords.longitude); },
-          function () { alert("Impossible d'obtenir votre position (autorisation refusée ?)."); }
+          function () { alert(MSG.geoRefuse); }
         );
       });
     });
   </script>
+
   {% endblock %}

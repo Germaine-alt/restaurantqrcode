@@ -1,116 +1,298 @@
 {% extends "site_vitrine/base.html" %}
-{% load static %}
+{% load static i18n %}
+
 {% block nav_accueil %}active{% endblock %}
 
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'site_vitrine/css/accueil.css' %}">
+{% endblock %}
+
 {% block content %}
-<div class="home">
+<div class="hp">
 
-<section class="home-hero">
-  <div class="wrap">
-    <h1>Le menu de votre restaurant,<br>prêt à être <em>scanné.</em></h1>
-    <p>MenuKlik transforme chaque table en point de commande : le client scanne, choisit ses plats et commande depuis son téléphone. Vous gérez tout depuis un seul tableau de bord.</p>
-    <div class="hero-actions">
-      <a href="{% url 'front_admin:inscription' %}" class="btn btn-primary">Essayer gratuitement</a>
-      <a href="http://127.0.0.1:8000/menu/3ccb24fb-529c-4dc5-b156-a109f0a84277/" class="btn btn-outline">Voir un vrai menu</a>
-    </div>
-    <p class="hero-note">Offre gratuite limitée, sans engagement, pour tester avec vos premières tables.</p>
-
-    <div class="hero-panel">
-      <span class="chip c1">Table N°12</span>
-      <span class="chip c2">Nouvelle commande</span>
-      <span class="chip c3">T-Money</span>
-      <span class="chip c4">Servie</span>
-      <div class="computer">
-        <div class="computer-screen">
-          {# IMAGE 1 : capture du tableau de bord admin, format paysage 16/10 (environ 1440x900) #}
-          <img src="{% static 'site_vitrine/img/tableau_de_bord.png' %}" alt="Tableau de bord MenuKlik sur un ordinateur">
-        </div>
-        <div class="computer-base"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="stats wrap">
-  <div><strong>0</strong><span>application à installer</span></div>
-  <div><strong>2</strong><span>moyens de paiement mobile</span></div>
-  <div><strong>Illimitées</strong><span>tables par restaurant</span></div>
-  <div><strong>1 minute</strong><span>du scan à la commande</span></div>
-</section>
-
-<section class="marquee" aria-hidden="true">
-  <div class="marquee-track">
-    {% for _ in "ab" %}
-    <span>QR code par table</span><span>Paiement T-Money</span><span>Paiement Flooz</span><span>Disponibilité en direct</span><span>Promotions</span><span>PDF imprimable</span><span>Statistiques</span><span>Suivi de commande</span>
-    {% endfor %}
-  </div>
-</section>
-
-<section>
-  <div class="wrap split">
-    <div>
-      <h2>Prendre les commandes à la main, c'est un <em>second métier.</em></h2>
-      <p>Cartes à réimprimer, commandes à courir, additions qui traînent. MenuKlik remet tout ça au même endroit.</p>
-    </div>
-    <div class="mini-grid">
-      <div class="mini"><h3>Une carte papier qui vieillit</h3><p>Changez un prix ou masquez un plat en rupture : le menu se met à jour tout de suite.</p></div>
-      <div class="mini"><h3>Des commandes à courir après</h3><p>Chaque commande arrive groupée par table et par statut : en attente, en préparation, servie.</p></div>
-      <div class="mini"><h3>Une addition qui traîne</h3><p>Le client paie en mobile money ou à table, et vous encaissez sans ressaisie.</p></div>
-      <div class="mini"><h3>Des ventes qu'on ne voit pas</h3><p>Commandes par jour, produits les plus vendus, chiffre d'affaires : de quoi ajuster la carte.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="alt">
-  <div class="wrap">
-    <h2>Une plateforme. Tout <em>au même endroit.</em></h2>
-    <div class="tri">
-      <div class="mini"><h3>Un menu qui vous ressemble</h3><p>Logo, nom, adresse, photos, prix et promotions : le menu affiché porte votre identité, pas la nôtre.</p></div>
-      <div class="mini"><h3>Des QR codes prêts à imprimer</h3><p>Un code unique par table, tous exportables en un seul PDF numéroté.</p></div>
-      <div class="mini"><h3>Le paiement au choix du client</h3><p>T-Money, Flooz ou règlement classique en salle.</p></div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <h2>Voyez MenuKlik <em>en action.</em></h2>
-    <div class="stage">
-      <div class="stage-text">
-        <h3>Côté client</h3>
-        <p>Il scanne le QR code, le numéro de table est reconnu, il compose sa commande et la suit jusqu'à son assiette. Aucune inscription, aucun téléchargement.</p>
-        <a href="http://127.0.0.1:8000/menu/3ccb24fb-529c-4dc5-b156-a109f0a84277/" class="btn btn-outline">Voir un vrai menu</a>
-      </div>
-      <div class="phone-wrap">
-        <span class="chip c1">Table N°12</span>
-        <span class="chip c2">Panier : 3 plats</span>
-        <span class="chip c3">T-Money</span>
-        <span class="chip c4">En préparation</span>
-        <div class="home-phone">
-          {# IMAGE 2 : capture du menu client sur téléphone, format portrait (environ 600x1200) #}
-          <img src="{% static 'site_vitrine/img/telephone.png' %}" alt="Menu MenuKlik affiché sur un téléphone">
+  {# ===== HERO ===== #}
+  <section class="hp-hero">
+    <div class="wrap hp-hero-grid">
+      <div class="hp-hero-text">
+        <h1>{% trans "Le menu digital par" %} <span class="hp-accent">{% trans "QR code" %}</span> {% trans "pour vos restaurants" %}</h1>
+        <p>{% trans "Offrez à vos clients une expérience moderne et rapide : menu en ligne, commande et paiement mobile, sans application à installer." %}</p>
+        <div class="hp-hero-actions">
+          <a href="{% url 'front_admin:inscription' %}" class="hp-btn hp-btn-pink">{% trans "Essayer Gratuitement" %} <span aria-hidden="true">→</span></a>
+          <a href="{% url 'site_vitrine:services' %}" class="hp-btn hp-btn-ghost">{% trans "Découvrir MenuKlik" %} <span aria-hidden="true">→</span></a>
         </div>
       </div>
-      <div class="stage-text right">
-        <h3>Côté restaurant</h3>
-        <p>Votre équipe voit chaque commande arriver sur le tableau de bord et change son statut en un clic, même en plein service.</p>
-        <a href="{% url 'site_vitrine:services' %}" class="btn btn-outline">Découvrir les fonctionnalités</a>
+
+      <div class="hp-devices">
+        <div class="hp-laptop">
+          <div class="hp-laptop-screen">
+            {# Capture du tableau de bord, format paysage #}
+            <img src="{% static 'site_vitrine/img/tableau_de_bord.png' %}" alt="{% trans 'Tableau de bord MenuKlik sur un ordinateur' %}">
+          </div>
+          <div class="hp-laptop-base"></div>
+        </div>
+        <div class="hp-phone">
+  <span class="hp-phone-logo">
+    <img src="{% static 'site_vitrine/img/logo.png' %}" alt="{% trans 'Logo MenuKlik' %}" class="hp-phone-logo-img">
+    Menu<b>Klik</b>
+  </span>
+  <div class="hp-qr">
+    <img src="{% static 'site_vitrine/img/qr_code.png' %}" alt="{% trans 'Qr Code Client' %}">
+  </div>
+  <p>{% trans "Scannez le QR code pour voir le menu" %}</p>
+</div>
       </div>
+    </div>
+    <svg class="hp-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="hpWaveGlow" x1="0" x2="1">
+                <stop offset="0" stop-color="#D7CCC8" stop-opacity="0"/>
+                <stop offset=".6" stop-color="#A1887F" stop-opacity=".45"/>
+                <stop offset="1" stop-color="#6F4E37" stop-opacity=".6"/>
+                  
+        </linearGradient>
+      </defs>
+      <path d="M0 70 C 240 0, 520 0, 760 50 S 1200 110, 1440 20 L1440 120 L0 120 Z" fill="url(#hpWaveGlow)"/>
+      <path d="M0 80 C 240 10, 520 10, 760 60 S 1200 120, 1440 40 L1440 120 L0 120 Z" fill="#fff"/>
+    </svg>
+  </section>
+
+  {# ===== POURQUOI ===== #}
+    {# ===== COMMENT ÇA MARCHE ===== #}
+  <section class="hp-how">
+    <div class="wrap">
+      <p class="hp-eyebrow">{% trans "Comment ça marche" %}</p>
+      <h2>{% trans "En ligne en 3 étapes" %}</h2>
+      <div class="hp-steps">
+        <div class="hp-step">
+          <span class="hp-step-num">1</span>
+          <h3>{% trans "Créez votre menu" %}</h3>
+          <p>{% trans "Ajoutez vos catégories, vos plats, vos photos et vos prix depuis votre tableau de bord." %}</p>
+        </div>
+        <div class="hp-step">
+          <span class="hp-step-num">2</span>
+          <h3>{% trans "Imprimez vos QR codes" %}</h3>
+          <p>{% trans "Un QR code par table, généré automatiquement et téléchargeable en un seul PDF." %}</p>
+        </div>
+        <div class="hp-step">
+          <span class="hp-step-num">3</span>
+          <h3>{% trans "Recevez les commandes" %}</h3>
+          <p>{% trans "Vos clients scannent, commandent et paient. Vous suivez tout en temps réel." %}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ===== FONCTIONNALITÉS EN ALTERNANCE ===== #}
+  <section class="hp-feat">
+  <div class="wrap hp-feat-grid hp-feat-grid-wide">
+    <div class="hp-feat-text">
+      <p class="hp-eyebrow hp-eyebrow-left">{% trans "Commandes" %}</p>
+      <h2>{% trans "Chaque commande arrive en temps réel, avec le bon numéro de table" %}</h2>
+      <p>{% trans "Plus d'erreurs de prise de commande ni de papiers perdus. Votre tableau de bord classe les commandes par statut et vous prévient à chaque nouvelle commande." %}</p>
+      <ul class="hp-checks">
+        <li>{% trans "Statuts : en attente, en préparation, servie, payée" %}</li>
+        <li>{% trans "Table identifiée automatiquement au scan" %}</li>
+        <li>{% trans "Notification visuelle à chaque commande" %}</li>
+      </ul>
+    </div>
+    <div class="hp-feat-visual">
+      <img src="{% static 'site_vitrine/img/commande.png' %}" alt="{% trans 'Tableau de bord des commandes MenuKlik' %}" loading="lazy">
     </div>
   </div>
 </section>
 
-<section class="alt">
-  <div class="wrap">
-    <div class="cta-banner">
-      <div>
-        <h2>Prêt à moderniser votre service ?</h2>
-        <p>Créez votre compte, ajoutez vos premières tables, et testez avec l'offre gratuite.</p>
+  <section class="hp-feat hp-feat-alt">
+    <div class="wrap hp-feat-grid hp-feat-reverse">
+      <div class="hp-feat-text">
+        <p class="hp-eyebrow hp-eyebrow-left">{% trans "Menu digital" %}</p>
+        <h2>{% trans "Un menu toujours à jour, que vous modifiez vous-même" %}</h2>
+        <p>{% trans "Changez un prix, lancez une promotion ou masquez un plat en rupture en un clic. Vos clients voient la mise à jour immédiatement, sans réimpression." %}</p>
+        <ul class="hp-checks">
+          <li>{% trans "Catégories, photos, descriptions et prix" %}</li>
+          <li>{% trans "Promotions et disponibilité en un clic" %}</li>
+          <li>{% trans "Votre nom, votre logo et vos coordonnées" %}</li>
+        </ul>
       </div>
-      <a href="{% url 'front_admin:inscription' %}" class="btn btn-primary">Essayer gratuitement</a>
+      <div class="hp-feat-visual">
+  <div class="hp-realphone">
+    <span class="hp-realphone-btn hp-realphone-btn--vol1"></span>
+    <span class="hp-realphone-btn hp-realphone-btn--vol2"></span>
+    <span class="hp-realphone-btn hp-realphone-btn--power"></span>
+    <div class="hp-realphone-screen">
+      <img src="{% static 'site_vitrine/img/telephone3.png' %}" alt="{% trans 'Menu client MenuKlik sur téléphone' %}" loading="lazy">
     </div>
   </div>
-</section>
+</div>
+    </div>
+  </section>
+
+
+
+
+
+
+
+
+
+
+  <section class="hp-feat">
+    <div class="wrap hp-feat-grid hp-feat-grid-wide">
+      <div class="hp-feat-text">
+        <p class="hp-eyebrow hp-eyebrow-left">{% trans "Paiement et suivi" %}</p>
+        <h2>{% trans "Vos clients paient par mobile money, l'argent arrive chez vous" %}</h2>
+        <p>{% trans "Les paiements en ligne passent par FedaPay (T-Money, Flooz). Une commande n'est marquée comme payée qu'une fois le paiement confirmé. Vos statistiques vous montrent ce qui se vend le mieux." %}</p>
+        <ul class="hp-checks">
+          <li>{% trans "Paiement mobile ou règlement à table" %}</li>
+          <li>{% trans "Produits les plus vendus et chiffre d'affaires" %}</li>
+          <li>{% trans "Commandes par jour, semaine et mois" %}</li>
+        </ul>
+      </div>
+      <div class="hp-feat-visual">
+        <img src="{% static 'site_vitrine/img/paiement_suivi.png' %}" alt="{% trans 'Statistiques MenuKlik' %}" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  {# ===== AVANT / APRÈS ===== #}
+  <section class="hp-compare">
+    <div class="wrap">
+      <p class="hp-eyebrow">{% trans "Pourquoi changer ?" %}</p>
+      <h2>{% trans "Menu papier ou MenuKlik" %}</h2>
+      <div class="hp-compare-grid">
+        <div class="hp-compare-card">
+          <h3>{% trans "Menu papier" %}</h3>
+          <ul class="hp-xs">
+            <li>{% trans "Réimpression à chaque changement de prix" %}</li>
+            <li>{% trans "Clients qui attendent pour commander" %}</li>
+            <li>{% trans "Erreurs de commande et de table" %}</li>
+            <li>{% trans "Plat en rupture encore proposé" %}</li>
+          </ul>
+        </div>
+        <div class="hp-compare-card is-good">
+          <h3>MenuKlik</h3>
+          <ul class="hp-checks">
+            <li>{% trans "Prix et plats modifiés en un clic" %}</li>
+            <li>{% trans "Le client commande depuis son téléphone" %}</li>
+            <li>{% trans "Table identifiée par le QR code" %}</li>
+            <li>{% trans "Plat masqué dès qu'il est en rupture" %}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ===== POUR QUI ===== #}
+  <section class="hp-for">
+    <div class="wrap">
+      <p class="hp-eyebrow">{% trans "Pour qui ?" %}</p>
+      <h2>{% trans "Pensé pour tous les établissements" %}</h2>
+      <ul class="hp-for-list">
+        <li>{% trans "Restaurants" %}</li>
+        <li>{% trans "Cafés" %}</li>
+        <li>{% trans "Glaciers" %}</li>
+        <li>{% trans "Fast-foods" %}</li>
+        <li>{% trans "Snacks et maquis" %}</li>
+      </ul>
+    </div>
+  </section>
+
+  {# ===== DÉMO + PIONNIERS (remplace les témoignages) ===== #}
+  <section class="hp-demo">
+    <div class="wrap hp-demo-card">
+      <div class="hp-demo-text">
+        <p class="hp-eyebrow hp-eyebrow-left">{% trans "Essayez maintenant" %}</p>
+        <h2>{% trans "Scannez et testez comme un client" %}</h2>
+        <p>{% trans "Scannez ce QR code avec votre téléphone : vous arrivez sur un restaurant de démonstration. Parcourez le menu, remplissez un panier et passez une commande test." %}</p>
+        <div class="hp-hero-actions">
+          <a href="#" class="hp-btn hp-btn-pink">{% trans "Ouvrir la démo" %} <span aria-hidden="true">→</span></a>{# TODO : URL du restaurant de démo #}
+          <a href="https://wa.me/22892583865" target="_blank" rel="noopener" class="hp-btn hp-btn-outline">{% trans "Démo sur WhatsApp" %}</a>
+        </div>
+      </div>
+      <div class="hp-demo-side">
+       <div class="hp-scan"> <img class="hp-demo-qr" src="{% static 'site_vitrine/img/qr_code.png' %}" alt="{% trans 'QR code de la démo' %}" loading="lazy"></div>{# remplace par le QR de ta démo #}
+        <div class="hp-pioneer">
+          <strong>{% trans "Restaurants pionniers" %}</strong>
+          <span>{% trans "Rejoignez les premiers établissements de Lomé : 1 mois gratuit et un accompagnement direct de l'équipe." %}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ===== À PROPOS : garde ton bloc actuel ici ===== #}
+
+  {# ===== FAQ COURTE ===== #}
+  <section class="hp-faq">
+    <div class="wrap">
+      <p class="hp-eyebrow">{% trans "Questions fréquentes" %}</p>
+      <h2>{% trans "Vous vous demandez peut-être" %}</h2>
+      <div class="hp-faq-list">
+        <details class="fq-item" name="hp-faq" open>
+          <summary>{% trans "Mes clients doivent-ils installer une application ?" %}</summary>
+          <div class="fq-answer"><p>{% trans "Non. Tout fonctionne dans le navigateur du téléphone, après un simple scan du QR code." %}</p></div>
+        </details>
+        <details class="fq-item" name="hp-faq">
+          <summary>{% trans "Puis-je essayer gratuitement ?" %}</summary>
+          <div class="fq-answer"><p>{% trans "Oui, 1 mois gratuit, sans moyen de paiement requis." %}</p></div>
+        </details>
+        <details class="fq-item" name="hp-faq">
+          <summary>{% trans "Où va l'argent payé par mes clients ?" %}</summary>
+          <div class="fq-answer"><p>{% trans "Directement sur votre propre compte FedaPay, sans passer par nous." %}</p></div>
+        </details>
+        <details class="fq-item" name="hp-faq">
+          <summary>{% trans "Que se passe-t-il si j'ajoute des tables ?" %}</summary>
+          <div class="fq-answer"><p>{% trans "Vous indiquez le nouveau nombre de tables, puis vous régénérez et retéléchargez vos QR codes en PDF." %}</p></div>
+        </details>
+        <a href="{% url 'site_vitrine:faq' %}" class="hp-btn hp-btn-outline">{% trans "Voir toutes les questions" %} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
 
 </div>
+
+<script>
+(function () {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!("IntersectionObserver" in window)) return;
+
+  var targets = [
+    [".hp-why .hp-eyebrow, .hp-why h2", ""],
+    [".hp-why-item", ""],
+    [".hp-how .hp-eyebrow, .hp-how h2", ""],
+    [".hp-step", ""],
+    [".hp-feat-text", ""],
+    [".hp-feat-visual", "reveal-zoom"],
+    [".hp-compare .hp-eyebrow, .hp-compare h2", ""],
+    [".hp-compare-card", ""],
+    [".hp-for .hp-eyebrow, .hp-for h2", ""],
+    [".hp-for-list li", ""],
+    [".hp-demo-card", ""],
+    [".hp-about-grid > div", ""],
+    [".hp-faq .hp-eyebrow, .hp-faq h2", ""],
+    [".hp-faq-list .fq-item", ""]
+  ];
+
+  document.documentElement.classList.add("reveal-on");
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add("is-visible");
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: "0px 0px -40px 0px" });
+
+  targets.forEach(function (t) {
+    document.querySelectorAll(t[0]).forEach(function (el) {
+      el.classList.add("reveal");
+      if (t[1]) el.classList.add(t[1]);
+      // décalage progressif selon la position parmi les frères (cartes en cascade)
+      var i = Array.prototype.indexOf.call(el.parentNode.children, el);
+      el.style.setProperty("--d", Math.min(i, 4) * 0.1 + "s");
+      io.observe(el);
+    });
+  });
+})();
+</script>
+
 {% endblock %}

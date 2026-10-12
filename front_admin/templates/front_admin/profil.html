@@ -1,6 +1,7 @@
 {% extends "front_admin/base.html" %}
-{% block title %}Profil — MenuKlik{% endblock %}
-{% block page_title %}Profil{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Profil" %} — MenuKlik{% endblock %}
+{% block page_title %}{% trans "Profil" %}{% endblock %}
 {% block nav_profil %}active{% endblock %}
 
 {% block content %}
@@ -31,14 +32,14 @@
     <div class="pf-head-title">
       <span class="pf-head-icon"><svg class="ico"><use href="#i-user"/></svg></span>
       <div>
-        <h1>Mon profil</h1>
-        <p>Gérez vos informations personnelles et celles de votre établissement.</p>
+        <h1>{% trans "Mon profil" %}</h1>
+        <p>{% trans "Gérez vos informations personnelles et celles de votre établissement." %}</p>
       </div>
     </div>
-    <nav class="pf-tabs" aria-label="Sections du profil">
-      <a href="#pf-profil" class="pf-tab is-active"><svg class="ico"><use href="#i-user"/></svg> Mon profil</a>
-      <a href="#pf-mdp" class="pf-tab"><svg class="ico"><use href="#i-lock"/></svg> Mot de passe</a>
-      <a href="#pf-reset" class="pf-tab"><svg class="ico"><use href="#i-refresh"/></svg> Réinitialisation</a>
+    <nav class="pf-tabs" aria-label="{% trans 'Sections du profil' %}">
+      <a href="#pf-profil" class="pf-tab is-active"><svg class="ico"><use href="#i-user"/></svg> {% trans "Mon profil" %}</a>
+      <a href="#pf-mdp" class="pf-tab"><svg class="ico"><use href="#i-lock"/></svg> {% trans "Mot de passe" %}</a>
+      <a href="#pf-reset" class="pf-tab"><svg class="ico"><use href="#i-refresh"/></svg> {% trans "Réinitialisation" %}</a>
     </nav>
   </div>
 
@@ -52,7 +53,7 @@
         <div class="pf-avatar">
   <div class="pf-avatar-img">
     {% if association.photo_profil %}
-      <img src="{{ association.photo_profil.url }}" alt="Photo de profil de {{ user.username }}">
+      <img src="{{ association.photo_profil.url }}" alt="{% blocktrans with name=user.username %}Photo de profil de {{ name }}{% endblocktrans %}">
     {% else %}
       <svg class="ico"><use href="#i-user"/></svg>
     {% endif %}
@@ -60,20 +61,21 @@
   <form method="post" enctype="multipart/form-data" class="pf-logo-form">
     {% csrf_token %}
     <input type="hidden" name="formulaire" value="photo">
-    <label class="pf-camera" title="Changer la photo">
+    <label class="pf-camera" title="{% trans 'Changer la photo' %}">
       <svg class="ico"><use href="#i-camera"/></svg>
-      <input type="file" name="photo_profil" accept="image/*" aria-label="Changer la photo de profil" onchange="this.form.submit()">
+      <input type="file" name="photo_profil" accept="image/*" aria-label="{% trans 'Changer la photo de profil' %}" onchange="this.form.submit()">
     </label>
   </form>
     {% if association.photo_profil %}
-    <form method="post" class="pf-photo-remove">
-      {% csrf_token %}
-      <input type="hidden" name="formulaire" value="photo_supprimer">
-      <button type="submit" class="pf-trash" title="Supprimer la photo" aria-label="Supprimer la photo"
-              onclick="return confirm('Supprimer la photo de profil ?')">
-        <svg class="ico"><use href="#i-trash"/></svg>
-      </button>
-    </form>
+    {% trans "Supprimer la photo de profil ?" as confirm_msg %}
+            <form method="post" class="pf-photo-remove">
+              {% csrf_token %}
+              <input type="hidden" name="formulaire" value="photo_supprimer">
+              <button type="submit" class="pf-trash" title="{% trans 'Supprimer la photo' %}" aria-label="{% trans 'Supprimer la photo' %}"
+                      onclick="return confirm('{{ confirm_msg|escapejs }}')">
+                <svg class="ico"><use href="#i-trash"/></svg>
+              </button>
+            </form>
   {% endif %}
 </div>
 
@@ -81,50 +83,50 @@
           <div class="pf-banner-name">
             <h2>{{ restaurant.nom }}</h2>
             {% if restaurant.actif %}
-              <span class="pf-status">Etablissement actif</span>
+              <span class="pf-status">{% trans "Établissement actif" %}</span>
             {% else %}
-              <span class="pf-status is-off">En attente d'activation</span>
+              <span class="pf-status is-off">{% trans "En attente d'activation" %}</span>
             {% endif %}
           </div>
           <div class="pf-banner-loc">
             <svg class="ico"><use href="#i-pin"/></svg>
-            <span>{{ restaurant.ville|default:restaurant.adresse|default:"Adresse non renseignée" }}</span>
-            <button type="button" class="pf-loc-edit" data-edit="adresse" aria-label="Modifier l'adresse"><svg class="ico"><use href="#i-pencil"/></svg></button>
+            <span>{% trans "Adresse non renseignée" as no_addr %}{{ restaurant.ville|default:restaurant.adresse|default:no_addr }}</span>
+            <button type="button" class="pf-loc-edit" data-edit="adresse" aria-label="{% trans "Modifier l'adresse" %}"><svg class="ico"><use href="#i-pencil"/></svg></button>
           </div>
         </div>
       </section>
 
       {# Informations personnelles (lecture) #}
       <section class="pf-card">
-        <h2 class="pf-card-title">Informations personnelles</h2>
+        <h2 class="pf-card-title">{% trans "Informations personnelles" %}</h2>
 
         <div class="pf-read">
-          <div class="pf-read-label"><svg class="ico"><use href="#i-user"/></svg> Nom d'utilisateur</div>
+          <div class="pf-read-label"><svg class="ico"><use href="#i-user"/></svg> {% trans "Nom d'utilisateur" %}</div>
           <div class="pf-read-box">
             <span>{{ user.username }}</span>
-            <button type="button" data-edit="username" aria-label="Modifier le nom d'utilisateur"><svg class="ico"><use href="#i-pencil"/></svg></button>
+            <button type="button" data-edit="username" aria-label="{% trans "Modifier le nom d'utilisateur" %}"><svg class="ico"><use href="#i-pencil"/></svg></button>
           </div>
         </div>
 
         <div class="pf-read">
-          <div class="pf-read-label"><svg class="ico"><use href="#i-mail"/></svg> Email</div>
+          <div class="pf-read-label"><svg class="ico"><use href="#i-mail"/></svg> {% trans "Email" %}</div>
           <div class="pf-read-box">
             <span>{{ user.email|default:"—" }}</span>
-            <button type="button" data-edit="email" aria-label="Modifier l'e-mail"><svg class="ico"><use href="#i-pencil"/></svg></button>
+            <button type="button" data-edit="email" aria-label="{% trans "Modifier l'e-mail" %}"><svg class="ico"><use href="#i-pencil"/></svg></button>
           </div>
         </div>
 
         <div class="pf-read">
-          <div class="pf-read-label"><svg class="ico"><use href="#i-store"/></svg> Nom de l'établissement</div>
+          <div class="pf-read-label"><svg class="ico"><use href="#i-store"/></svg> {% trans "Nom de l'établissement" %}</div>
           <div class="pf-read-box">
             <span>{{ restaurant.nom }}</span>
-            <button type="button" data-edit="nom_restaurant" aria-label="Modifier le nom du restaurant"><svg class="ico"><use href="#i-pencil"/></svg></button>
+            <button type="button" data-edit="nom_restaurant" aria-label="{% trans 'Modifier le nom du établissement' %}"><svg class="ico"><use href="#i-pencil"/></svg></button>
           </div>
         </div>
 
         <p class="pf-note">
           <svg class="ico"><use href="#i-info"/></svg>
-          Ces informations sont visibles par vos clients sur le menu et sur la page de votre établissement.
+          {% trans "Ces informations sont visibles par vos clients sur le menu et sur la page de votre établissement." %}
         </p>
       </section>
     </div>
@@ -137,10 +139,10 @@
         <div class="pf-card-head">
           <span class="pf-card-ico pf-card-ico--blue"><svg class="ico"><use href="#i-user"/></svg></span>
           <div>
-            <h2>Modifier vos informations</h2>
-            <p>Mettez à jour vos informations personnelles et celles de votre établissement.</p>
+           <h2>{% trans "Modifier vos informations" %}</h2>
+            <p>{% trans "Mettez à jour vos informations personnelles et celles de votre établissement." %}</p>
           </div>
-          <button type="button" class="pf-edit-btn" data-edit=""><svg class="ico"><use href="#i-pencil"/></svg> Modifier</button>
+          <button type="button" class="pf-edit-btn" data-edit=""><svg class="ico"><use href="#i-pencil"/></svg> {% trans "Modifier" %}</button>
         </div>
 
         <form method="post" id="pf-form" novalidate data-locked="{% if profil_form.errors %}false{% else %}true{% endif %}">
@@ -150,34 +152,34 @@
 
           <div class="pf-fields">
             <div class="pf-field">
-              <label for="{{ profil_form.username.id_for_label }}"><svg class="ico"><use href="#i-user"/></svg> Nom d'utilisateur</label>
+              <label for="{{ profil_form.username.id_for_label }}"><svg class="ico"><use href="#i-user"/></svg> {% trans "Nom d'utilisateur" %}</label>
               <div class="pf-input"><svg class="ico"><use href="#i-user"/></svg>{{ profil_form.username }}</div>
               {{ profil_form.username.errors }}
             </div>
             <div class="pf-field">
-              <label for="{{ profil_form.email.id_for_label }}"><svg class="ico"><use href="#i-mail"/></svg> Email</label>
+              <label for="{{ profil_form.email.id_for_label }}"><svg class="ico"><use href="#i-mail"/></svg> {% trans "Email" %}</label>
               <div class="pf-input"><svg class="ico"><use href="#i-mail"/></svg>{{ profil_form.email }}</div>
               {{ profil_form.email.errors }}
             </div>
             <div class="pf-field">
-              <label for="{{ profil_form.nom_restaurant.id_for_label }}"><svg class="ico"><use href="#i-store"/></svg> Nom de l'établissement</label>
+              <label for="{{ profil_form.nom_restaurant.id_for_label }}"><svg class="ico"><use href="#i-store"/></svg> {% trans "Nom de l'établissement" %}</label>
               <div class="pf-input"><svg class="ico"><use href="#i-store"/></svg>{{ profil_form.nom_restaurant }}</div>
               {{ profil_form.nom_restaurant.errors }}
             </div>
             <div class="pf-field">
-              <label for="{{ profil_form.telephone.id_for_label }}"><svg class="ico"><use href="#i-phone"/></svg> Téléphone</label>
+              <label for="{{ profil_form.telephone.id_for_label }}"><svg class="ico"><use href="#i-phone"/></svg> {% trans "Téléphone" %}</label>
               <div class="pf-input"><svg class="ico"><use href="#i-phone"/></svg>{{ profil_form.telephone }}</div>
               {{ profil_form.telephone.errors }}
             </div>
             <div class="pf-field pf-field--full">
-              <label for="{{ profil_form.adresse.id_for_label }}"><svg class="ico"><use href="#i-pin"/></svg> Adresse</label>
+              <label for="{{ profil_form.adresse.id_for_label }}"><svg class="ico"><use href="#i-pin"/></svg> {% trans "Adresse" %}</label>
               <div class="pf-input"><svg class="ico"><use href="#i-pin"/></svg>{{ profil_form.adresse }}</div>
               {{ profil_form.adresse.errors }}
             </div>
           </div>
 
           <div class="pf-actions">
-            <button type="submit" class="pf-btn pf-btn--blue"><svg class="ico"><use href="#i-save"/></svg> Enregistrer les modifications</button>
+            <button type="submit" class="pf-btn pf-btn--blue"><svg class="ico"><use href="#i-save"/></svg> {% trans "Enregistrer les modifications" %}</button>
           </div>
         </form>
       </section>
@@ -187,8 +189,8 @@
         <div class="pf-card-head">
           <span class="pf-card-ico"><svg class="ico"><use href="#i-lock"/></svg></span>
           <div>
-            <h2>Changer le mot de passe</h2>
-            <p>Choisissez un nouveau mot de passe pour sécuriser votre compte.</p>
+            <h2>{% trans "Changer le mot de passe" %}</h2>
+            <p>{% trans "Choisissez un nouveau mot de passe pour sécuriser votre compte." %}</p>
           </div>
         </div>
 
@@ -196,13 +198,13 @@
           {% csrf_token %}
           <input type="hidden" name="formulaire" value="password">
           {% if password_form.non_field_errors %}<p class="message message-error">{{ password_form.non_field_errors.0 }}</p>{% endif %}
-
+          {% trans "Afficher ou masquer le mot de passe" as eye_label %}
           <div class="pf-pw-list">
             <div class="pf-pw">
               <div class="pf-input">
                 <svg class="ico"><use href="#i-lock"/></svg>
-                <input type="password" name="old_password" id="id_old_password" placeholder="Mot de passe actuel" autocomplete="current-password" required>
-                <button type="button" class="pf-eye" aria-label="Afficher ou masquer le mot de passe">
+                <input type="password" name="old_password" id="id_old_password" placeholder="{% trans 'Mot de passe actuel' %}" autocomplete="current-password" required>
+                <button type="button" class="pf-eye" aria-label="{{ eye_label }}">
                   <svg class="ico ico-on"><use href="#i-eye"/></svg><svg class="ico ico-off"><use href="#i-eye-off"/></svg>
                 </button>
               </div>
@@ -211,8 +213,8 @@
             <div class="pf-pw">
               <div class="pf-input">
                 <svg class="ico"><use href="#i-lock"/></svg>
-                <input type="password" name="new_password1" id="id_new_password1" placeholder="Nouveau mot de passe" autocomplete="new-password" required>
-                <button type="button" class="pf-eye" aria-label="Afficher ou masquer le mot de passe">
+                <input type="password" name="new_password1" id="id_new_password1" placeholder="{% trans 'Nouveau mot de passe' %}" autocomplete="new-password" required>
+                <button type="button" class="pf-eye" aria-label="{{ eye_label }}">
                   <svg class="ico ico-on"><use href="#i-eye"/></svg><svg class="ico ico-off"><use href="#i-eye-off"/></svg>
                 </button>
               </div>
@@ -221,8 +223,8 @@
             <div class="pf-pw">
               <div class="pf-input">
                 <svg class="ico"><use href="#i-lock"/></svg>
-                <input type="password" name="new_password2" id="id_new_password2" placeholder="Confirmer le nouveau mot de passe" autocomplete="new-password" required>
-                <button type="button" class="pf-eye" aria-label="Afficher ou masquer le mot de passe">
+                <input type="password" name="new_password2" id="id_new_password2" placeholder="{% trans 'Confirmer le nouveau mot de passe' %}" autocomplete="new-password" required>
+                 <button type="button" class="pf-eye" aria-label="{{ eye_label }}">
                   <svg class="ico ico-on"><use href="#i-eye"/></svg><svg class="ico ico-off"><use href="#i-eye-off"/></svg>
                 </button>
               </div>
@@ -230,7 +232,7 @@
             </div>
           </div>
 
-          <button type="submit" class="pf-btn pf-btn--purple pf-btn--block"><svg class="ico"><use href="#i-lock"/></svg> Changer le mot de passe</button>
+          <button type="submit" class="pf-btn pf-btn--purple pf-btn--block"><svg class="ico"><use href="#i-lock"/></svg> {% trans "Changer le mot de passe" %}</button>
         </form>
       </section>
 
@@ -239,14 +241,14 @@
         <div class="pf-card-head">
           <span class="pf-card-ico pf-card-ico--blue"><svg class="ico"><use href="#i-refresh"/></svg></span>
           <div>
-            <h2>Réinitialiser le mot de passe</h2>
-            <p>Si vous avez oublié votre mot de passe, vous pouvez le réinitialiser.</p>
+            <h2>{% trans "Réinitialiser le mot de passe" %}</h2>
+            <p>{% trans "Si vous avez oublié votre mot de passe, vous pouvez le réinitialiser." %}</p>
           </div>
         </div>
         <form method="post">
           {% csrf_token %}
           <input type="hidden" name="formulaire" value="reset">
-          <button type="submit" class="pf-btn pf-btn--soft pf-btn--block"><svg class="ico"><use href="#i-mail"/></svg> Réinitialiser le mot de passe</button>
+          <button type="submit" class="pf-btn pf-btn--soft pf-btn--block"><svg class="ico"><use href="#i-mail"/></svg> {% trans "Réinitialiser le mot de passe" %}</button>
         </form>
       </section>
     </div>

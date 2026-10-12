@@ -30,8 +30,8 @@ msgstr "Tables & QR codes"
 msgid "Statistiques"
 msgstr "Statistics"
 
-msgid "Paramètres du restaurant"
-msgstr "Restaurant settings"
+msgid "Paramètres de l'établissement"
+msgstr "Business settings"
 
 msgid "Paiement en ligne"
 msgstr "Online payment"
@@ -39,8 +39,8 @@ msgstr "Online payment"
 msgid "Mon compte"
 msgstr "My account"
 
-msgid "Votre restaurant"
-msgstr "Your restaurant"
+msgid "Votre établissement"
+msgstr "Your business"
 
 msgid "Abonnement Premium"
 msgstr "Premium subscription"
@@ -77,7 +77,7 @@ msgid "Menu du compte"
 msgstr "Account menu"
 
 msgid "Admin Établissement"
-msgstr "Establishment Admin"
+msgstr "Business Admin"
 
 msgid "Profil"
 msgstr "Profile"
@@ -132,8 +132,8 @@ msgid "Commande %(numero)s : statut mis à jour."
 msgstr "Order %(numero)s: status updated."
 
 # ---- Page Tableau de bord : en-tête et cartes de synthèse ----
-msgid "Suivez vos commandes et la performance de votre restaurant"
-msgstr "Track your orders and your restaurant's performance"
+msgid "Suivez vos commandes et la performance de votre établissement"
+msgstr "Track your orders and your business's performance"
 
 msgid "Commandes aujourd'hui"
 msgstr "Orders today"
@@ -252,8 +252,8 @@ msgid "Logo, infos, horaires, etc."
 msgstr "Logo, info, opening hours, etc."
 
 # ---- Page Commandes ----
-msgid "Suivez et gérez toutes les commandes de votre restaurant."
-msgstr "Track and manage all your restaurant's orders."
+msgid "Suivez et gérez toutes les commandes de votre établissement."
+msgstr "Track and manage all your business's orders."
 
 msgid "Total commandes"
 msgstr "Total orders"
@@ -663,8 +663,8 @@ msgstr[1] "Showing %(start)s to %(end)s of %(counter)s categories"
 msgid "Produits du menu"
 msgstr "Menu products"
 
-msgid "Gérez les produits de votre restaurant. Ajoutez, modifiez ou supprimez vos produits."
-msgstr "Manage your restaurant's products. Add, edit or delete your products."
+msgid "Gérez les produits de votre établissement. Ajoutez, modifiez ou supprimez vos produits."
+msgstr "Manage your business's products. Add, edit or delete your products."
 
 msgid "Filtres"
 msgstr "Filters"
@@ -915,8 +915,8 @@ msgstr "Link copied!"
 msgid "Nombre de tables"
 msgstr "Number of tables"
 
-msgid "Indiquez le nombre total de tables de votre restaurant."
-msgstr "Enter the total number of tables in your restaurant."
+msgid "Indiquez le nombre total de tables de votre établissement."
+msgstr "Enter the total number of tables in your business."
 
 msgid "Nombre total de tables"
 msgstr "Total number of tables"
@@ -939,19 +939,19 @@ msgstr "Occupied"
 msgid "Super administrateur"
 msgstr "Super administrator"
 
-msgid "Administrateur restaurant"
-msgstr "Restaurant administrator"
+msgid "Administrateur établissement"
+msgstr "Business administrator"
 
 # ---- Modèles : restaurant ----
-msgid "Ex. « Cuisine africaine & européenne » - affiché sous le nom sur la fiche restaurant."
-msgstr "E.g. “African & European cuisine” - displayed under the name on the restaurant page."
+msgid "Ex. « Cuisine africaine & européenne » - affiché sous le nom sur la fiche établissement."
+msgstr "E.g. “African & European cuisine” - displayed under the name on the business page."
 
-msgid "Court texte de présentation affiché sur la fiche restaurant vue par le client."
-msgstr "Short presentation text displayed on the restaurant page seen by the customer."
+msgid "Court texte de présentation affiché sur la fiche établissement vue par le client."
+msgstr "Short presentation text displayed on the business page seen by the customer."
 
-# ---- Modèles : produit ----
-msgid "La catégorie doit appartenir au même restaurant que le produit."
-msgstr "The category must belong to the same restaurant as the product."
+msgid "La catégorie doit appartenir au même établissement que le produit."
+msgstr "The category must belong to the same business as the product."
+
 
 msgid "Création"
 msgstr "Creation"
@@ -975,8 +975,9 @@ msgstr "Mobile payment"
 msgid "Paiement à table"
 msgstr "Pay at the table"
 
-msgid "La table doit appartenir au même restaurant que la commande."
-msgstr "The table must belong to the same restaurant as the order."
+msgid "La table doit appartenir au même établissement que la commande."
+msgstr "The table must belong to the same business as the order."
+
 
 # ---- Modèles : abonnements et paiements ----
 msgid "Essai gratuit"
@@ -1001,9 +1002,8 @@ msgstr "Contact message"
 msgid "Message de %(nom)s (%(restaurant)s)"
 msgstr "Message from %(nom)s (%(restaurant)s)"
 
-msgid "Sans restaurant"
-msgstr "No restaurant"
-
+msgid "Sans établissement"
+msgstr "No business"
 
 # ---- Formulaires : validations ----
 msgid "Un prix promotionnel nécessite une date de début et une date de fin."
@@ -1025,14 +1025,11 @@ msgstr "FedaPay secret key (sk_live_... or sk_sandbox_...)"
 msgid "Secret du endpoint webhook FedaPay (wh_...)"
 msgstr "FedaPay webhook endpoint secret (wh_...)"
 
-msgid "À créer dans le dashboard FedaPay du restaurant : Webhooks > New webhook, avec comme URL celle fournie par la plateforme."
-msgstr "To be created in the restaurant's FedaPay dashboard: Webhooks > New webhook, using the URL provided by the platform."
+msgid "À créer dans le dashboard FedaPay de l'établissement : Webhooks > New webhook, avec comme URL celle fournie par la plateforme."
+msgstr "To be created in the business's FedaPay dashboard: Webhooks > New webhook, using the URL provided by the platform."
 
 msgid "Nom d'utilisateur"
 msgstr "Username"
-
-msgid "Nom du restaurant"
-msgstr "Restaurant name"
 
 msgid "Téléphone"
 msgstr "Phone"
@@ -1145,8 +1142,8 @@ msgid "Le nombre de tables est déjà à jour."
 msgstr "The number of tables is already up to date."
 
 # ---- Vues : restaurant ----
-msgid "Informations du restaurant mises à jour."
-msgstr "Restaurant information updated."
+msgid "Informations de l'établissement mises à jour."
+msgstr "Business information updated."
 
 # ---- Vues : statistiques (libellés) ----
 msgid "7 jours"
@@ -1296,8 +1293,8 @@ msgid "L'e-mail n'a pas pu être envoyé pour le moment."
 msgstr "The email could not be sent at the moment."
 
 # ---- Vues : abonnement ----
-msgid "L'essai gratuit n'est plus disponible pour ce restaurant."
-msgstr "The free trial is no longer available for this restaurant."
+msgid "L'essai gratuit n'est plus disponible pour cet établissement."
+msgstr "The free trial is no longer available for this account."
 
 msgid "Votre essai gratuit de %(jours)s jours a commencé."
 msgstr "Your %(jours)s-day free trial has started."
@@ -1317,3 +1314,2121 @@ msgstr "FedaPay configuration saved. Online payment is enabled."
 
 msgid "Impossible d'enregistrer cette configuration : vérifiez les champs."
 msgstr "Unable to save this configuration: please check the fields."
+
+msgid "Top %(n)s"
+msgstr "Top %(n)s"
+
+
+# ---- Page Paramètres du restaurant ----
+msgid "Gérez toutes les informations de votre établissement et votre galerie de photos."
+msgstr "Manage all your business information and your photo gallery."
+
+
+msgid "Aperçu du menu (client)"
+msgstr "Menu preview (customer)"
+
+msgid "Enregistrer les modifications"
+msgstr "Save changes"
+
+msgid "Informations de l'établissement"
+msgstr "Business information"
+
+msgid "Nom, logo et coordonnées affichés sur le menu vu par vos clients."
+msgstr "Name, logo and contact details shown on the menu seen by your customers."
+
+msgid "Logo de %(nom)s"
+msgstr "%(nom)s logo"
+
+msgid "Etablissement"
+msgstr "Establishment"
+
+msgid "Changer le logo"
+msgstr "Change logo"
+
+msgid "Format recommandé : PNG, JPG"
+msgstr "Recommended format: PNG, JPG"
+
+msgid "Taille max : 2 Mo"
+msgstr "Max size: 2 MB"
+
+msgid "Type de cuisine"
+msgstr "Cuisine type"
+
+msgid "Ville"
+msgstr "City"
+
+msgid "Cet e-mail vient de votre compte d'inscription : modifiez-le depuis votre profil."
+msgstr "This email comes from your sign-up account: edit it from your profile."
+
+msgid "Heure d'ouverture"
+msgstr "Opening time"
+
+msgid "Heure de fermeture"
+msgstr "Closing time"
+
+msgid "Couleur principale"
+msgstr "Main color"
+
+msgid "Localisation sur la carte"
+msgstr "Location on the map"
+
+msgid "Rechercher une adresse ou un lieu…"
+msgstr "Search for an address or a place…"
+
+msgid "Rechercher"
+msgstr "Search"
+
+msgid "Ma position"
+msgstr "My location"
+
+msgid "Cliquez sur la carte pour placer le repère de votre établissement."
+msgstr "Click on the map to place the marker for your business."
+
+
+msgid "Galerie de photos"
+msgstr "Photo gallery"
+
+msgid "Ajoutez des photos de vos plats, de votre salle et de votre ambiance."
+msgstr "Add photos of your dishes, your dining room and your atmosphere."
+
+msgid "Ajouter une photo"
+msgstr "Add a photo"
+
+msgid "Photo %(n)s de la galerie"
+msgstr "Gallery photo %(n)s"
+
+msgid "Supprimer la photo"
+msgstr "Delete photo"
+
+msgid "Aucune photo pour l'instant."
+msgstr "No photos yet."
+
+msgid "Aperçu sur le menu"
+msgstr "Menu preview"
+
+msgid "(côté client)"
+msgstr "(customer side)"
+
+msgid "Voir plus"
+msgstr "See more"
+
+msgid "Voir le menu"
+msgstr "View the menu"
+
+msgid "Infos"
+msgstr "Info"
+
+msgid "Panier"
+msgstr "Cart"
+
+msgid "Suivi"
+msgstr "Tracking"
+
+msgid "Ajoutez des catégories et des produits pour voir l'aperçu du menu."
+msgstr "Add categories and products to see the menu preview."
+
+msgid "Quantité : %(q)s"
+msgstr "Quantity: %(q)s"
+
+msgid "Ajoutez des produits pour voir l'aperçu du panier."
+msgstr "Add products to see the cart preview."
+
+msgid "Mobile Money"
+msgstr "Mobile Money"
+
+msgid "Valider la commande"
+msgstr "Place order"
+
+msgid "Table 1 · Exemple de commande"
+msgstr "Table 1 · Sample order"
+
+msgid "Aucun résultat pour cette recherche."
+msgstr "No results for this search."
+
+msgid "La recherche a échoué, réessayez."
+msgstr "The search failed, please try again."
+
+msgid "La géolocalisation n'est pas disponible sur ce navigateur."
+msgstr "Geolocation is not available in this browser."
+
+msgid "Impossible d'obtenir votre position (autorisation refusée ?)."
+msgstr "Unable to get your location (permission denied?)."
+
+# ---- Page Profil ----
+msgid "Mon profil"
+msgstr "My profile"
+
+msgid "Gérez vos informations personnelles et celles de votre établissement."
+msgstr "Manage your personal information and your establishment's details."
+
+msgid "Sections du profil"
+msgstr "Profile sections"
+
+msgid "Mot de passe"
+msgstr "Password"
+
+msgid "Réinitialisation"
+msgstr "Reset"
+
+msgid "Photo de profil de %(name)s"
+msgstr "Profile photo of %(name)s"
+
+msgid "Changer la photo"
+msgstr "Change photo"
+
+msgid "Changer la photo de profil"
+msgstr "Change profile photo"
+
+msgid "Supprimer la photo de profil ?"
+msgstr "Delete the profile photo?"
+
+msgid "Établissement actif"
+msgstr "Active establishment"
+
+msgid "En attente d'activation"
+msgstr "Awaiting activation"
+
+msgid "Adresse non renseignée"
+msgstr "Address not provided"
+
+msgid "Modifier l'adresse"
+msgstr "Edit address"
+
+msgid "Informations personnelles"
+msgstr "Personal information"
+
+msgid "Modifier le nom d'utilisateur"
+msgstr "Edit username"
+
+msgid "Modifier l'e-mail"
+msgstr "Edit email"
+
+msgid "Nom de l'établissement"
+msgstr "Establishment name"
+
+msgid "Modifier le nom de l'établissement"
+msgstr "Edit business name"
+
+msgid "Ces informations sont visibles par vos clients sur le menu et sur la page de votre établissement."
+msgstr "This information is visible to your customers on the menu and on your establishment's page."
+
+msgid "Modifier vos informations"
+msgstr "Edit your information"
+
+msgid "Mettez à jour vos informations personnelles et celles de votre établissement."
+msgstr "Update your personal information and your establishment's details."
+
+msgid "Changer le mot de passe"
+msgstr "Change password"
+
+msgid "Choisissez un nouveau mot de passe pour sécuriser votre compte."
+msgstr "Choose a new password to secure your account."
+
+msgid "Afficher ou masquer le mot de passe"
+msgstr "Show or hide the password"
+
+msgid "Mot de passe actuel"
+msgstr "Current password"
+
+msgid "Nouveau mot de passe"
+msgstr "New password"
+
+msgid "Confirmer le nouveau mot de passe"
+msgstr "Confirm new password"
+
+msgid "Réinitialiser le mot de passe"
+msgstr "Reset password"
+
+msgid "Si vous avez oublié votre mot de passe, vous pouvez le réinitialiser."
+msgstr "If you forgot your password, you can reset it."
+
+
+
+# ---- Page Statistiques ----
+msgid "Suivez la performance de votre établissement en temps réel."
+msgstr "Track your business's performance in real time."
+
+
+
+msgid "Du %(debut)s au %(fin)s"
+msgstr "From %(debut)s to %(fin)s"
+
+msgid "7j"
+msgstr "7d"
+
+msgid "30j"
+msgstr "30d"
+
+msgid "90j"
+msgstr "90d"
+
+msgid "Exporter"
+msgstr "Export"
+
+msgid "Chiffre d'affaires"
+msgstr "Revenue"
+
+msgid "par rapport à la période précédente"
+msgstr "compared to the previous period"
+
+msgid "%(n)s vendu(s)"
+msgstr "%(n)s sold"
+
+msgid "Pas encore de vente sur la période"
+msgstr "No sales yet over the period"
+
+msgid "Pas encore de vente sur la période."
+msgstr "No sales yet over the period."
+
+msgid "Voir détails →"
+msgstr "View details →"
+
+msgid "Panier moyen"
+msgstr "Average basket"
+
+msgid "Évolution des commandes et du chiffre d'affaires"
+msgstr "Orders and revenue trend"
+
+msgid "Répartition des commandes par statut"
+msgstr "Orders breakdown by status"
+
+msgid "commandes"
+msgstr "orders"
+
+msgid "Top 5 produits vendus"
+msgstr "Top 5 best-selling products"
+
+msgid "%(counter)s commande"
+msgid_plural "%(counter)s commandes"
+msgstr[0] "%(counter)s order"
+msgstr[1] "%(counter)s orders"
+
+msgid "Semaine en cours"
+msgstr "Current week"
+
+msgid "Chiffre d'affaires par période"
+msgstr "Revenue by period"
+
+msgid "Aujourd'hui"
+msgstr "Today"
+
+msgid "Ce mois"
+msgstr "This month"
+
+msgid "Mois précédent"
+msgstr "Previous month"
+
+msgid "Statut de votre abonnement"
+msgstr "Your subscription status"
+
+msgid "Formule :"
+msgstr "Plan:"
+
+msgid "Date d'expiration :"
+msgstr "Expiration date:"
+
+
+
+
+msgid "%(counter)s jour restant"
+msgid_plural "%(counter)s jours restants"
+msgstr[0] "%(counter)s day left"
+msgstr[1] "%(counter)s days left"
+
+msgid "Aucun abonnement enregistré pour l'instant — vous êtes sur l'offre découverte."
+msgstr "No subscription recorded yet — you are on the discovery plan."
+
+
+# ---- Pages d'authentification (réinitialisation mot de passe) ----
+msgid "E-mail envoyé — MenuKlik"
+msgstr "Email sent — MenuKlik"
+
+msgid "Espace administrateur"
+msgstr "Administrator area"
+
+msgid "Vérifiez votre boîte mail."
+msgstr "Check your mailbox."
+
+msgid "Si un compte correspond à cette adresse, un e-mail contenant le lien de réinitialisation vient de partir (valable 1 heure). Pensez à regarder dans vos courriers indésirables."
+msgstr "If an account matches this address, an email containing the reset link has just been sent (valid for 1 hour). Remember to check your spam folder."
+
+msgid "Retour à la connexion"
+msgstr "Back to login"
+
+
+msgid "Mot de passe oublié — MenuKlik"
+msgstr "Forgot password — MenuKlik"
+
+msgid "Mot de passe oublié ?"
+msgstr "Forgot your password?"
+
+msgid "Saisissez l'adresse e-mail de votre compte, nous vous enverrons un lien pour choisir un nouveau mot de passe."
+msgstr "Enter your account's email address and we'll send you a link to choose a new password."
+
+msgid "Adresse e-mail"
+msgstr "Email address"
+
+msgid "Envoyer le lien"
+msgstr "Send the link"
+
+# ---- Modèles : produit (suite) ----
+
+
+
+# ---- Page Abonnement ----
+msgid "Abonnement"
+msgstr "Subscription"
+
+msgid "Choisissez l'offre qui correspond à votre établissement et profitez de toutes les fonctionnalités."
+msgstr "Choose the plan that fits your business and enjoy all the features."
+
+
+
+msgid "Historique de mes paiements"
+msgstr "My payment history"
+
+msgid "Votre plan actuel"
+msgstr "Your current plan"
+
+msgid "Essai gratuit en cours : il vous reste %(duree)s. Choisissez une offre ci-dessous pour continuer ensuite."
+msgstr "Free trial in progress: %(duree)s left. Choose a plan below to continue afterward."
+
+msgid "Profitez de toutes les fonctionnalités pour gérer votre établissement en toute simplicité."
+msgstr "Enjoy all the features to manage your business with ease."
+
+msgid "Fin de l'essai"
+msgstr "Trial end"
+
+msgid "Prochaine échéance"
+msgstr "Next due date"
+
+msgid "Essayez MenuKlik gratuitement pendant %(jours)s jours"
+msgstr "Try MenuKlik free for %(jours)s days"
+
+msgid "Accès à toutes les fonctionnalités, sans paiement. À la fin de l'essai, choisissez une offre pour continuer."
+msgstr "Access all features, free of charge. At the end of the trial, choose a plan to continue."
+
+msgid "Commencer l'essai gratuit"
+msgstr "Start the free trial"
+
+msgid "Nos offres"
+msgstr "Our plans"
+
+msgid "Facturation chaque mois, sans engagement"
+msgstr "Billed monthly, no commitment"
+
+msgid "mois"
+msgstr "month"
+
+msgid "an"
+msgstr "year"
+
+msgid "Accès à toutes les fonctionnalités"
+msgstr "Access to all features"
+
+msgid "Menu digital produits illimités"
+msgstr "Digital menu with unlimited products"
+
+msgid "Tables & QR codes illimités"
+msgstr "Unlimited tables & QR codes"
+
+msgid "Support prioritaire (email)"
+msgstr "Priority support (email)"
+
+msgid "Support prioritaire (email + WhatsApp)"
+msgstr "Priority support (email + WhatsApp)"
+
+msgid "Choisir cette offre"
+msgstr "Choose this plan"
+
+msgid "Facturation une fois par an"
+msgstr "Billed once a year"
+
+msgid "Informations de paiement"
+msgstr "Payment information"
+
+msgid "Moyen de paiement"
+msgstr "Payment method"
+
+msgid "Mobile Money (Moov / TMoney)"
+msgstr "Mobile Money (Moov / TMoney)"
+
+msgid "Prochain prélèvement"
+msgstr "Next charge"
+
+msgid "Gratuit"
+msgstr "Free"
+
+msgid "Derniers paiements"
+msgstr "Latest payments"
+
+msgid "Voir tout (%(n)s)"
+msgstr "View all (%(n)s)"
+
+msgid "Offre"
+msgstr "Plan"
+
+msgid "Reçu"
+msgstr "Receipt"
+
+msgid "Voir le reçu"
+msgstr "View receipt"
+
+msgid "Aucun paiement enregistré pour le moment."
+msgstr "No payment recorded yet."
+
+
+# ---- Page Historique des paiements ----
+msgid "Historique des paiements"
+msgstr "Payment history"
+
+msgid "Retrouvez tous vos paiements d'abonnement et téléchargez vos reçus."
+msgstr "Find all your subscription payments and download your receipts."
+
+msgid "Retour à l'abonnement"
+msgstr "Back to subscription"
+
+msgid "Total des paiements"
+msgstr "Total payments"
+
+msgid "Paiements réussis"
+msgstr "Successful payments"
+
+msgid "Montant payé (FCFA)"
+msgstr "Amount paid (FCFA)"
+
+msgid "Référence"
+msgstr "Reference"
+
+msgid "Aucun paiement trouvé."
+msgstr "No payment found."
+
+msgid "Page %(num)s sur %(total)s"
+msgstr "Page %(num)s of %(total)s"
+
+
+
+# ---- Page Paiement en ligne ----
+msgid "Connectez votre propre compte FedaPay pour que vos clients puissent payer en Mobile Money, directement sur votre compte."
+msgstr "Connect your own FedaPay account so your customers can pay with Mobile Money, directly to your account."
+
+msgid "Paiements simples depuis l'Afrique"
+msgstr "Simple payments from Africa"
+
+msgid "Paiement en ligne activé"
+msgstr "Online payment enabled"
+
+msgid "Votre compte FedaPay est connecté. Vos clients peuvent payer leurs commandes en Mobile Money (TMoney, Flooz...) directement sur votre compte."
+msgstr "Your FedaPay account is connected. Your customers can pay their orders with Mobile Money (TMoney, Flooz...) directly to your account."
+
+msgid "Voir les transactions"
+msgstr "View transactions"
+
+msgid "Non configuré"
+msgstr "Not configured"
+
+msgid "Vos clients ne peuvent pas encore payer en ligne"
+msgstr "Your customers cannot pay online yet"
+
+msgid "Sans configuration, seul le paiement à table est proposé sur votre menu. Suivez les 3 étapes ci-dessous (5 minutes environ)."
+msgstr "Without configuration, only pay-at-table is offered on your menu. Follow the 3 steps below (about 5 minutes)."
+
+msgid "Comment ça marche ?"
+msgstr "How does it work?"
+
+msgid "Suivez ces 3 étapes simples pour activer le paiement en ligne."
+msgstr "Follow these 3 simple steps to enable online payment."
+
+msgid "Créez un compte sur FedaPay"
+msgstr "Create a FedaPay account"
+
+msgid "Rendez-vous sur"
+msgstr "Go to"
+
+msgid "si vous n'en avez pas déjà un (c'est gratuit, ça prend quelques minutes)."
+msgstr "if you don't already have one (it's free, it takes a few minutes)."
+
+msgid "Aller sur fedapay.com"
+msgstr "Go to fedapay.com"
+
+msgid "Récupérez votre clé secrète"
+msgstr "Get your secret key"
+
+msgid "Dans votre tableau de bord FedaPay, allez dans"
+msgstr "In your FedaPay dashboard, go to"
+
+msgid "Développeurs → Clés API"
+msgstr "Developers → API Keys"
+
+msgid "et copiez votre"
+msgstr "and copy your"
+
+msgid "clé secrète"
+msgstr "secret key"
+
+msgid "(elle commence par"
+msgstr "(it starts with"
+
+msgid "Créez un webhook"
+msgstr "Create a webhook"
+
+msgid "Allez dans"
+msgstr "Go to"
+
+msgid "Webhooks → Créer un webhook"
+msgstr "Webhooks → Create a webhook"
+
+msgid "collez l'URL ci-dessous comme destination, puis copiez le secret généré."
+msgstr "paste the URL below as the destination, then copy the generated secret."
+
+msgid "URL du webhook à utiliser sur FedaPay"
+msgstr "Webhook URL to use on FedaPay"
+
+msgid "Copier"
+msgstr "Copy"
+
+msgid "Copié !"
+msgstr "Copied!"
+
+msgid "Modes de paiement acceptés"
+msgstr "Accepted payment methods"
+
+msgid "Vos clients peuvent payer avec leurs comptes Mobile Money."
+msgstr "Your customers can pay with their Mobile Money accounts."
+
+msgid "Paiements sécurisés"
+msgstr "Secure payments"
+
+msgid "Transactions protégées par FedaPay"
+msgstr "Transactions protected by FedaPay"
+
+msgid "Vos identifiants FedaPay"
+msgstr "Your FedaPay credentials"
+
+msgid "Renseignez les clés de votre compte FedaPay pour activer le service."
+msgstr "Enter your FedaPay account keys to enable the service."
+
+msgid "Mettre à jour mes identifiants"
+msgstr "Update my credentials"
+
+msgid "Activer le paiement en ligne"
+msgstr "Enable online payment"
+
+msgid "Vos identifiants sont chiffrés et ne sont jamais réaffichés une fois enregistrés."
+msgstr "Your credentials are encrypted and are never displayed again once saved."
+
+msgid "Besoin d'aide ?"
+msgstr "Need help?"
+
+msgid "Consultez la documentation FedaPay ou contactez notre support si vous rencontrez des difficultés."
+msgstr "Check the FedaPay documentation or contact our support if you encounter any issues."
+
+msgid "Accéder à la documentation"
+msgstr "Go to the documentation"
+
+# ---- Page Transactions FedaPay ----
+msgid "Transactions FedaPay"
+msgstr "FedaPay transactions"
+
+msgid "Transactions"
+msgstr "Transactions"
+
+msgid "Suivi des paiements en ligne (Mobile Money) reçus via votre compte FedaPay."
+msgstr "Tracking of online payments (Mobile Money) received via your FedaPay account."
+
+msgid "Actualiser"
+msgstr "Refresh"
+
+msgid "Total encaissé"
+msgstr "Total collected"
+
+msgid "Échouées"
+msgstr "Failed"
+
+msgid "Réussies"
+msgstr "Successful"
+
+msgid "Référence, client, n° commande…"
+msgstr "Reference, customer, order no…"
+
+msgid "Filtrer"
+msgstr "Filter"
+
+msgid "Commande"
+msgstr "Order"
+
+msgid "Aucune transaction pour le moment."
+msgstr "No transaction yet."
+
+msgid "%(counter)s transaction"
+msgid_plural "%(counter)s transactions"
+msgstr[0] "%(counter)s transaction"
+msgstr[1] "%(counter)s transactions"
+
+msgid "Montant payé"
+msgstr "Amount paid"
+
+msgid "Référence FedaPay"
+msgstr "FedaPay reference"
+
+msgid "Mode"
+msgstr "Method"
+
+msgid "Statut du paiement"
+msgstr "Payment status"
+
+msgid "Confirmé par FedaPay"
+msgstr "Confirmed by FedaPay"
+
+msgid "Échec du paiement"
+msgstr "Payment failed"
+
+msgid "En attente de confirmation"
+msgstr "Awaiting confirmation"
+
+msgid "Voir la commande liée"
+msgstr "View related order"
+
+msgid "Sélectionnez une transaction dans la liste pour voir son détail."
+msgstr "Select a transaction from the list to see its details."
+
+
+# ---- Page Notifications ----
+msgid "Ces notifications sont vos commandes, paiements et de votre abonnement."
+msgstr "These notifications are your orders, payments and your subscription."
+
+msgid "Paiements"
+msgstr "Payments"
+
+msgid "Paiement"
+msgstr "Payment"
+
+msgid "Marquer tout comme lu"
+msgstr "Mark all as read"
+
+msgid "Tout marquer comme lu"
+msgstr "Mark all as read"
+
+msgid "Aucune notification pour l'instant."
+msgstr "No notification yet."
+
+msgid "Vos notifications"
+msgstr "Your notifications"
+
+msgid "Restez informé en temps réel de l'activité de votre établissement."
+msgstr "Stay informed in real time about your business's activity."
+
+msgid "Filtrer par période"
+msgstr "Filter by period"
+
+msgid "7 derniers jours"
+msgstr "Last 7 days"
+
+msgid "30 derniers jours"
+msgstr "Last 30 days"
+
+msgid "3 derniers mois"
+msgstr "Last 3 months"
+
+msgid "Du"
+msgstr "From"
+
+msgid "Au"
+msgstr "To"
+
+msgid "Appliquer"
+msgstr "Apply"
+
+msgid "Bon à savoir"
+msgstr "Good to know"
+
+msgid "Vous pouvez marquer toutes les notifications comme lues en un seul clic."
+msgstr "You can mark all notifications as read in a single click."
+
+
+# ---- Site vitrine : base.html ----
+msgid "MenuKlik — Menu digital par QR code pour établissements"
+msgstr "MenuKlik — Digital QR code menu for establishments"
+
+msgid "MenuKlik transforme chaque table de votre établissement en point de commande : QR code, menu digital et paiement mobile, sans application à installer."
+msgstr "MenuKlik turns every table in your business into an ordering point: QR code, digital menu and mobile payment, with no app to install."
+
+msgid "Accueil"
+msgstr "Home"
+
+msgid "À propos"
+msgstr "About"
+
+msgid "Services"
+msgstr "Services"
+
+msgid "Tarifs"
+msgstr "Pricing"
+
+msgid "Contact"
+msgstr "Contact"
+
+msgid "Connexion"
+msgstr "Log in"
+
+msgid "S'inscrire"
+msgstr "Sign up"
+
+msgid "Inscription"
+msgstr "Sign up"
+
+msgid "Le menu digital par QR code, pensé pour les établissements d'Afrique de l'Ouest."
+msgstr "The digital QR code menu, designed for establishments in West Africa."
+
+msgid "Essai Gratuit"
+msgstr "Free Trial"
+
+msgid "Entreprise"
+msgstr "Company"
+
+msgid "Compte"
+msgstr "Account"
+
+msgid "Essayer gratuitement"
+msgstr "Try for free"
+
+msgid "Tous droits réservés."
+msgstr "All rights reserved."
+
+msgid "Changer de langue"
+msgstr "Change language"
+
+
+
+
+# ---- Site vitrine : page Services ----
+msgid "Services — MenuKlik"
+msgstr "Services — MenuKlik"
+
+msgid "Nos services"
+msgstr "Our services"
+
+msgid "Des solutions digitales pour les restaurants, cafés, glaciers et fast-foods"
+msgstr "Digital solutions for restaurants, cafés, ice cream shops and fast-food outlets"
+
+msgid "plus performants"
+msgstr "more efficient"
+
+msgid "MenuKlik vous accompagne avec des services simples et efficaces pour digitaliser votre établissement et améliorer l'expérience de vos clients."
+msgstr "MenuKlik supports you with simple, effective services to digitize your establishment and improve your customers' experience."
+
+msgid "Le menu MenuKlik sur smartphone, devant une ardoise « Menu digital = Clients satisfaits »"
+msgstr "The MenuKlik menu on a smartphone, in front of a slate reading “Digital menu = Happy customers”"
+
+msgid "Ce que nous offrons"
+msgstr "What we offer"
+
+msgid "Des services pensés pour votre réussite"
+msgstr "Services designed for your success"
+
+msgid "De la création de votre menu digital à la gestion de vos commandes, nous vous proposons des outils simples et performants, adaptés à vos besoins."
+msgstr "From creating your digital menu to managing your orders, we offer simple, powerful tools tailored to your needs."
+
+msgid "Cafés"
+msgstr "Cafés"
+
+msgid "Glaciers"
+msgstr "Ice cream shops"
+
+msgid "Fast-foods"
+msgstr "Fast-food outlets"
+
+msgid "Et bien plus"
+msgstr "And much more"
+
+msgid "Menu digital"
+msgstr "Digital menu"
+
+msgid "Un menu accessible par QR code sur smartphone ou tablette, simple à consulter et toujours à jour."
+msgstr "A menu accessible by QR code on smartphone or tablet, easy to browse and always up to date."
+
+msgid "Prise de commande en ligne"
+msgstr "Online ordering"
+
+msgid "Vos clients commandent directement depuis leur téléphone. Vous recevez les commandes en temps réel."
+msgstr "Your customers order directly from their phone. You receive orders in real time."
+
+msgid "Gestion simplifiée"
+msgstr "Simplified management"
+
+msgid "Suivez vos commandes et vos ventes depuis un seul espace, accessible partout."
+msgstr "Track your orders and sales from a single space, accessible anywhere."
+
+msgid "Le tableau de bord MenuKlik sur une tablette"
+msgstr "The MenuKlik dashboard on a tablet"
+
+msgid "Service vedette"
+msgstr "Featured service"
+
+msgid "Une solution complète et facile à utiliser"
+msgstr "A complete, easy-to-use solution"
+
+msgid "Gérez votre établissement où que vous soyez, avec une interface simple et intuitive. MenuKlik vous aide à gagner du temps, à fidéliser vos clients et à augmenter vos ventes."
+msgstr "Manage your establishment wherever you are, with a simple, intuitive interface. MenuKlik helps you save time, build customer loyalty and increase your sales."
+
+msgid "Découvrir nos tarifs"
+msgstr "Discover our pricing"
+
+msgid "Notre processus"
+msgstr "Our process"
+
+msgid "En 3 étapes, c'est simple"
+msgstr "It's simple, in 3 steps"
+
+msgid "1. Inscription"
+msgstr "1. Sign up"
+
+msgid "Créez votre compte en quelques minutes. Nous vérifions votre établissement, puis nous l'activons."
+msgstr "Create your account in a few minutes. We verify your establishment, then activate it."
+
+msgid "2. Configuration"
+msgstr "2. Setup"
+
+msgid "Personnalisez votre menu, vos tables et vos QR codes, et reliez votre compte FedaPay pour recevoir vos paiements."
+msgstr "Customize your menu, tables and QR codes, and connect your FedaPay account to receive your payments."
+
+msgid "3. Mise en ligne"
+msgstr "3. Go live"
+
+msgid "Placez les QR codes sur vos tables et recevez vos commandes en temps réel."
+msgstr "Place the QR codes on your tables and receive your orders in real time."
+
+
+# ---- Site vitrine : page FAQ ----
+msgid "FAQ — MenuKlik"
+msgstr "FAQ — MenuKlik"
+
+msgid "FAQ"
+msgstr "FAQ"
+
+msgid "Des réponses à"
+msgstr "Answers to"
+
+msgid "vos questions"
+msgstr "your questions"
+
+msgid "Trouvez rapidement les réponses aux questions les plus fréquentes sur MenuKlik."
+msgstr "Quickly find answers to the most frequently asked questions about MenuKlik."
+
+msgid "Menu MenuKlik sur téléphone"
+msgstr "MenuKlik menu on a phone"
+
+msgid "Questions fréquentes"
+msgstr "Frequently asked questions"
+
+msgid "Les réponses à vos questions"
+msgstr "Answers to your questions"
+
+msgid "Vous ne trouvez pas la réponse à votre question ?"
+msgstr "Can't find the answer to your question?"
+
+msgid "Contactez notre équipe, nous serons ravis de vous aider."
+msgstr "Contact our team, we'll be happy to help."
+
+msgid "Comment fonctionne MenuKlik ?"
+msgstr "How does MenuKlik work?"
+
+
+msgid "Mes clients doivent-ils installer une application ?"
+msgstr "Do my customers need to install an app?"
+
+msgid "Non. Tout fonctionne dans le navigateur du téléphone (Chrome, Edge...), sur mobile, tablette ou ordinateur. Une connexion internet est simplement nécessaire pour scanner le QR code et commander."
+msgstr "No. Everything works in the phone's browser (Chrome, Edge...), on mobile, tablet or computer. An internet connection is simply required to scan the QR code and order."
+
+msgid "Comment mes clients peuvent-ils payer ?"
+msgstr "How can my customers pay?"
+
+msgid "Ils peuvent payer par mobile money (T-Money, Flooz) directement depuis leur téléphone, ou régler à table, selon ce que vous proposez."
+msgstr "They can pay by mobile money (T-Money, Flooz) directly from their phone, or pay at the table, depending on what you offer."
+
+msgid "Comment suis-je prévenu d'une nouvelle commande ?"
+msgstr "How am I notified of a new order?"
+
+msgid "Votre tableau de bord affiche les commandes en temps réel, classées par statut (en attente, en préparation, servie, payée), avec une notification visuelle à chaque nouvelle commande."
+msgstr "Your dashboard shows orders in real time, sorted by status (pending, in preparation, served, paid), with a visual notification for each new order."
+
+
+msgid "Chaque table a son propre QR code. Le numéro de table est identifié automatiquement au scan : le client n'a rien à saisir et il n'y a aucune confusion possible."
+msgstr "Each table has its own QR code. The table number is identified automatically when scanned: the customer has nothing to enter and there is no possible confusion."
+
+msgid "Que se passe-t-il si j'ajoute ou je supprime des tables ?"
+msgstr "What happens if I add or remove tables?"
+
+msgid "Vous indiquez le nombre de tables et les QR codes sont générés automatiquement. Si ce nombre change, il suffit de régénérer les QR codes puis de les télécharger en un seul PDF imprimable, un QR numéroté par table."
+msgstr "You enter the number of tables and the QR codes are generated automatically. If this number changes, simply regenerate the QR codes and download them in a single printable PDF, one numbered QR code per table."
+
+msgid "Puis-je gérer et modifier mon menu moi-même ?"
+msgstr "Can I manage and edit my menu myself?"
+
+msgid "Oui. Vous créez vos catégories et vos produits, ajoutez des photos, modifiez les prix, lancez des promotions et masquez un plat en rupture en un clic, sans passer par nous."
+msgstr "Yes. You create your categories and products, add photos, change prices, run promotions and hide an out-of-stock dish in one click, without going through us."
+
+msgid "Oui. Le menu vu par vos clients reprend le nom, le logo, l'adresse et le téléphone de votre établissement, que vous pouvez modifier à tout moment."
+msgstr "Yes. The menu seen by your customers shows your restaurant's name, logo, address and phone number, which you can edit at any time."
+
+msgid "Quels types d'abonnement proposez-vous ? Puis-je essayer gratuitement ?"
+msgstr "What types of subscription do you offer? Can I try it for free?"
+
+msgid "Vous pouvez choisir un abonnement mensuel ou annuel, payable par mobile money. Pour tester la solution, nous offrons 1 mois gratuit. Consultez la page Tarifs pour le détail."
+msgstr "You can choose a monthly or yearly subscription, payable by mobile money. To test the solution, we offer 1 free month. See the Pricing page for details."
+
+msgid "Que se passe-t-il si mon abonnement expire ?"
+msgstr "What happens if my subscription expires?"
+
+msgid "Sans renouvellement, l'accès à votre espace d'administration est désactivé automatiquement. Vous pouvez suivre votre statut et votre date d'expiration depuis votre tableau de bord."
+msgstr "Without renewal, access to your administration area is automatically disabled. You can track your status and expiration date from your dashboard."
+
+msgid "Mon compte est-il actif dès l'inscription ?"
+msgstr "Is my account active right after sign-up?"
+
+msgid "Quelles statistiques puis-je consulter ?"
+msgstr "What statistics can I view?"
+
+msgid "Le nombre de commandes par jour, semaine et mois, vos produits les plus vendus et votre chiffre d'affaires."
+msgstr "The number of orders per day, week and month, your best-selling products and your revenue."
+
+msgid "Plusieurs membres de mon équipe peuvent-ils se connecter ?"
+msgstr "Can several members of my team log in?"
+
+msgid "Un client peut-il annuler sa commande ?"
+msgstr "Can a customer cancel their order?"
+
+msgid "Les paiements de mes clients sont-ils sécurisés ? Où va l'argent ?"
+msgstr "Are my customers' payments secure? Where does the money go?"
+
+msgid "Les paiements en ligne passent par FedaPay, un agrégateur de paiement mobile money reconnu, qui sécurise chaque transaction. L'argent payé par vos clients est reçu directement sur votre propre compte FedaPay, sous réserve des frais de l'opérateur de paiement. Une commande n'est marquée comme payée qu'une fois le paiement confirmé."
+msgstr "Online payments go through FedaPay, a recognized mobile money payment aggregator, which secures every transaction. The money paid by your customers is received directly in your own FedaPay account, subject to the payment operator's fees. An order is only marked as paid once the payment is confirmed."
+
+msgid "Comment je reçois les paiements de mes clients ?"
+msgstr "How do I receive my customers' payments?"
+
+msgid "Vous créez votre propre compte FedaPay et le reliez à votre espace MenuKlik. Ensuite, chaque paiement effectué par un client est versé directement sur votre compte, sans passer par nous."
+msgstr "You create your own FedaPay account and connect it to your MenuKlik area. Then, every payment made by a customer is paid directly into your account, without going through us."
+
+msgid "Vous n'avez pas trouvé la réponse ?"
+msgstr "Didn't find the answer?"
+
+msgid "Notre équipe est disponible pour vous aider. N'hésitez pas à nous contacter."
+msgstr "Our team is available to help you. Don't hesitate to contact us."
+
+msgid "Nous contacter"
+msgstr "Contact us"
+
+msgid "Assistance rapide"
+msgstr "Fast support"
+
+msgid "Réponse sous 24h"
+msgstr "Reply within 24h"
+
+msgid "Une équipe à votre écoute"
+msgstr "A team that listens"
+
+msgid "Du lundi au samedi"
+msgstr "Monday to Saturday"
+
+msgid "Votre satisfaction"
+msgstr "Your satisfaction"
+
+msgid "Notre priorité"
+msgstr "Our priority"
+
+
+# ---- Site vitrine : footer (base.html) ----
+msgid "Liens rapides"
+msgstr "Quick links"
+
+msgid "Nos coordonnées"
+msgstr "Our contact details"
+
+msgid "Newsletter"
+msgstr "Newsletter"
+
+msgid "Recevez nos actualités et nos offres spéciales."
+msgstr "Receive our news and special offers."
+
+
+# ---- Site vitrine : inscription à la newsletter ----
+msgid "Veuillez saisir une adresse e-mail valide."
+msgstr "Please enter a valid email address."
+
+msgid "Cette adresse est déjà abonnée à notre newsletter."
+msgstr "This address is already subscribed to our newsletter."
+
+msgid "Merci de vous être abonné ! Vous recevrez bientôt nos actualités et nos offres."
+msgstr "Thank you for subscribing! You'll soon receive our news and offers."
+
+msgid "Merci de votre abonnement à MenuKlik"
+msgstr "Thank you for subscribing to MenuKlik"
+
+msgid ""
+"Bonjour,\n\n"
+"Merci de vous être abonné à la newsletter de MenuKlik !\n"
+"Vous recevrez bientôt nos actualités et nos offres spéciales.\n\n"
+"L'équipe MenuKlik"
+msgstr ""
+"Hello,\n\n"
+"Thank you for subscribing to the MenuKlik newsletter!\n"
+"You will soon receive our news and special offers.\n\n"
+"The MenuKlik team"
+
+msgid "Abonné newsletter"
+msgstr "Newsletter subscriber"
+
+msgid "Abonnés newsletter"
+msgstr "Newsletter subscribers"
+
+msgid "Votre adresse e-mail"
+msgstr "Your email address"
+
+msgid "S'abonner"
+msgstr "Subscribe"
+
+
+
+
+
+# ---- Site vitrine : page d'accueil ----
+msgid "Le menu digital par"
+msgstr "The digital menu by"
+
+msgid "QR code"
+msgstr "QR code"
+
+msgid "pour vos établissements"
+msgstr "for your business"
+
+msgid "Offrez à vos clients une expérience moderne et rapide : menu en ligne, commande et paiement mobile, sans application à installer."
+msgstr "Offer your customers a modern, fast experience: online menu, ordering and mobile payment, with no app to install."
+
+msgid "Essayer Gratuitement"
+msgstr "Try for Free"
+
+msgid "Découvrir MenuKlik"
+msgstr "Discover MenuKlik"
+
+msgid "Tableau de bord MenuKlik sur un ordinateur"
+msgstr "MenuKlik dashboard on a computer"
+
+msgid "Qr Code Client"
+msgstr "Customer QR code"
+
+msgid "Scannez le QR code pour voir le menu"
+msgstr "Scan the QR code to see the menu"
+
+msgid "Pourquoi MenuKlik ?"
+msgstr "Why MenuKlik?"
+
+msgid "Une solution simple et complète"
+msgstr "A simple, complete solution"
+
+msgid "Un menu accessible via QR code, sur smartphone ou tablette."
+msgstr "A menu accessible via QR code, on smartphone or tablet."
+
+msgid "Commande en ligne"
+msgstr "Online ordering"
+
+msgid "Les clients commandent directement depuis leur téléphone."
+msgstr "Customers order directly from their phone."
+
+msgid "Paiement sécurisé via T-Money, Flooz ou règlement en salle."
+msgstr "Secure payment via T-Money, Flooz or payment in the dining room."
+
+msgid "Suivez vos commandes, vos ventes et vos stocks en temps réel."
+msgstr "Track your orders, sales and stock in real time."
+
+msgid "Une meilleure expérience"
+msgstr "A better experience"
+
+msgid "Des clients satisfaits, plus de fidélité et plus de ventes."
+msgstr "Happy customers, more loyalty and more sales."
+
+msgid "À propos de MenuKlik"
+msgstr "About MenuKlik"
+
+msgid "La digitalisation de votre établissement, tout simplement"
+msgstr "Digitizing your business, simply"
+
+msgid "MenuKlik est une plateforme SaaS qui permet aux établissements, cafés et snacks de proposer leur menu en ligne, de gérer leurs commandes et d'accepter les paiements mobiles, sans application à installer."
+msgstr "MenuKlik is a SaaS platform that lets establishments, cafés and snack bars offer their menu online, manage their orders and accept mobile payments, with no app to install."
+
+msgid "En savoir plus"
+msgstr "Learn more"
+
+msgid "Menu client MenuKlik"
+msgstr "MenuKlik customer menu"
+
+msgid "Menu en ligne"
+msgstr "Online menu"
+
+msgid "Commande rapide"
+msgstr "Fast ordering"
+
+msgid "Suivi des commandes"
+msgstr "Order tracking"
+
+msgid "Ils nous font confiance"
+msgstr "They trust us"
+
+msgid "Ce qu'ils en disent"
+msgstr "What they say"
+
+msgid "Précédent"
+msgstr "Previous"
+
+msgid "Suivant"
+msgstr "Next"
+
+msgid "MenuKlik a vraiment changé notre façon de travailler. Nos clients commandent plus facilement et nous gérons mieux nos ventes. C'est simple et efficace !"
+msgstr "MenuKlik has truly changed the way we work. Our customers order more easily and we manage our sales better. It's simple and effective!"
+
+msgid "Propriétaire – Le Jardin d'Abidjan"
+msgstr "Owner – Le Jardin d'Abidjan"
+
+msgid "Les commandes arrivent par table et on change leur statut en un clic, même en plein service."
+msgstr "Orders arrive by table and we change their status in one click, even in the middle of service."
+
+msgid "Fonction – Nom de l'établissement"
+msgstr "Position – Business name"
+
+msgid "Plus besoin de réimprimer la carte : on modifie un prix et le menu se met à jour tout de suite."
+msgstr "No more reprinting the menu: we change a price and the menu updates right away."
+
+msgid "Prêt à passer au digital ?"
+msgstr "Ready to go digital?"
+
+msgid "Rejoignez les établissements qui font confiance à MenuKlik."
+msgstr "Join the establishments that trust MenuKlik."
+
+msgid "Commencer maintenant"
+msgstr "Get started now"
+
+
+# ---- Site vitrine : page À propos ----
+msgid "À propos — MenuKlik"
+msgstr "About — MenuKlik"
+
+msgid "Notre histoire, votre meilleure"
+msgstr "Our story, your best"
+
+msgid "expérience culinaire"
+msgstr "culinary experience"
+
+msgid "MenuKlik est née d'une simple idée : rendre la découverte et la commande de plats plus facile, plus rapide et plus agréable pour tous. Nous croyons qu'un bon repas peut transformer une journée, et c'est pour cela que nous mettons la technologie au service de la gastronomie."
+msgstr "MenuKlik was born from a simple idea: to make discovering and ordering dishes easier, faster and more enjoyable for everyone. We believe a good meal can transform a day, which is why we put technology at the service of gastronomy."
+
+msgid "Un client consulte le menu MenuKlik sur son téléphone"
+msgstr "A customer browses the MenuKlik menu on their phone"
+
+msgid "Nos valeurs"
+msgstr "Our values"
+
+msgid "Ce qui nous anime chaque jour"
+msgstr "What drives us every day"
+
+msgid "Chez MenuKlik, nous sommes convaincus que la technologie peut rapprocher les gens de bonnes expériences culinaires. Nos valeurs guident chacune de nos décisions et nous permettent de mieux servir nos clients, établissements et livreurs."
+msgstr "At MenuKlik, we are convinced that technology can bring people closer to great culinary experiences. Our values guide each of our decisions and help us better serve our customers, establishments and delivery partners."
+
+msgid "Simplicité"
+msgstr "Simplicity"
+
+msgid "Une solution facile à utiliser, pour tous, au quotidien."
+msgstr "An easy-to-use solution, for everyone, every day."
+
+msgid "Confiance"
+msgstr "Trust"
+
+msgid "Des paiements sécurisés et des établissements vérifiés."
+msgstr "Secure payments and verified establishments."
+
+msgid "Proximité"
+msgstr "Proximity"
+
+msgid "Toujours plus proche de nos clients, où qu'ils soient."
+msgstr "Always closer to our customers, wherever they are."
+
+msgid "Notre mission"
+msgstr "Our mission"
+
+msgid "Faciliter l'accès à une"
+msgstr "Making access to"
+
+msgid "bonne cuisine pour tous"
+msgstr "good food easier for everyone"
+
+msgid "Notre mission est de connecter les clients avec leurs établissements préférés, en offrant une plateforme simple, rapide et fiable. Nous voulons que chaque repas soit une expérience agréable, peu importe l'endroit et le moment."
+msgstr "Our mission is to connect customers with their favorite establishments by offering a simple, fast and reliable platform. We want every meal to be an enjoyable experience, no matter the place or the time."
+
+msgid "Etablissements partenaires"
+msgstr "Partner establishments"
+
+msgid "Villes couvertes"
+msgstr "Cities covered"
+
+
+
+
+
+# ---- Site vitrine : page Contact ----
+msgid "Contact — MenuKlik"
+msgstr "Contact — MenuKlik"
+
+msgid "Une question ?"
+msgstr "Got a question?"
+
+msgid "Nous sommes là !"
+msgstr "We're here!"
+
+msgid "Notre équipe est à votre écoute pour répondre à toutes vos questions, vous accompagner ou simplement échanger avec vous. N'hésitez pas à nous contacter."
+msgstr "Our team is here to answer all your questions, support you or simply chat with you. Don't hesitate to contact us."
+
+msgid "Un smartphone affichant le menu MenuKlik : des plats délicieux, près de vous"
+msgstr "A smartphone showing the MenuKlik menu: delicious dishes, close to you"
+
+msgid "Écrivez-nous"
+msgstr "Write to us"
+
+msgid "Envoyez-nous un message"
+msgstr "Send us a message"
+
+msgid "Remplissez le formulaire ci-dessous et nous vous répondrons dans les plus brefs délais."
+msgstr "Fill in the form below and we will get back to you as soon as possible."
+
+msgid "Envoyer le message"
+msgstr "Send message"
+
+msgid "E-mail"
+msgstr "Email"
+
+msgid "Message"
+msgstr "Message"
+
+msgid "Déjà client ?"
+msgstr "Already a customer?"
+
+msgid "Rendez-vous directement sur votre espace administrateur."
+msgstr "Go straight to your administrator area."
+
+msgid "Se connecter"
+msgstr "Log in"
+
+
+# ---- Site vitrine : page Tarifs ----
+msgid "Tarifs — MenuKlik"
+msgstr "Pricing — MenuKlik"
+
+msgid "Nos tarifs"
+msgstr "Our pricing"
+
+msgid "Des offres simples et adaptées à"
+msgstr "Simple plans tailored to"
+
+msgid "vos besoins"
+msgstr "your needs"
+
+msgid "Choisissez le plan qui vous convient et commencez dès aujourd'hui à digitaliser votre établissement avec MenuKlik."
+msgstr "Choose the plan that suits you and start digitizing your establishment with MenuKlik today."
+
+msgid "Nos plans"
+msgstr "Our plans"
+
+msgid "Un plan pour"
+msgstr "A plan for"
+
+msgid "chaque étape"
+msgstr "every stage"
+
+msgid "Profitez d'un essai gratuit pour découvrir toutes les fonctionnalités. Ensuite, choisissez l'offre qui correspond à la taille de votre activité."
+msgstr "Enjoy a free trial to discover all the features. Then choose the plan that matches the size of your business."
+
+msgid "1 mois"
+msgstr "1 month"
+
+msgid "Découvrez MenuKlik dans votre établissement, sans engagement."
+msgstr "Discover MenuKlik in your establishment, with no commitment."
+
+msgid "Toutes les fonctionnalités de l'offre mensuelle"
+msgstr "All the features of the monthly plan"
+
+msgid "Aucun moyen de paiement requis"
+msgstr "No payment method required"
+
+msgid "Accompagnement à la mise en route"
+msgstr "Help getting started"
+
+msgid "Commencer gratuitement"
+msgstr "Start for free"
+
+msgid "Le plus populaire"
+msgstr "Most popular"
+
+msgid "Pour un établissement en activité, avec la souplesse d'un engagement court."
+msgstr "For an establishment in operation, with the flexibility of a short commitment."
+
+
+
+msgid "Promotions et gestion des disponibilités"
+msgstr "Promotions and availability management"
+
+msgid "Choisir ce plan"
+msgstr "Choose this plan"
+
+msgid "Le même service que l'offre mensuelle, avec un tarif réduit sur l'année."
+msgstr "The same service as the monthly plan, at a reduced yearly rate."
+
+msgid "Tout ce qui est inclus dans l'offre mensuelle"
+msgstr "Everything included in the monthly plan"
+
+msgid "Menu digital et QR codes par table"
+msgstr "Digital menu and QR codes for every table"
+
+msgid "Prise de commande depuis le téléphone du client"
+msgstr "Ordering straight from the customer's phone"
+
+msgid "Tableau de bord des commandes en temps réel"
+msgstr "Real-time orders dashboard"
+
+msgid "Tables et QR codes illimités (export PDF imprimable)"
+msgstr "Unlimited tables and QR codes (printable PDF export)"
+
+msgid "Menu digital sans application à installer"
+msgstr "Digital menu with no app to install"
+
+msgid "Paiement mobile (T-Money, Flooz) ou à table"
+msgstr "Mobile payment (T-Money, Flooz) or pay at the table"
+
+msgid "Commandes en temps réel avec notification"
+msgstr "Real-time orders with notifications"
+
+msgid "Statistiques complètes (commandes, ventes, chiffre d'affaires)"
+msgstr "Full statistics (orders, sales, revenue)"
+
+msgid "Menu personnalisé à l'image de votre établissement"
+msgstr "Menu customized to your establishment's image"
+
+msgid "Statistiques complètes et suivi des ventes"
+msgstr "Full statistics and sales tracking"
+
+msgid "Économie de 2 mois (10 mois payés sur 12)"
+msgstr "Save 2 months (pay for 10 months out of 12)"
+
+
+msgid "Montants indicatifs, communiqués précisément à l'inscription selon la taille de votre établissement."
+msgstr "Indicative amounts, confirmed precisely at sign-up depending on the size of your establishment."
+
+msgid "Une question ? Contactez l'équipe."
+msgstr "Got a question? Contact the team."
+
+msgid "Paiement sécurisé"
+msgstr "Secure payment"
+
+msgid "Vos données sont protégées et sécurisées."
+msgstr "Your data is protected and secure."
+
+msgid "Support réactif"
+msgstr "Responsive support"
+
+msgid "Notre équipe est disponible pour vous accompagner."
+msgstr "Our team is available to support you."
+
+msgid "Accessible partout"
+msgstr "Accessible anywhere"
+
+msgid "Gérez votre établissement depuis n'importe quel appareil."
+msgstr "Manage your establishment from any device."
+
+msgid "Sans engagement"
+msgstr "No commitment"
+
+msgid "Vous êtes libre de changer à tout moment."
+msgstr "You are free to change at any time."
+
+
+
+# ---- FAQ : textes modifiés (restaurant → établissement) ----
+msgid "Chaque table de votre établissement reçoit un QR code. Le client le scanne avec son téléphone, consulte votre menu, passe commande et peut payer, sans rien installer. La commande arrive en temps réel sur votre tableau de bord."
+msgstr "Each table in your establishment gets a QR code. The customer scans it with their phone, browses your menu, places an order and can pay, without installing anything. The order arrives in real time on your dashboard."
+
+msgid "Comment mon établissement sait-il de quelle table vient la commande ?"
+msgstr "How does my establishment know which table an order comes from?"
+
+msgid "Le menu peut-il être personnalisé à l'image de mon établissement ?"
+msgstr "Can the menu be customized to match my establishment's image?"
+
+
+
+msgid "Pas immédiatement. Après votre inscription, notre équipe vérifie qu'il s'agit bien d'un établissement, puis active votre compte. Vous pouvez ensuite configurer votre menu, vos tables et vos QR codes."
+msgstr "Not immediately. After you sign up, our team verifies that it is a genuine establishment, then activates your account. You can then set up your menu, tables and QR codes."
+
+msgid "Mes données sont-elles protégées ? Les autres établissements peuvent-ils les voir ?"
+msgstr "Is my data protected? Can other establishments see it?"
+
+msgid "Non. Chaque établissement n'accède qu'à ses propres données. Les échanges sont chiffrés en HTTPS, les mots de passe sont protégés et les paiements sont vérifiés auprès de l'opérateur avant d'être validés."
+msgstr "No. Each establishment can only access its own data. Communications are encrypted with HTTPS, passwords are protected and payments are verified with the operator before being validated."
+
+msgid "Chaque établissement dispose pour l'instant d'un compte administrateur. Les comptes multiples (serveurs, cuisine) font partie de nos évolutions prévues."
+msgstr "Each establishment currently has one administrator account. Multiple accounts (waiters, kitchen) are part of our planned upgrades."
+
+msgid "Oui, tant que la commande n'a pas été payée ni servie, elle peut être annulée. L'établissement voit immédiatement le changement de statut sur son tableau de bord."
+msgstr "Yes, as long as the order has not been paid or served, it can be cancelled. The establishment immediately sees the status change on its dashboard."
+
+
+# ---- Page de connexion ----
+msgid "Bienvenue sur"
+msgstr "Welcome to"
+
+msgid "Gérez les commandes de votre établissement en quelques clics et profitez d'une expérience simple et rapide."
+msgstr "Manage your orders in a few clicks and enjoy a simple, fast experience."
+
+msgid "Rapide"
+msgstr "Fast"
+
+msgid "Suivez vos commandes en temps réel."
+msgstr "Track your orders in real time."
+
+msgid "Sécurisé"
+msgstr "Secure"
+
+msgid "Vos données sont protégées."
+msgstr "Your data is protected."
+
+msgid "Partout"
+msgstr "Everywhere"
+
+msgid "Accessible depuis n'importe où."
+msgstr "Accessible from anywhere."
+
+msgid "Pas encore de compte ?"
+msgstr "No account yet?"
+
+msgid "Inscrire mon établissement →"
+msgstr "Register my business →"
+
+msgid "Accédez à votre tableau de bord pour gérer vos commandes, votre menu et vos statistiques."
+msgstr "Access your dashboard to manage your orders, your menu and your statistics."
+
+msgid "Nom d'utilisateur ou mot de passe incorrect."
+msgstr "Incorrect username or password."
+
+msgid "Vous n'avez pas de compte ?"
+msgstr "Don't have an account?"
+
+msgid "Inscrivez votre établissement →"
+msgstr "Register your business →"
+
+
+msgid "Un compte existe déjà avec cette adresse e-mail."
+msgstr "An account already exists with this email address."
+
+msgid "Un établissement avec un nom très proche existe déjà."
+msgstr "A business with a very similar name already exists."
+
+
+# ---- Page d'inscription ----
+msgid "Rejoignez MenuKlik"
+msgstr "Join MenuKlik"
+
+msgid "et savourez la différence !"
+msgstr "and taste the difference!"
+
+msgid "Créez votre compte en quelques minutes et profitez dès maintenant d'une expérience de gestion simple, rapide et sécurisée."
+msgstr "Create your account in a few minutes and enjoy a simple, fast and secure management experience right away."
+
+msgid "Suivez vos commandes en quelques clics."
+msgstr "Track your orders in a few clicks."
+
+msgid "Vous avez déjà un compte ?"
+msgstr "Already have an account?"
+
+msgid "Se connecter →"
+msgstr "Log in →"
+
+msgid "Créer un compte"
+msgstr "Create an account"
+
+msgid "sur MenuKlik"
+msgstr "on MenuKlik"
+
+msgid "Après l'inscription, votre établissement reste en attente de validation le temps que nous l'activions. Vous êtes prévenu dès que c'est fait."
+msgstr "After sign-up, your business remains pending validation until we activate it. You will be notified as soon as it is done."
+
+msgid "8 caractères minimum."
+msgstr "At least 8 characters."
+
+msgid "Créer mon compte"
+msgstr "Create my account"
+
+msgid "Déjà inscrit ?"
+msgstr "Already registered?"
+
+msgid "Connectez-vous →"
+msgstr "Log in →"
+
+msgid "Inscription reçue !"
+msgstr "Registration received!"
+
+msgid "Votre compte a bien été créé. Votre établissement est en attente d'activation par notre équipe, vous recevrez un e-mail dès que ce sera fait."
+msgstr "Your account has been created. Your business is awaiting activation by our team, you will receive an email as soon as it is done."
+
+msgid "J'ai compris"
+msgstr "Got it"
+
+
+
+# ---- Site vitrine : page À propos (nouvelles entrées) ----
+msgid "MenuKlik est né d'une simple idée : rendre la découverte et la commande de plats plus facile, plus rapide et plus agréable pour tous. Nous croyons qu'un bon repas peut transformer une journée, et c'est pour cela que nous mettons la technologie au service de la gastronomie."
+msgstr "MenuKlik was born from a simple idea: to make discovering and ordering dishes easier, faster and more enjoyable for everyone. We believe a good meal can transform a day, which is why we put technology at the service of gastronomy."
+
+msgid "Notre histoire"
+msgstr "Our story"
+
+msgid "Pourquoi nous avons créé"
+msgstr "Why we created"
+
+msgid "MenuKlik est né à Lomé d'un constat : dans beaucoup d'établissements, prendre une commande reste long, source d'erreurs, et le menu papier se réimprime à chaque changement de prix."
+msgstr "MenuKlik was born in Lomé from an observation: in many establishments, taking an order is still slow and error-prone, and the paper menu has to be reprinted every time a price changes."
+
+msgid "Nous avons voulu une solution que n'importe quel établissement peut utiliser dès le premier jour : un QR code sur la table, aucune application à installer, et un paiement mobile adapté à la réalité locale."
+msgstr "We wanted a solution that any establishment can use from day one: a QR code on the table, no app to install, and mobile payment adapted to local realities."
+
+msgid "L'équipe MenuKlik"
+msgstr "The MenuKlik team"
+
+msgid "Ce que nous changeons"
+msgstr "What we change"
+
+msgid "Trois irritants du quotidien, un seul outil"
+msgstr "Three everyday pain points, one single tool"
+
+msgid "L'attente"
+msgstr "Waiting"
+
+msgid "Le client commande quand il est prêt, sans attendre qu'un serveur se libère."
+msgstr "Customers order when they are ready, without waiting for a waiter to become free."
+
+msgid "Les erreurs"
+msgstr "Mistakes"
+
+msgid "La commande est saisie par le client et rattachée à sa table par le QR code."
+msgstr "The order is entered by the customer and linked to their table through the QR code."
+
+msgid "Le menu figé"
+msgstr "The fixed menu"
+
+msgid "Prix, promotions et ruptures se modifient en un clic, sans réimpression."
+msgstr "Prices, promotions and out-of-stock items change in one click, with no reprinting."
+
+msgid "Chez MenuKlik, nous sommes convaincus que la technologie peut rapprocher les gens de bonnes expériences culinaires. Nos valeurs guident chacune de nos décisions et nous permettent de mieux servir nos clients et leurs établissements."
+msgstr "At MenuKlik, we are convinced that technology can bring people closer to great culinary experiences. Our values guide each of our decisions and help us better serve our customers and their establishments."
+
+msgid "d'essai gratuit"
+msgstr "free trial"
+
+msgid "web, sans application"
+msgstr "web-based, no app"
+
+msgid "moyens de paiement mobile : T-Money et Flooz"
+msgstr "mobile payment methods: T-Money and Flooz"
+
+msgid "site disponible en deux langues"
+msgstr "site available in two languages"
+
+msgid "Feuille de route"
+msgstr "Roadmap"
+
+msgid "Un produit qui avance avec ses premiers utilisateurs"
+msgstr "A product that grows with its first users"
+
+msgid "MenuKlik est un jeune produit. Voici ce qui est disponible et ce que nous construisons ensuite, avec vos retours."
+msgstr "MenuKlik is a young product. Here is what is available and what we are building next, with your feedback."
+
+msgid "Menu digital et QR code par table"
+msgstr "Digital menu and QR code for every table"
+
+msgid "Commandes en temps réel"
+msgstr "Real-time orders"
+
+msgid "Paiement mobile via FedaPay"
+msgstr "Mobile payment via FedaPay"
+
+msgid "Statistiques et suivi des ventes"
+msgstr "Statistics and sales tracking"
+
+msgid "Prochainement"
+msgstr "Coming soon"
+
+msgid "Comptes multiples (serveurs, cuisine)"
+msgstr "Multiple accounts (waiters, kitchen)"
+
+msgid "Notifications push dans le navigateur"
+msgstr "Push notifications in the browser"
+
+msgid "Mode hors ligne du menu"
+msgstr "Offline mode for the menu"
+
+msgid "Plus tard"
+msgstr "Later"
+
+msgid "Intégration caisse (POS)"
+msgstr "Point-of-sale (POS) integration"
+
+msgid "Suivi des tables occupées / libres"
+msgstr "Tracking of occupied / free tables"
+
+msgid "logo"
+msgstr "logo"
+
+msgid "Soyez parmi les premiers établissements à passer au digital."
+msgstr "Be among the first establishments to go digital."
+
+
+
+# ---- Site vitrine : page d'accueil (nouvelles entrées) ----
+msgid "Logo MenuKlik"
+msgstr "MenuKlik logo"
+
+msgid "Comment ça marche"
+msgstr "How it works"
+
+msgid "En ligne en 3 étapes"
+msgstr "Online in 3 steps"
+
+msgid "Créez votre menu"
+msgstr "Create your menu"
+
+msgid "Ajoutez vos catégories, vos plats, vos photos et vos prix depuis votre tableau de bord."
+msgstr "Add your categories, dishes, photos and prices from your dashboard."
+
+msgid "Imprimez vos QR codes"
+msgstr "Print your QR codes"
+
+msgid "Un QR code par table, généré automatiquement et téléchargeable en un seul PDF."
+msgstr "One QR code per table, generated automatically and downloadable in a single PDF."
+
+msgid "Recevez les commandes"
+msgstr "Receive orders"
+
+msgid "Vos clients scannent, commandent et paient. Vous suivez tout en temps réel."
+msgstr "Your customers scan, order and pay. You follow everything in real time."
+
+msgid "Chaque commande arrive en temps réel, avec le bon numéro de table"
+msgstr "Every order arrives in real time, with the right table number"
+
+msgid "Plus d'erreurs de prise de commande ni de papiers perdus. Votre tableau de bord classe les commandes par statut et vous prévient à chaque nouvelle commande."
+msgstr "No more order-taking mistakes or lost slips of paper. Your dashboard sorts orders by status and alerts you to every new order."
+
+msgid "Statuts : en attente, en préparation, servie, payée"
+msgstr "Statuses: pending, in preparation, served, paid"
+
+msgid "Table identifiée automatiquement au scan"
+msgstr "Table identified automatically on scan"
+
+msgid "Notification visuelle à chaque commande"
+msgstr "Visual notification for every order"
+
+msgid "Tableau de bord des commandes MenuKlik"
+msgstr "MenuKlik orders dashboard"
+
+msgid "Un menu toujours à jour, que vous modifiez vous-même"
+msgstr "An always up-to-date menu that you edit yourself"
+
+msgid "Changez un prix, lancez une promotion ou masquez un plat en rupture en un clic. Vos clients voient la mise à jour immédiatement, sans réimpression."
+msgstr "Change a price, run a promotion or hide an out-of-stock dish in one click. Your customers see the update immediately, with no reprinting."
+
+msgid "Catégories, photos, descriptions et prix"
+msgstr "Categories, photos, descriptions and prices"
+
+msgid "Promotions et disponibilité en un clic"
+msgstr "Promotions and availability in one click"
+
+msgid "Votre nom, votre logo et vos coordonnées"
+msgstr "Your name, your logo and your contact details"
+
+msgid "Menu client MenuKlik sur téléphone"
+msgstr "MenuKlik customer menu on a phone"
+
+msgid "Paiement et suivi"
+msgstr "Payment and tracking"
+
+msgid "Vos clients paient par mobile money, l'argent arrive chez vous"
+msgstr "Your customers pay by mobile money, the money goes straight to you"
+
+msgid "Les paiements en ligne passent par FedaPay (T-Money, Flooz). Une commande n'est marquée comme payée qu'une fois le paiement confirmé. Vos statistiques vous montrent ce qui se vend le mieux."
+msgstr "Online payments go through FedaPay (T-Money, Flooz). An order is only marked as paid once the payment is confirmed. Your statistics show you what sells best."
+
+msgid "Paiement mobile ou règlement à table"
+msgstr "Mobile payment or payment at the table"
+
+msgid "Produits les plus vendus et chiffre d'affaires"
+msgstr "Best-selling products and revenue"
+
+msgid "Commandes par jour, semaine et mois"
+msgstr "Orders per day, week and month"
+
+msgid "Statistiques MenuKlik"
+msgstr "MenuKlik statistics"
+
+msgid "Pourquoi changer ?"
+msgstr "Why switch?"
+
+msgid "Menu papier ou MenuKlik"
+msgstr "Paper menu or MenuKlik"
+
+msgid "Menu papier"
+msgstr "Paper menu"
+
+msgid "Réimpression à chaque changement de prix"
+msgstr "Reprinting every time a price changes"
+
+msgid "Clients qui attendent pour commander"
+msgstr "Customers waiting to order"
+
+msgid "Erreurs de commande et de table"
+msgstr "Order and table mistakes"
+
+msgid "Plat en rupture encore proposé"
+msgstr "Out-of-stock dishes still offered"
+
+msgid "Prix et plats modifiés en un clic"
+msgstr "Prices and dishes changed in one click"
+
+msgid "Le client commande depuis son téléphone"
+msgstr "The customer orders from their phone"
+
+msgid "Table identifiée par le QR code"
+msgstr "Table identified by the QR code"
+
+msgid "Plat masqué dès qu'il est en rupture"
+msgstr "Dish hidden as soon as it is out of stock"
+
+msgid "Pour qui ?"
+msgstr "Who is it for?"
+
+msgid "Pensé pour tous les établissements"
+msgstr "Designed for every kind of establishment"
+
+msgid "Restaurants"
+msgstr "Restaurants"
+
+msgid "Snacks et maquis"
+msgstr "Snack bars and maquis"
+
+msgid "Essayez maintenant"
+msgstr "Try it now"
+
+msgid "Scannez et testez comme un client"
+msgstr "Scan and test like a customer"
+
+msgid "Scannez ce QR code avec votre téléphone : vous arrivez sur un restaurant de démonstration. Parcourez le menu, remplissez un panier et passez une commande test."
+msgstr "Scan this QR code with your phone: you will land on a demo restaurant. Browse the menu, fill a cart and place a test order."
+
+msgid "Ouvrir la démo"
+msgstr "Open the demo"
+
+msgid "Démo sur WhatsApp"
+msgstr "Demo on WhatsApp"
+
+msgid "QR code de la démo"
+msgstr "Demo QR code"
+
+msgid "Restaurants pionniers"
+msgstr "Pioneer restaurants"
+
+msgid "Rejoignez les premiers établissements de Lomé : 1 mois gratuit et un accompagnement direct de l'équipe."
+msgstr "Join the first establishments in Lomé: 1 free month and direct support from the team."
+
+msgid "Vous vous demandez peut-être"
+msgstr "You may be wondering"
+
+msgid "Non. Tout fonctionne dans le navigateur du téléphone, après un simple scan du QR code."
+msgstr "No. Everything works in the phone's browser, after a simple scan of the QR code."
+
+msgid "Puis-je essayer gratuitement ?"
+msgstr "Can I try it for free?"
+
+msgid "Oui, 1 mois gratuit, sans moyen de paiement requis."
+msgstr "Yes, 1 free month, with no payment method required."
+
+msgid "Où va l'argent payé par mes clients ?"
+msgstr "Where does the money paid by my customers go?"
+
+msgid "Directement sur votre propre compte FedaPay, sans passer par nous."
+msgstr "Directly into your own FedaPay account, without going through us."
+
+msgid "Que se passe-t-il si j'ajoute des tables ?"
+msgstr "What happens if I add tables?"
+
+msgid "Vous indiquez le nouveau nombre de tables, puis vous régénérez et retéléchargez vos QR codes en PDF."
+msgstr "You enter the new number of tables, then regenerate and re-download your QR codes as a PDF."
+
+msgid "Voir toutes les questions"
+msgstr "See all questions"
+
+# ---- Site vitrine : page Services (nouvelles entrées) ----
+
+msgid "Cas d'usage"
+msgstr "Use cases"
+
+msgid "Adapté à votre type d'établissement"
+msgstr "Suited to your type of establishment"
+
+msgid "Des exemples de situations où MenuKlik fait gagner du temps au quotidien."
+msgstr "Examples of situations where MenuKlik saves time every day."
+
+msgid "Un service plus fluide en salle"
+msgstr "Smoother service in the dining room"
+
+msgid "Chaque table a son QR code. Le client consulte les catégories (plats, boissons, desserts) et commande à son rythme, pendant que l'équipe se concentre sur le service."
+msgstr "Each table has its own QR code. Customers browse the categories (dishes, drinks, desserts) and order at their own pace, while the team focuses on service."
+
+msgid "Une carte qui suit votre journée"
+msgstr "A menu that follows your day"
+
+msgid "Lancez une promotion du matin, changez un prix ou masquez un produit épuisé en un clic, sans réimprimer la carte."
+msgstr "Launch a morning promotion, change a price or hide a sold-out product in one click, without reprinting the menu."
+
+msgid "Des parfums toujours à jour"
+msgstr "Flavors that are always up to date"
+
+msgid "Affichez vos parfums avec leurs photos et retirez ceux qui sont en rupture dès qu'ils sont terminés."
+msgstr "Show your flavors with their photos and remove those that are out of stock as soon as they run out."
+
+msgid "Gérer le rush sans erreur"
+msgstr "Handle the rush without mistakes"
+
+msgid "Les commandes arrivent en temps réel, classées par statut. Moins de saisie orale, donc moins d'erreurs aux heures de pointe."
+msgstr "Orders arrive in real time, sorted by status. Less verbal order-taking, so fewer mistakes at peak hours."
+
+msgid "Exemples de situations types, pas des témoignages."
+msgstr "Examples of typical situations, not testimonials."
+
+msgid "Fonctionnalités"
+msgstr "Features"
+
+msgid "Tout ce qu'il faut pour gérer vos commandes"
+msgstr "Everything you need to manage your orders"
+
+msgid "Un QR code par table"
+msgstr "One QR code per table"
+
+msgid "Générés automatiquement et téléchargeables en un seul PDF imprimable, un QR numéroté par table."
+msgstr "Generated automatically and downloadable in a single printable PDF, one numbered QR code per table."
+
+msgid "Une notification visuelle à chaque nouvelle commande, avec le suivi : en attente, en préparation, servie, payée."
+msgstr "A visual notification for every new order, with tracking: pending, in preparation, served, paid."
+
+msgid "T-Money et Flooz depuis le téléphone du client, ou règlement à table selon votre choix."
+msgstr "T-Money and Flooz from the customer's phone, or payment at the table, as you prefer."
+
+msgid "Menu que vous gérez"
+msgstr "A menu you manage yourself"
+
+msgid "Catégories, produits, photos, prix, promotions et disponibilité, modifiables à tout moment."
+msgstr "Categories, products, photos, prices, promotions and availability, editable at any time."
+
+msgid "Commandes par jour, semaine et mois, produits les plus vendus et chiffre d'affaires."
+msgstr "Orders per day, week and month, best-selling products and revenue."
+
+msgid "Aux couleurs de votre établissement"
+msgstr "In your establishment's colors"
+
+msgid "Le menu affiche votre nom, votre logo, votre adresse et votre téléphone."
+msgstr "The menu shows your name, logo, address and phone number."
+
+msgid "Sécurité et paiements"
+msgstr "Security and payments"
+
+msgid "Vos paiements et vos données, en toute clarté"
+msgstr "Your payments and your data, clearly explained"
+
+msgid "Les paiements en ligne passent par FedaPay, un agrégateur de mobile money. L'argent des commandes revient à votre établissement, pas à MenuKlik."
+msgstr "Online payments go through FedaPay, a mobile money aggregator. The money from orders goes to your establishment, not to MenuKlik."
+
+msgid "Lire la FAQ"
+msgstr "Read the FAQ"
+
+msgid "Une commande n'est marquée payée qu'après confirmation du paiement"
+msgstr "An order is only marked as paid once the payment is confirmed"
+
+msgid "Chaque établissement n'accède qu'à ses propres données"
+msgstr "Each establishment can only access its own data"
+
+msgid "Échanges chiffrés en HTTPS"
+msgstr "Communications encrypted with HTTPS"
+
+msgid "Mots de passe protégés"
+msgstr "Protected passwords"
+
+msgid "Essayez MenuKlik gratuitement pendant 1 mois."
+msgstr "Try MenuKlik for free for 1 month."
+
+
+
+# ---- Site vitrine : page Tarifs (nouvelles entrées) ----
+msgid "Comparatif"
+msgstr "Comparison"
+
+msgid "Les trois plans côte à côte"
+msgstr "The three plans side by side"
+
+msgid "Toutes les fonctionnalités sont incluses dans chaque plan. Seuls la durée et le prix changent."
+msgstr "All features are included in every plan. Only the duration and the price change."
+
+msgid "Fonctionnalité"
+msgstr "Feature"
+
+msgid "Durée"
+msgstr "Duration"
+
+msgid "Renouvelable chaque mois"
+msgstr "Renewable every month"
+
+msgid "Économie"
+msgstr "Savings"
+
+msgid "2 mois offerts"
+msgstr "2 months free"
+
+msgid "Tables et QR codes illimités"
+msgstr "Unlimited tables and QR codes"
+
+msgid "Menu digital sans application"
+msgstr "Digital menu with no app"
+
+msgid "Paiement mobile ou à table"
+msgstr "Mobile payment or pay at the table"
+
+msgid "Promotions et disponibilités"
+msgstr "Promotions and availability"
+
+msgid "Statistiques complètes"
+msgstr "Full statistics"
+
+msgid "Inclus"
+msgstr "Included"
+
+msgid "Paiement de l'abonnement"
+msgstr "Subscription payment"
+
+msgid "Aucun requis"
+msgstr "None required"
+
+msgid "Mobile money"
+msgstr "Mobile money"
+
+msgid "Comment ça se passe"
+msgstr "How it works"
+
+msgid "De l'inscription à l'abonnement"
+msgstr "From sign-up to subscription"
+
+msgid "Créez votre compte en quelques minutes."
+msgstr "Create your account in a few minutes."
+
+msgid "Vérification"
+msgstr "Verification"
+
+msgid "Notre équipe vérifie qu'il s'agit bien d'un établissement, puis active votre compte."
+msgstr "Our team verifies that it is a genuine establishment, then activates your account."
+
+msgid "Configurez votre menu, vos tables et vos QR codes, et testez pendant 1 mois."
+msgstr "Set up your menu, tables and QR codes, and test for 1 month."
+
+msgid "Choisissez le plan mensuel ou annuel et payez par mobile money."
+msgstr "Choose the monthly or yearly plan and pay by mobile money."
+
+msgid "Questions sur les tarifs"
+msgstr "Pricing questions"
+
+msgid "Avant de vous lancer"
+msgstr "Before you get started"
+
+msgid "Dois-je donner un moyen de paiement pour l'essai gratuit ?"
+msgstr "Do I need to provide a payment method for the free trial?"
+
+msgid "Non. L'essai d'un mois est gratuit et ne demande aucun moyen de paiement."
+msgstr "No. The one-month trial is free and requires no payment method."
+
+msgid "Comment je paie mon abonnement ?"
+msgstr "How do I pay for my subscription?"
+
+msgid "Par mobile money, que vous choisissiez le plan mensuel ou annuel."
+msgstr "By mobile money, whether you choose the monthly or yearly plan."
+
+msgid "Sans renouvellement, l'accès à votre espace d'administration est désactivé automatiquement. Vous voyez votre statut et votre date d'expiration depuis votre tableau de bord."
+msgstr "Without renewal, access to your administration area is automatically disabled. You can see your status and expiration date from your dashboard."
+
+msgid "Puis-je changer de plan ?"
+msgstr "Can I change plans?"
+
+msgid "Oui. Vous pouvez passer du mensuel à l'annuel (2 mois offerts) quand vous le souhaitez."
+msgstr "Yes. You can switch from monthly to yearly (2 months free) whenever you like."
+
+msgid "Y a-t-il des frais sur les paiements de mes clients ?"
+msgstr "Are there fees on my customers' payments?"
+
+msgid "Les paiements en ligne passent par FedaPay, qui applique ses propres frais de transaction. L'argent des commandes revient à votre établissement."
+msgstr "Online payments go through FedaPay, which applies its own transaction fees. The money from orders goes to your establishment."
+
+msgid "Les tarifs sont-ils en francs CFA ?"
+msgstr "Are the prices in CFA francs?"
+
+msgid "Oui, tous les montants sont en francs CFA (F)."
+msgstr "Yes, all amounts are in CFA francs (F)."
+
+msgid "Une autre question ? Contactez-nous"
+msgstr "Another question? Contact us"
+
+msgid "Commencez par 1 mois gratuit"
+msgstr "Start with 1 free month"
+
+msgid "Aucun moyen de paiement requis pour l'essai."
+msgstr "No payment method required for the trial."
+
+
+# ---- Page de déconnexion ----
+msgid "À bientôt"
+msgstr "See you soon"
+
+msgid "Vous êtes déconnecté."
+msgstr "You have been logged out."
+
+msgid "Votre session administrateur a été fermée. Vous pouvez vous reconnecter à tout moment."
+msgstr "Your administrator session has been closed. You can log back in at any time."
+
+msgid "Se reconnecter"
+msgstr "Log back in"
+
+msgid "Retour à l'accueil"
+msgstr "Back to home"
+
+# ---- Pages d'authentification (suite) ----
+msgid "Si un compte correspond à cette adresse, un e-mail contenant le lien de réinitialisation vient de partir."
+msgstr "If an account matches this address, an email containing the reset link has just been sent."
+
+msgid "Le lien est valable 1 heure. Pensez à regarder dans vos courriers indésirables."
+msgstr "The link is valid for 1 hour. Remember to check your spam folder."
+
+msgid "Choisissez un nouveau mot de passe."
+msgstr "Choose a new password."
+
+msgid "Confirmer le mot de passe"
+msgstr "Confirm password"
+
+msgid "Lien invalide"
+msgstr "Invalid link"
+
+msgid "Ce lien est invalide ou a expiré."
+msgstr "This link is invalid or has expired."
+
+msgid "Demander un nouveau lien"
+msgstr "Request a new link"
+
+msgid "Vous pouvez maintenant vous connecter avec votre nouveau mot de passe."
+msgstr "You can now log in with your new password."
+
+

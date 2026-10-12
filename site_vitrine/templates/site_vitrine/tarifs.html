@@ -1,63 +1,259 @@
 {% extends "site_vitrine/base.html" %}
-{% block title %}Tarifs MenuKlik{% endblock %}
+{% load static i18n %}
+{% block title %}{% trans "Tarifs — MenuKlik" %}{% endblock %}
 {% block nav_tarifs %}active{% endblock %}
 
 {% block content %}
-<section class="hero" style="padding-bottom: 40px;">
-  <div class="wrap" style="max-width: 700px;">
-    <span class="eyebrow-badge">Tarification</span>
-    <h1>Un tarif par restaurant, pas par table.</h1>
-    <p>Testez sans engagement, puis choisissez mensuel ou annuel selon votre trésorerie. L'accès admin se désactive automatiquement en cas de non-renouvellement vos données, elles, restent en sécurité.</p>
-  </div>
-</section>
-<section style="padding-top: 0;">
-  <div class="wrap">
-    <div class="pricing-grid">
-      <div class="price-card">
-        <h3>Essai gratuit</h3>
-        <p class="price-amount">0<small>FCFA / 1 mois</small></p>
-        <p>Découvrez MenuKlik dans votre restaurant, sans engagement.</p>
-        <ul class="price-list">
-          <li>Toutes les fonctionnalités de l'offre mensuelle</li>
-          <li>Aucun moyen de paiement requis</li>
-          <li>Accompagnement à la mise en route</li>
-        </ul>
-        <a href="{% url 'front_admin:inscription' %}" class="btn btn-outline">Démarrer l'essai</a>
+<div class="pr">
+
+  <!-- Hero -->
+  <section class="pr-hero">
+    <div class="wrap pr-hero-grid">
+      <div>
+        <p class="pr-eyebrow">{% trans "Nos tarifs" %}</p>
+        <h1>
+          {% trans "Des offres simples et adaptées à" %}
+          <span class="pr-accent">{% trans "vos besoins" %}</span>
+        </h1>
+        <p>{% trans "Choisissez le plan qui vous convient et commencez dès aujourd'hui à digitaliser votre établissement avec MenuKlik." %}</p>
+      </div>
+      
+    </div>
+  </section>
+
+  <!-- Plans -->
+  <section class="pr-plans">
+    <div class="wrap">
+      <div class="pr-head">
+        <p class="pr-eyebrow pr-eyebrow-center">{% trans "Nos plans" %}</p>
+        <h2>{% trans "Un plan pour" %} <span class="pr-accent">{% trans "chaque étape" %}</span></h2>
+        <p>{% trans "Profitez d'un essai gratuit pour découvrir toutes les fonctionnalités. Ensuite, choisissez l'offre qui correspond à la taille de votre activité." %}</p>
+      </div>
+
+      <div class="pr-grid">
+
+        <!-- Gratuit -->
+        <article class="pr-plan">
+          <span class="pr-pill">{% trans "Gratuit" %}</span>
+          <p class="pr-price">0 F <small>/ {% trans "1 mois" %}</small></p>
+          <p class="pr-desc">{% trans "Découvrez MenuKlik dans votre établissement, sans engagement." %}</p>
+          <ul class="pr-list">
+            <li>{% trans "Toutes les fonctionnalités de l'offre mensuelle" %}</li>
+            <li>{% trans "Menu digital et QR codes par table" %}</li>
+            <li>{% trans "Prise de commande depuis le téléphone du client" %}</li>
+            <li>{% trans "Tableau de bord des commandes en temps réel" %}</li>
+            <li>{% trans "Aucun moyen de paiement requis" %}</li>
+            <li>{% trans "Accompagnement à la mise en route" %}</li>
+          </ul>
+          <a href="{% url 'front_admin:inscription' %}" class="hp-btn hp-btn-outline">
+            {% trans "Commencer gratuitement" %}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+        </article>
+
+        <!-- Mensuel -->
+        <article class="pr-plan is-featured">
+          <span class="pr-badge">{% trans "Le plus populaire" %}</span>
+          <span class="pr-pill">{% trans "Mensuel" %}</span>
+          <p class="pr-price">30 000 F <small>/ {% trans "mois" %}</small></p>
+          <p class="pr-desc">{% trans "Pour un établissement en activité, avec la souplesse d'un engagement court." %}</p>
+          <ul class="pr-list">
+            <li>{% trans "Tables et QR codes illimités (export PDF imprimable)" %}</li>
+            <li>{% trans "Menu digital sans application à installer" %}</li>
+            <li>{% trans "Paiement mobile (T-Money, Flooz) ou à table" %}</li>
+            <li>{% trans "Commandes en temps réel avec notification" %}</li>
+            <li>{% trans "Promotions et gestion des disponibilités" %}</li>
+            <li>{% trans "Statistiques complètes (commandes, ventes, chiffre d'affaires)" %}</li>
+            <li>{% trans "Menu personnalisé à l'image de votre établissement" %}</li>
+          </ul>
+          <a href="{% url 'front_admin:inscription' %}" class="hp-btn hp-btn-pink">
+            {% trans "Choisir ce plan" %}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+        </article>
+
+        <!-- Annuel -->
+        <article class="pr-plan">
+          <span class="pr-pill">{% trans "Annuel" %}</span>
+          <p class="pr-price">300 000 F <small>/ {% trans "an" %}</small></p>
+          <p class="pr-desc">{% trans "Le même service que l'offre mensuelle, avec un tarif réduit sur l'année." %}</p>
+          <ul class="pr-list">
+            <li>{% trans "Tout ce qui est inclus dans l'offre mensuelle" %}</li>
+            <li>{% trans "Tables et QR codes illimités (export PDF imprimable)" %}</li>
+            <li>{% trans "Paiement mobile (T-Money, Flooz) ou à table" %}</li>
+            <li>{% trans "Statistiques complètes et suivi des ventes" %}</li>
+            <li>{% trans "Économie de 2 mois (10 mois payés sur 12)" %}</li>
+            <li>{% trans "Accompagnement à la mise en route" %}</li>
+          </ul>
+          <a href="{% url 'front_admin:inscription' %}" class="hp-btn hp-btn-outline">
+            {% trans "Choisir ce plan" %}
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+          </a>
+        </article>
+
+      </div>
+
+      <p class="pr-note">
+        {% trans "Montants indicatifs, communiqués précisément à l'inscription selon la taille de votre établissement." %}
+        <a href="{% url 'site_vitrine:contact' %}">{% trans "Une question ? Contactez l'équipe." %}</a>
+      </p>
+    </div>
+  </section>
+
+
+
+    <!-- Comparatif -->
+  <section class="pr-compare">
+    <div class="wrap">
+      <div class="pr-head">
+        <p class="pr-eyebrow pr-eyebrow-center">{% trans "Comparatif" %}</p>
+        <h2>{% trans "Les trois plans côte à côte" %}</h2>
+        <p>{% trans "Toutes les fonctionnalités sont incluses dans chaque plan. Seuls la durée et le prix changent." %}</p>
+      </div>
+      <div class="pr-table-wrap">
+        <table class="pr-table">
+          <thead>
+            <tr>
+              <th scope="col"><span class="pr-sr">{% trans "Fonctionnalité" %}</span></th>
+              <th scope="col">{% trans "Gratuit" %}</th>
+              <th scope="col" class="is-featured">{% trans "Mensuel" %}</th>
+              <th scope="col">{% trans "Annuel" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">{% trans "Prix" %}</th><td>0 F</td><td class="is-featured">30 000 F / {% trans "mois" %}</td><td>300 000 F / {% trans "an" %}</td></tr>
+            <tr><th scope="row">{% trans "Durée" %}</th><td>1 {% trans "mois" %}</td><td class="is-featured">{% trans "Renouvelable chaque mois" %}</td><td>12 {% trans "mois" %}</td></tr>
+            <tr><th scope="row">{% trans "Économie" %}</th><td>—</td><td class="is-featured">—</td><td>60 000 F ({% trans "2 mois offerts" %})</td></tr>
+            <tr><th scope="row">{% trans "Tables et QR codes illimités" %}</th><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td class="is-featured"><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td></tr>
+            <tr><th scope="row">{% trans "Menu digital sans application" %}</th><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td class="is-featured"><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td></tr>
+            <tr><th scope="row">{% trans "Commandes en temps réel" %}</th><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td class="is-featured"><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td></tr>
+            <tr><th scope="row">{% trans "Paiement mobile ou à table" %}</th><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td class="is-featured"><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td></tr>
+            <tr><th scope="row">{% trans "Promotions et disponibilités" %}</th><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td class="is-featured"><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td></tr>
+            <tr><th scope="row">{% trans "Statistiques complètes" %}</th><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td class="is-featured"><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td><td><span class="pr-yes" aria-label="{% trans 'Inclus' %}">✓</span></td></tr>
+            <tr><th scope="row">{% trans "Paiement de l'abonnement" %}</th><td>{% trans "Aucun requis" %}</td><td class="is-featured">{% trans "Mobile money" %}</td><td>{% trans "Mobile money" %}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- De l'inscription à l'abonnement -->
+  <section class="pr-flow">
+    <div class="wrap">
+      <div class="pr-head">
+        <p class="pr-eyebrow pr-eyebrow-center">{% trans "Comment ça se passe" %}</p>
+        <h2>{% trans "De l'inscription à l'abonnement" %}</h2>
+      </div>
+      <ol class="pr-flow-list">
+        <li class="pr-flow-step">
+          <span class="hp-step-num">1</span>
+          <h3>{% trans "Inscription" %}</h3>
+          <p>{% trans "Créez votre compte en quelques minutes." %}</p>
+        </li>
+        <li class="pr-flow-step">
+          <span class="hp-step-num">2</span>
+          <h3>{% trans "Vérification" %}</h3>
+          <p>{% trans "Notre équipe vérifie qu'il s'agit bien d'un établissement, puis active votre compte." %}</p>
+        </li>
+        <li class="pr-flow-step">
+          <span class="hp-step-num">3</span>
+          <h3>{% trans "Essai gratuit" %}</h3>
+          <p>{% trans "Configurez votre menu, vos tables et vos QR codes, et testez pendant 1 mois." %}</p>
+        </li>
+        <li class="pr-flow-step">
+          <span class="hp-step-num">4</span>
+          <h3>{% trans "Abonnement" %}</h3>
+          <p>{% trans "Choisissez le plan mensuel ou annuel et payez par mobile money." %}</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+
+
+
+
+
+  <!-- Rassurance -->
+  <section class="pr-trust">
+    <div class="wrap">
+      <div class="pr-trust-grid">
+        <div class="pr-trust-item">
+          <span class="pr-trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.500-3.300 8-8 9-4.700-1-8-4.500-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <h3>{% trans "Paiement sécurisé" %}</h3>
+          <p>{% trans "Vos données sont protégées et sécurisées." %}</p>
         </div>
-      <div class="price-card is-featured">
-        <h3>Mensuel</h3>
-        <p class="price-amount">30 000 <small>FCFA / mois</small></p>
-        <p>Pour un restaurant en activité, avec la souplesse d'un engagement court.</p>
-        <ul class="price-list">
-          <li>Tables illimitées</li>
-          <li>Paiement mobile (T-Money, Flooz)</li>
-          <li>QR codes et statistiques complètes</li>
-          <li>Promotions et gestion des disponibilités</li>
-        </ul>
-        <a href="{% url 'front_admin:inscription' %}" class="btn btn-outline">S'abonner au mois</a>
-      </div>
-      <div class="price-card">
-        <h3>Annuel</h3>
-        <p class="price-amount">300 000 <small>FCFA / an</small></p>
-        <p>Le même service que l'offre mensuelle, avec un tarif réduit sur l'année.</p>
-        <ul class="price-list">
-          <li>Tout ce qui est inclus dans l'offre mensuelle</li>
-          <li>Tarif préférentiel à l'année</li>
-          <li>Accompagnement à la mise en route</li>
-        </ul>
-        <a href="{% url 'front_admin:inscription' %}" class="btn btn-outline">S'abonner à l'année</a>
+        <div class="pr-trust-item">
+          <span class="pr-trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="2.500" y="13" width="4.500" height="6.500" rx="2"/><rect x="17" y="13" width="4.500" height="6.500" rx="2"/><path d="M19.500 19.500c0 1.400-1.800 2-4.500 2"/></svg></span>
+          <h3>{% trans "Support réactif" %}</h3>
+          <p>{% trans "Notre équipe est disponible pour vous accompagner." %}</p>
+        </div>
+        <div class="pr-trust-item">
+          <span class="pr-trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.500 5h3"/></svg></span>
+          <h3>{% trans "Accessible partout" %}</h3>
+          <p>{% trans "Gérez votre établissement depuis n'importe quel appareil." %}</p>
+        </div>
+        <div class="pr-trust-item">
+          <span class="pr-trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.600 5.600l12.800 12.800"/></svg></span>
+          <h3>{% trans "Sans engagement" %}</h3>
+          <p>{% trans "Vous êtes libre de changer à tout moment." %}</p>
+        </div>
       </div>
     </div>
-    <p style="margin-top: 24px; font-size: 0.85rem;">Montants indicatifs, communiqués précisément à l'inscription selon la taille de votre restaurant.</p>
-  </div>
-</section>
-<section class="alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Des questions avant de choisir ?</h2>
-      <p>Changement d'offre, nombre de tables, moyens de paiement disponibles dans votre ville : on vous répond directement.</p>
+  </section>
+
+  <!-- FAQ tarifs -->
+  <section class="pr-faq">
+    <div class="wrap">
+      <div class="pr-head">
+        <p class="pr-eyebrow pr-eyebrow-center">{% trans "Questions sur les tarifs" %}</p>
+        <h2>{% trans "Avant de vous lancer" %}</h2>
+      </div>
+      <div class="pr-faq-list">
+        <details class="fq-item" name="pr-faq" open>
+          <summary>{% trans "Dois-je donner un moyen de paiement pour l'essai gratuit ?" %}</summary>
+          <div class="fq-answer"><p>{% trans "Non. L'essai d'un mois est gratuit et ne demande aucun moyen de paiement." %}</p></div>
+        </details>
+        <details class="fq-item" name="pr-faq">
+          <summary>{% trans "Comment je paie mon abonnement ?" %}</summary>
+          <div class="fq-answer"><p>{% trans "Par mobile money, que vous choisissiez le plan mensuel ou annuel." %}</p></div>
+        </details>
+        <details class="fq-item" name="pr-faq">
+          <summary>{% trans "Que se passe-t-il si mon abonnement expire ?" %}</summary>
+          <div class="fq-answer"><p>{% trans "Sans renouvellement, l'accès à votre espace d'administration est désactivé automatiquement. Vous voyez votre statut et votre date d'expiration depuis votre tableau de bord." %}</p></div>
+        </details>
+        <details class="fq-item" name="pr-faq">
+          <summary>{% trans "Puis-je changer de plan ?" %}</summary>
+          <div class="fq-answer"><p>{% trans "Oui. Vous pouvez passer du mensuel à l'annuel (2 mois offerts) quand vous le souhaitez." %}</p></div>
+        </details>
+        <details class="fq-item" name="pr-faq">
+          <summary>{% trans "Y a-t-il des frais sur les paiements de mes clients ?" %}</summary>
+          <div class="fq-answer">
+            {# TODO : précise ici s'il y a une commission MenuKlik (ou écris qu'il n'y en a pas) #}
+            <p>{% trans "Les paiements en ligne passent par FedaPay, qui applique ses propres frais de transaction. L'argent des commandes revient à votre établissement." %}</p>
+          </div>
+        </details>
+        <details class="fq-item" name="pr-faq">
+          <summary>{% trans "Les tarifs sont-ils en francs CFA ?" %}</summary>
+          <div class="fq-answer"><p>{% trans "Oui, tous les montants sont en francs CFA (F)." %}</p></div>
+        </details>
+        <a href="{% url 'site_vitrine:contact' %}" class="hp-btn hp-btn-outline">{% trans "Une autre question ? Contactez-nous" %} <span aria-hidden="true">→</span></a>
+      </div>
     </div>
-    <a href="{% url 'site_vitrine:contact' %}" class="btn btn-primary">Contacter l'équipe</a>
-  </div>
-</section>
+  </section>
+
+  <!-- CTA final -->
+  <section class="hp-cta">
+    <div class="wrap">
+      <span class="hp-cta-logo" aria-hidden="true">
+        <img src="{% static 'site_vitrine/img/logo.png' %}" alt="{% trans 'logo' %}">
+      </span>
+      <h2>{% trans "Commencez par 1 mois gratuit" %}</h2>
+      <p>{% trans "Aucun moyen de paiement requis pour l'essai." %}</p>
+      <a href="{% url 'front_admin:inscription' %}" class="hp-btn hp-btn-white">{% trans "Commencer maintenant" %} <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+
+</div>
 {% endblock %}

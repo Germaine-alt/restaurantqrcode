@@ -1,46 +1,173 @@
 {% extends "site_vitrine/base.html" %}
-{% block title %}À propos MenuKlik{% endblock %}
+{% load static i18n %}
+{% block title %}{% trans "À propos — MenuKlik" %}{% endblock %}
 {% block nav_a_propos %}active{% endblock %}
 
 {% block content %}
-<section class="hero about-hero">
-  <div class="wrap" style="max-width: 760px;">
-    <span class="eyebrow-badge">Notre démarche</span>
-    <h1>Un menu digital pensé pour la réalité des restaurants, pas pour un cahier des charges idéal.</h1>
-    <p>MenuKlik est née d'un constat simple : la plupart des solutions de menu digital sont conçues ailleurs, pour d'autres usages de paiement et de connexion. Nous construisons la nôtre pour les restaurants d'Afrique de l'Ouest, avec leurs moyens de paiement, leurs contraintes de réseau et leur façon de servir.</p>
-  </div>
-</section>
+<div class="ab">
 
-<section class="alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Ce qui guide chaque décision produit</h2>
-    </div>
-    <div class="about-values">
-      <div>
-        <span class="value-number">Simplicité</span>
-        <h3>Zéro application</h3>
-        <p>Le client n'installe rien. Un navigateur suffit, sur un téléphone comme sur une tablette.</p>
-      </div>
-      <div>
-        <span class="value-number">Sécurité</span>
-        <h3>Une base sécurisée dès la conception</h3>
-        <p>Isolation stricte des données entre restaurants, paiements vérifiés, mots de passe jamais en clair.</p>
-      </div>
-      <div>
-        <span class="value-number">Adaptation</span>
-        <h3>Adapté au terrain</h3>
-        <p>Paiement mobile local, interface pensée mobile en priorité, tarification accessible à un restaurant indépendant.</p>
-      </div>
+  <!-- Hero -->
+  <section class="ab-hero">
+  <div class="wrap ab-hero-grid">
+    <div>
+      <p class="ab-eyebrow">{% trans "À propos de MenuKlik" %}</p>
+      <h1>
+        {% trans "Notre histoire, votre meilleure" %}
+        <span class="ab-accent">{% trans "expérience culinaire" %}</span>
+      </h1>
+      <p>{% trans "MenuKlik est né d'une simple idée : rendre la découverte et la commande de plats plus facile, plus rapide et plus agréable pour tous. Nous croyons qu'un bon repas peut transformer une journée, et c'est pour cela que nous mettons la technologie au service de la gastronomie." %}</p>
     </div>
   </div>
 </section>
 
-<section>
-  <div class="wrap" style="max-width: 760px;">
-    <h2>Où en est le projet</h2>
-    <p>MenuKlik est développée par une équipe qui construit la plateforme en s'appuyant directement sur les retours des premiers restaurants pilotes, plutôt que sur des suppositions. Chaque fonctionnalité livrée est une fonctionnalité utilisée en salle, dès le premier jour.</p>
-    <a href="{% url 'site_vitrine:contact' %}" class="btn btn-outline">Discuter du projet</a>
+
+  <!-- Notre histoire -->
+  <section class="ab-story">
+    <div class="wrap ab-story-grid">
+      
+      <div>
+        <p class="ab-eyebrow">{% trans "Notre histoire" %}</p>
+        <h2>{% trans "Pourquoi nous avons créé" %} <span class="ab-accent">MenuKlik</span></h2>
+        {# TODO : remplace par ta vraie histoire (voir les questions plus bas) #}
+        <p>{% trans "MenuKlik est né à Lomé d'un constat : dans beaucoup d'établissements, prendre une commande reste long, source d'erreurs, et le menu papier se réimprime à chaque changement de prix." %}</p>
+        <p>{% trans "Nous avons voulu une solution que n'importe quel établissement peut utiliser dès le premier jour : un QR code sur la table, aucune application à installer, et un paiement mobile adapté à la réalité locale." %}</p>
+<p class="ab-sign"><strong>{% trans "L'équipe MenuKlik" %}</strong><span>Lomé, Togo</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Le problème -->
+  <section class="ab-problems">
+    <div class="wrap">
+      <p class="ab-eyebrow ab-eyebrow-center">{% trans "Ce que nous changeons" %}</p>
+      <h2>{% trans "Trois irritants du quotidien, un seul outil" %}</h2>
+      <div class="hp-steps">
+        <div class="hp-step">
+          <span class="hp-step-num">1</span>
+          <h3>{% trans "L'attente" %}</h3>
+          <p>{% trans "Le client commande quand il est prêt, sans attendre qu'un serveur se libère." %}</p>
+        </div>
+        <div class="hp-step">
+          <span class="hp-step-num">2</span>
+          <h3>{% trans "Les erreurs" %}</h3>
+          <p>{% trans "La commande est saisie par le client et rattachée à sa table par le QR code." %}</p>
+        </div>
+        <div class="hp-step">
+          <span class="hp-step-num">3</span>
+          <h3>{% trans "Le menu figé" %}</h3>
+          <p>{% trans "Prix, promotions et ruptures se modifient en un clic, sans réimpression." %}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Valeurs -->
+  <section class="ab-values">
+    <div class="wrap ab-values-grid">
+      <div>
+        <p class="ab-eyebrow">{% trans "Nos valeurs" %}</p>
+        <h2>{% trans "Ce qui nous anime chaque jour" %}</h2>
+        <p>{% trans "Chez MenuKlik, nous sommes convaincus que la technologie peut rapprocher les gens de bonnes expériences culinaires. Nos valeurs guident chacune de nos décisions et nous permettent de mieux servir nos clients et leurs établissements." %}</p>
+      </div>
+      <div class="ab-value-list">
+        <div class="ab-value">
+          <span class="hp-icon hp-icon-pink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.7 3 5 6.5 5c2 0 3.5 1.1 5.5 3.2C14 6.100 15.500 5 17.500 5 21 5 22.800 8.700 21.500 11.800 19.500 16.400 12 21 12 21z"/></svg>
+          </span>
+          <h3>{% trans "Simplicité" %}</h3>
+          <p>{% trans "Une solution facile à utiliser, pour tous, au quotidien." %}</p>
+        </div>
+        <div class="ab-value">
+          <span class="hp-icon hp-icon-pink">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.500-3.300 8-8 9-4.700-1-8-4.500-8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <h3>{% trans "Confiance" %}</h3>
+          <p>{% trans "Des paiements sécurisés et des établissements vérifiés." %}</p>
+        </div>
+        <div class="ab-value">
+          <span class="hp-icon hp-icon-pink">
+            <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="3.200"/><circle cx="5.500" cy="9.500" r="2.400"/><circle cx="18.500" cy="9.500" r="2.400"/><path d="M6.500 20c0-3.300 2.500-5.500 5.500-5.500s5.500 2.200 5.500 5.500z"/><path d="M1 19c0-2.500 1.800-4.200 4.300-4.200.8 0 1.500.2 2.100.5-1.300 1-2 2.200-2.200 3.700zM23 19c0-2.500-1.800-4.200-4.300-4.200-.8 0-1.500.2-2.100.5 1.300 1 2 2.200 2.200 3.700z"/></svg>
+          </span>
+          <h3>{% trans "Proximité" %}</h3>
+          <p>{% trans "Toujours plus proche de nos clients, où qu'ils soient." %}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission -->
+<section class="ab-mission">
+  <div class="wrap ab-mission-grid">
+    <div>
+      <p class="ab-eyebrow">{% trans "Notre mission" %}</p>
+      <h2>
+        {% trans "Faciliter l'accès à une" %}
+        <span class="ab-accent">{% trans "bonne cuisine pour tous" %}</span>
+      </h2>
+      <p>{% trans "Notre mission est de connecter les clients avec leurs établissements préférés, en offrant une plateforme simple, rapide et fiable. Nous voulons que chaque repas soit une expérience agréable, peu importe l'endroit et le moment." %}</p>
+    </div>
   </div>
 </section>
+
+    <!-- Où nous en sommes -->
+  <section class="ab-stats-section">
+    <div class="wrap">
+      <div class="ab-stats">
+        <div><strong>1 {% trans "mois" %}</strong><span>{% trans "d'essai gratuit" %}</span></div>
+        <div><strong>100 %</strong><span>{% trans "web, sans application" %}</span></div>
+        <div><strong>2</strong><span>{% trans "moyens de paiement mobile : T-Money et Flooz" %}</span></div>
+        <div><strong>FR / EN</strong><span>{% trans "site disponible en deux langues" %}</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feuille de route -->
+  <section class="ab-road">
+    <div class="wrap">
+      <p class="ab-eyebrow ab-eyebrow-center">{% trans "Feuille de route" %}</p>
+      <h2>{% trans "Un produit qui avance avec ses premiers utilisateurs" %}</h2>
+      <p class="ab-road-lead">{% trans "MenuKlik est un jeune produit. Voici ce qui est disponible et ce que nous construisons ensuite, avec vos retours." %}</p>
+
+      <div class="ab-road-grid">
+        <div class="ab-road-col is-live">
+          <span class="ab-road-tag">{% trans "Disponible" %}</span>
+          <ul class="hp-checks">
+            <li>{% trans "Menu digital et QR code par table" %}</li>
+            <li>{% trans "Commandes en temps réel" %}</li>
+            <li>{% trans "Paiement mobile via FedaPay" %}</li>
+            <li>{% trans "Statistiques et suivi des ventes" %}</li>
+          </ul>
+        </div>
+        <div class="ab-road-col is-next">
+          <span class="ab-road-tag">{% trans "Prochainement" %}</span>
+          <ul class="ab-road-list">
+            <li>{% trans "Comptes multiples (serveurs, cuisine)" %}</li>
+            <li>{% trans "Notifications push dans le navigateur" %}</li>
+            <li>{% trans "Mode hors ligne du menu" %}</li>
+          </ul>
+        </div>
+        <div class="ab-road-col">
+          <span class="ab-road-tag">{% trans "Plus tard" %}</span>
+          <ul class="ab-road-list">
+            <li>{% trans "Intégration caisse (POS)" %}</li>
+            <li>{% trans "Suivi des tables occupées / libres" %}</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hp-cta">
+    <div class="wrap">
+      <span class="hp-cta-logo" aria-hidden="true">
+            <img src="{% static 'site_vitrine/img/logo.png' %}" alt="{% trans 'logo' %}">
+      
+      </span>
+      <h2>{% trans "Prêt à passer au digital ?" %}</h2>
+<p>{% trans "Soyez parmi les premiers établissements à passer au digital." %}</p>
+      <a href="{% url 'front_admin:inscription' %}" class="hp-btn hp-btn-white">{% trans "Commencer maintenant" %} <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+</div>
 {% endblock %}

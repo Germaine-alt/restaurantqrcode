@@ -1,6 +1,7 @@
 {% extends "front_admin/base.html" %}
-{% block title %}Abonnement — MenuKlik{% endblock %}
-{% block page_title %}Abonnement{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Abonnement" %} — MenuKlik{% endblock %}
+{% block page_title %}{% trans "Abonnement" %}{% endblock %}
 {% block nav_abonnement %}active{% endblock %}
 
 {% block content %}
@@ -16,8 +17,9 @@
         </svg>
       </div>
       <div>
-        <h1>Abonnement</h1>
-        <p>Choisissez l'offre qui correspond à votre restaurant et profitez de toutes les fonctionnalités.</p>
+        <h1>{% trans "Abonnement" %}</h1>
+        <p>{% trans "Choisissez l'offre qui correspond à votre établissement et profitez de toutes les fonctionnalités." %}</p>
+      
       </div>
     </div>
     <div class="page-head-actions">
@@ -27,14 +29,14 @@
           <rect x="3" y="4" width="18" height="18" rx="2" />
           <path d="M16 2v4M8 2v4M3 10h18" />
         </svg>
-        Historique de mes paiements
+        {% trans "Historique de mes paiements" %}
       </a>
     </div>
   </div>
 
   {% if abonnement and abonnement.actif and not abonnement.est_expire %}
   <div class="abo-current">
-    <span class="abo-current-badge">Votre plan actuel</span>
+    <span class="abo-current-badge">{% trans "Votre plan actuel" %}</span>
     <div class="abo-current-body">
       <div class="abo-current-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -46,14 +48,13 @@
       <div class="abo-current-info">
         <h2>{{ abonnement.get_type_abonnement_display }}</h2>
         
-        
 <p>
-  {% if en_essai %}
-    Essai gratuit en cours : il vous reste {{ abonnement.date_expiration|timeuntil }}. Choisissez une offre ci-dessous pour continuer ensuite.
-  {% else %}
-    Profitez de toutes les fonctionnalités pour gérer votre restaurant en toute simplicité.
-  {% endif %}
-</p>      
+          {% if en_essai %}
+            {% blocktrans with duree=abonnement.date_expiration|timeuntil %}Essai gratuit en cours : il vous reste {{ duree }}. Choisissez une offre ci-dessous pour continuer ensuite.{% endblocktrans %}
+          {% else %}
+            {% trans "Profitez de toutes les fonctionnalités pour gérer votre établissement en toute simplicité." %}
+          {% endif %}
+        </p>      
       
       </div>
       <div class="abo-current-date">
@@ -61,14 +62,14 @@
             stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" />
             <path d="M16 2v4M8 2v4M3 10h18" />
-          </svg>{% if en_essai %}Fin de l'essai{% else %}Prochaine échéance{% endif %}</span>
-        <strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong>
-
+          </svg>{% if en_essai %}{% trans "Fin de l'essai" %}{% else %}{% trans "Prochaine échéance" %}{% endif %}</span>
+        
+          <strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong>
 
         {% if abonnement.actif and not abonnement.est_expire %}
-        <span class="badge badge-active">Actif</span>
+        <span class="badge badge-active">{% trans "Actif" %}</span>
         {% else %}
-        <span class="badge badge-inactive">Inactif</span>
+        <span class="badge badge-inactive">{% trans "Inactif" %}</span>
         {% endif %}
 
       </div>
@@ -88,17 +89,18 @@
     </svg>
   </div>
   <div class="abo-trial-info">
-    <h2>Essayez MenuKlik gratuitement pendant {{ duree_essai }} jours</h2>
-    <p>Accès à toutes les fonctionnalités, sans paiement. À la fin de l'essai, choisissez une offre pour continuer.</p>
+    <h2>{% blocktrans with jours=duree_essai %}Essayez MenuKlik gratuitement pendant {{ jours }} jours{% endblocktrans %}</h2>
+    <p>{% trans "Accès à toutes les fonctionnalités, sans paiement. À la fin de l'essai, choisissez une offre pour continuer." %}</p>
+  
   </div>
   <form method="post" action="{% url 'front_admin:abonnement' %}">
     {% csrf_token %}
     <input type="hidden" name="type_abonnement" value="ESSAI">
-    <button type="submit" class="btn btn-primary">Commencer l'essai gratuit</button>
+    <button type="submit" class="btn btn-primary">{% trans "Commencer l'essai gratuit" %}</button>
   </form>
 </div>
 {% endif %}
-  <h2 class="abo-section-title">Nos offres</h2>
+  <h2 class="abo-section-title">{% trans "Nos offres" %}</h2>
   <div class="abo-offers">
 
     <div class="abo-offer-card abo-offer-mensuel {% if plan_actuel == 'MENSUEL' %}is-current-plan{% endif %}">
@@ -112,40 +114,54 @@
           </svg>
         </div>
         <div>
-          <h3>Mensuel</h3>
-          <p class="abo-offer-sub">Facturation chaque mois, sans engagement</p>
+          <h3>{% trans "Mensuel" %}</h3>
+          <p class="abo-offer-sub">{% trans "Facturation chaque mois, sans engagement" %}</p>
+       
         </div>
       </div>
-      <div class="abo-offer-price">30 000 <span>FCFA / mois</span></div>
+      <div class="abo-offer-price">30 000 <span>FCFA / {% trans "mois" %}</span></div>
       <ul class="abo-offer-list">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M20 6 9 17l-5-5" />
-          </svg> Accès à toutes les fonctionnalités</li>
+          </svg> {% trans "Tables et QR codes illimités (export PDF imprimable)" %}</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M20 6 9 17l-5-5" />
-          </svg> Menu digital produits illimités</li>
+          </svg> {% trans "Menu digital sans application à installer" %}</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M20 6 9 17l-5-5" />
-          </svg> Tables & QR codes illimités</li>
+          </svg> {% trans "Paiement mobile (T-Money, Flooz) ou à table" %}</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M20 6 9 17l-5-5" />
-          </svg> Support prioritaire(email)</li>
+          </svg> {% trans "Commandes en temps réel avec notification" %}</li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg> {% trans "Promotions et gestion des disponibilités" %}</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg> {% trans "Statistiques complètes (commandes, ventes, chiffre d'affaires)" %}</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg> {% trans "Menu personnalisé à l'image de votre établissement" %}</li>
+
+
       </ul>
       <form method="post" action="{% url 'front_admin:abonnement' %}">
         {% csrf_token %}
         <input type="hidden" name="type_abonnement" value="MENSUEL">
         <button type="submit" class="btn {% if plan_actuel == 'MENSUEL' %}btn-outline{% else %}btn-primary{% endif %}">
-          {% if plan_actuel == 'MENSUEL' %}Votre plan actuel{% else %}Choisir cette offre{% endif %}
+          {% if plan_actuel == 'MENSUEL' %}{% trans "Votre plan actuel" %}{% else %}{% trans "Choisir cette offre" %}{% endif %}
         </button>
       </form>
     </div>
 
     <div class="abo-offer-card abo-offer-annuel is-highlighted {% if plan_actuel == 'ANNUEL' %}is-current-plan{% endif %}">
-      <span class="abo-offer-badge">2 mois offerts</span>
       <div class="abo-offer-head">
         <div class="abo-offer-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -155,34 +171,44 @@
           </svg>
         </div>
         <div>
-          <h3>Annuel</h3>
-          <p class="abo-offer-sub">Facturation une fois par an</p>
+          <h3>{% trans "Annuel" %}</h3>
+          <p class="abo-offer-sub">{% trans "Facturation une fois par an" %}</p>
         </div>
       </div>
-      <div class="abo-offer-price">300 000 <span>FCFA / an</span></div>
+      <div class="abo-offer-price">300 000 <span>FCFA / {% trans "an" %}</span></div>
       <ul class="abo-offer-list">
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M20 6 9 17l-5-5" />
-          </svg> Accès à toutes les fonctionnalités</li>
+          </svg> {% trans "Tout ce qui est inclus dans l'offre mensuelle" %}</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M20 6 9 17l-5-5" />
-          </svg> Menu digital produits illimités</li>
+          </svg> {% trans "Tables et QR codes illimités (export PDF imprimable)" %}</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M20 6 9 17l-5-5" />
-          </svg> Tables & QR codes illimités</li>
+          </svg> {% trans "Paiement mobile (T-Money, Flooz) ou à table" %}</li>
         <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
             stroke-linejoin="round">
             <path d="M20 6 9 17l-5-5" />
-          </svg> Support prioritaire (email + WhatsApp)</li>
-      </ul>
+          </svg> {% trans "Statistiques complètes et suivi des ventes" %}</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg> {% trans "Économie de 2 mois (10 mois payés sur 12)" %}</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg> {% trans "Accompagnement à la mise en route" %}</li>
+      
+      
+        </ul>
       <form method="post" action="{% url 'front_admin:abonnement' %}">
         {% csrf_token %}
         <input type="hidden" name="type_abonnement" value="ANNUEL">
         <button type="submit" class="btn {% if plan_actuel == 'ANNUEL' %}btn-outline{% else %}btn-primary{% endif %}">
-          {% if plan_actuel == 'ANNUEL' %}Votre plan actuel{% else %}Choisir cette offre{% endif %}
+          {% if plan_actuel == 'ANNUEL' %}{% trans "Votre plan actuel" %}{% else %}{% trans "Choisir cette offre" %}{% endif %}
         </button>
       </form>
     </div>
@@ -195,7 +221,7 @@
           stroke-linejoin="round">
           <rect x="2" y="5" width="20" height="14" rx="2" />
           <path d="M2 10h20" />
-        </svg> Informations de paiement</h2>
+        </svg> {% trans "Informations de paiement" %}</h2>
       <div class="abo-pay-method">
         <div class="abo-pay-method-left">
           <div class="abo-pay-icon">
@@ -206,27 +232,29 @@
             </svg>
           </div>
           <div>
-            <strong>Moyen de paiement</strong>
-            <small>Mobile Money (Moov / TMoney)</small>
+            <strong>{% trans "Moyen de paiement" %}</strong>
+            <small>{% trans "Mobile Money (Moov / TMoney)" %}</small>
+          
           </div>
         </div>
       </div>
       <div class="abo-pay-meta">
         {% if en_essai %}
-        <div><span>Fin de l'essai</span><strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong></div>
-        <div><span>Montant</span><strong>Gratuit</strong></div>
+        <div><span>{% trans "Fin de l'essai" %}</span><strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong></div>
+        <div><span>{% trans "Montant" %}</span><strong>Gratuit</strong></div>
         {% elif plan_actuel %}
-        <div><span>Prochain prélèvement</span><strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong></div>
-        <div><span>Montant</span><strong>{{ abonnement.montant|floatformat:0 }} FCFA</strong></div>
+        <div><span>{% trans "Prochain prélèvement" %}</span><strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong></div>
+        <div><span>{% trans "Montant" %}</span><strong>{{ abonnement.montant|floatformat:0 }} FCFA</strong></div>
         {% else %}
-        <div><span>Prochain prélèvement</span><strong>—</strong></div>
-        <div><span>Montant</span><strong>—</strong></div>
+        <div><span>{% trans "Prochain prélèvement" %}</span><strong>—</strong></div>
+        <div><span>{% trans "Montant" %}</span><strong>—</strong></div>
         {% endif %}
         <div>
-          <span>Statut</span>
-          {% if plan_actuel %}<span class="badge badge-active">Actif</span>{% else %}<span
-            class="badge badge-inactive">Inactif</span>{% endif %}
-        </div>
+          <span>{% trans "Statut" %}</span>
+          {% if plan_actuel %}<span class="badge badge-active">{% trans "Actif" %}</span>{% else %}<span
+            class="badge badge-inactive">{% trans "Inactif" %}</span>{% endif %}
+      
+      </div>
       </div>
     </div>
 
@@ -236,34 +264,35 @@
             stroke-linejoin="round">
             <circle cx="12" cy="12" r="10" />
             <path d="M12 6v6l4 2" />
-          </svg> Derniers paiements</h2>
+          </svg> {% trans "Derniers paiements" %}</h2>
         {% if nb_paiements_total > 4 %}
         <a href="{% url 'front_admin:historique_paiement' %}" class="abo-panel-link">
-          Voir tout ({{ nb_paiements_total }})
+          {% blocktrans with n=nb_paiements_total %}Voir tout ({{ n }}){% endblocktrans %}
         </a>
         {% endif %}
       </div>
       <table class="data-table">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Offre</th>
-            <th>Montant</th>
-            <th>Statut</th>
-            <th>Reçu</th>
+            <th>{% trans "Date" %}</th>
+            <th>{% trans "Offre" %}</th>
+            <th>{% trans "Montant" %}</th>
+            <th>{% trans "Statut" %}</th>
+            <th>{% trans "Reçu" %}</th>
           </tr>
         </thead>
         <tbody>
           {% for paiement in paiements_abonnement %}
           <tr>
             <td>{{ paiement.date_creation|date:"d/m/Y" }}</td>
-            <td>{% if paiement.montant == prix_annuel %}Annuel{% else %}Mensuel{% endif %}</td>
+            <td>{% if paiement.montant == prix_annuel %}{% trans "Annuel" %}{% else %}{% trans "Mensuel" %}{% endif %}</td>
+            
             <td>{{ paiement.montant|floatformat:0 }} FCFA</td>
             <td><span class="badge {% if paiement.statut == 'REUSSI' %}badge-active{% else %}badge-inactive{% endif %}">{{ paiement.get_statut_display }}</span></td>
 
             <td>
               {% if paiement.statut == 'REUSSI' %}
-              <a href="{% url 'front_admin:abonnement_recu' paiement.pk %}" target="_blank" title="Voir le reçu">
+              <a href="{% url 'front_admin:abonnement_recu' paiement.pk %}" target="_blank" title="{% trans 'Voir le reçu' %}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
                   <path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16" />
@@ -277,7 +306,8 @@
           </tr>
           {% empty %}
           <tr class="empty-row">
-            <td colspan="5">Aucun paiement enregistré pour le moment.</td>
+             <td colspan="5">{% trans "Aucun paiement enregistré pour le moment." %}</td>
+          
           </tr>
           {% endfor %}
         </tbody>

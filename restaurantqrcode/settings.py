@@ -90,8 +90,6 @@ TEMPLATES = [
                 "front_admin.utils.profil_utilisateur",
                 "backend.context_processors.alerte_abonnement",
 
-
-
             ],
         },
     },
@@ -211,3 +209,18 @@ PASSWORD_RESET_TIMEOUT = 60 * 60  # validité du lien : 1 heure (défaut Django 
 SITE_BASE_URL = os.getenv("SITE_BASE_URL", "https://bolster-trustable-unsheathe.ngrok-free.dev")
 CSRF_TRUSTED_ORIGINS = ["https://bolster-trustable-unsheathe.ngrok-free.dev"]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+
+
+
+
+
+
+
+
+
+SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "afriksms")  # "afriksms" ou "ikoddi"
+
+AFRIKSMS_CLIENT_ID = os.environ.get("AFRIKSMS_CLIENT_ID", "")
+AFRIKSMS_API_KEY = os.environ.get("AFRIKSMS_API_KEY", "")
+AFRIKSMS_SENDER_ID = os.environ.get("AFRIKSMS_SENDER_ID", "AFRIKSMS")  # 11 caractères max

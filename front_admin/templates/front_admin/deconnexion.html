@@ -1,16 +1,199 @@
-{% extends "site_vitrine/base.html" %}
-{% block title %}Déconnexion — MenuKlik{% endblock %}
+{% extends "front_admin/auth_base.html" %}
+
+{% load i18n static %}
 
 {% block content %}
-<section class="hero" style="padding-bottom: 60px;">
-  <div class="wrap" style="max-width: 560px;">
-    <span class="eyebrow-badge">À bientôt</span>
-    <h1>Vous êtes déconnecté.</h1>
-    <p>Votre session administrateur a été fermée. Vous pouvez vous reconnecter à tout moment.</p>
-    <div class="hero-actions">
-      <a href="{% url 'front_admin:connexion' %}" class="btn btn-primary">Se reconnecter</a>
-      <a href="{% url 'site_vitrine:accueil' %}" class="btn btn-outline">Retour à l'accueil</a>
+<style>
+  .bye-page {
+    --a-line: #EEE3D8;
+    --a-pink: #FF5A1F;
+    --a-pink-deep: #C93F0F;
+    --a-pink-pale: #FFE4D2;
+    --a-navy: #1B2559;
+    --a-muted: #5F6B93;
+
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    font-family: var(--font-body, "Inter", Arial, sans-serif);
+    color: var(--a-navy);
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)),
+      url('{% static "front_admin/img/deconne.jpeg" %}');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  
+
+  /* Logo */
+  .bye-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    text-decoration: none;
+    font-family: var(--font-display, "Space Grotesk", Arial, sans-serif);
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: #FFFFFF;
+  }
+  .bye-logo:hover { text-decoration: none; }
+  .bye-logo span { color: var(--a-pink); }
+
+  .bye-logo-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid var(--a-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .bye-logo-mark img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Icône */
+  .bye-ico {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: var(--a-pink-pale);
+    color: var(--a-pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 10px rgba(255, 90, 31, 0.08);
+  }
+  .bye-ico svg { width: 38px; height: 38px; }
+
+  /* Textes */
+  .bye-badge {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: var(--a-pink-pale);
+    color: var(--a-pink-deep);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .bye-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 48px 44px 40px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.08);          /* fond quasi transparent */
+  border: 1px solid rgba(255, 255, 255, 0.25);    /* fin contour clair */
+  border-radius: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(14px);                    /* effet verre dépoli */
+  -webkit-backdrop-filter: blur(14px);
+}
+
+  .bye-card h1 {
+    margin: 0 0 12px;
+    font-family: var(--font-display, "Space Grotesk", Arial, sans-serif);
+    font-size: 2rem;
+    line-height: 1.2;
+    color: #FFFFFF;
+  }
+
+  .bye-card p {
+    margin: 0 auto 32px;
+    max-width: 40ch;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  /* Boutons */
+  .bye-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .bye-btn {
+    height: 54px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    font: 600 1rem var(--font-body, "Inter", Arial, sans-serif);
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s, transform 0.15s;
+  }
+  .bye-btn:hover { text-decoration: none; transform: translateY(-1px); }
+  .bye-btn svg { width: 18px; height: 18px; }
+
+  .bye-btn-primary {
+    background: var(--a-pink);
+    color: #FFFFFF;
+    box-shadow: 0 8px 20px rgba(255, 90, 31, 0.25);
+  }
+  .bye-btn-primary:hover { background: var(--a-pink-deep); color: #FFFFFF; }
+
+  .bye-btn-outline {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #FFFFFF;
+}
+.bye-btn-outline:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+  @media (max-width: 560px) {
+    .bye-card { padding: 36px 24px 32px; border-radius: 22px; }
+    .bye-card h1 { font-size: 1.6rem; }
+  }
+</style>
+
+<div class="bye-page">
+  <div class="bye-card">
+
+    <a href="{% url 'site_vitrine:accueil' %}" class="bye-logo">
+      <span class="bye-logo-mark">
+        <img src="{% static 'site_vitrine/img/logo.png' %}" alt="{% trans 'Logo MenuKlik' %}">
+      </span>
+      <div>Menu<span>Klik</span></div>
+    </a>
+
+    <div class="bye-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
     </div>
+
+    <span class="bye-badge">{% trans "À bientôt" %}</span>
+    <h1>{% trans "Vous êtes déconnecté." %}</h1>
+    <p>{% trans "Votre session administrateur a été fermée. Vous pouvez vous reconnecter à tout moment." %}</p>
+
+    <div class="bye-actions">
+      <a href="{% url 'front_admin:connexion' %}" class="bye-btn bye-btn-primary">
+        {% trans "Se reconnecter" %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a href="{% url 'site_vitrine:accueil' %}" class="bye-btn bye-btn-outline">
+        {% trans "Retour à l'accueil" %}
+      </a>
+    </div>
+
   </div>
-</section>
+</div>
 {% endblock %}

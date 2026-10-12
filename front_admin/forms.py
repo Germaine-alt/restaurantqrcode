@@ -1,6 +1,7 @@
 """
 Formulaires d'inscription et de connexion pour l'Administrateur (restaurant).
 """
+from django.utils.translation import gettext_lazy as _
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
@@ -20,8 +21,8 @@ class InscriptionAdminForm(UserCreationForm):
     et l'association
     RestaurantUtilisateur qui le désigne comme admin principal.
     """
-    email = forms.EmailField(required=True, label="Adresse e-mail")
-    nom_restaurant = forms.CharField(max_length=150, required=True, label="Nom du restaurant")
+    email = forms.EmailField(required=True, label=_("Adresse e-mail"))
+    nom_restaurant = forms.CharField(max_length=150, required=True, label=_("Nom du restaurant"))
 
     class Meta(UserCreationForm.Meta):
         model = User
@@ -30,13 +31,13 @@ class InscriptionAdminForm(UserCreationForm):
     def clean_email(self):
         email = self.cleaned_data["email"]
         if User.objects.filter(email__iexact=email).exists():
-            raise forms.ValidationError("Un compte existe déjà avec cette adresse e-mail.")
+            raise forms.ValidationError(_("Un compte existe déjà avec cette adresse e-mail."))
         return email
 
     def clean_nom_restaurant(self):
         nom = self.cleaned_data["nom_restaurant"]
         if Restaurant.objects.filter(slug=slugify(nom)).exists():
-            raise forms.ValidationError("Un restaurant avec un nom très proche existe déjà.")
+            raise forms.ValidationError(_("Un restaurant avec un nom très proche existe déjà."))
         return nom
 
     @transaction.atomic
@@ -65,5 +66,10 @@ class ConnexionAdminForm(AuthenticationForm):
     messages d'erreur) sans toucher aux vues.
     """
     username = forms.CharField(
-        label="Nom d'utilisateur", widget=forms.TextInput(attrs={"autofocus": True})
+        label=_("Nom d'utilisateur"), widget=forms.TextInput(attrs={"autofocus": True})
+    )
+    password = forms.CharField(
+        label=_("Mot de passe"),
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
     )

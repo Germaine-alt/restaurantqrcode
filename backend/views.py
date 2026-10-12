@@ -8,7 +8,8 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-
+from django.db import transaction
+from .sms import notifier_commande_servie   # adapte « sms » au vrai nom de ton fichier
 from . import fedapay_client
 from .fedapay_client import FedaPayError
 from .models import Commande, Paiement, RestaurantTable, RestaurantUtilisateur
@@ -192,11 +193,16 @@ class CommandeStatutUpdateAPIView(APIView):
 
     def patch(self, request, pk):
         restaurant = get_restaurant_admin(request.user)
-        # 403 (via 404) si la commande n'appartient pas au restaurant de l'admin connecté
         commande = get_object_or_404(Commande, pk=pk, restaurant=restaurant)
+        ancien_statut = commande.statut
         serializer = CommandeStatutUpdateSerializer(commande, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        commande = serializer.save()
+        if (
+            ancien_statut != Commande.Statut.SERVIE
+            and commande.statut == Commande.Statut.SERVIE
+        ):
+            transaction.on_commit(lambda: notifier_commande_servie(commande))
         return Response(serializer.data)
 
 
@@ -443,7 +449,9 @@ class PaiementWebhookAPIView(APIView):
                 champs_modifies.append("telephone_client")
             if champs_modifies:
                 commande.save(update_fields=champs_modifies)
-        return Response({"detail":"ok"})
+            
+        return Response({"detail": "ok"})    
+
 
     def _secret_webhook_pour(self, paiement):
         """

@@ -1,42 +1,438 @@
-{% extends "site_vitrine/base.html" %}
-{% block title %}Connexion — MenuKlik{% endblock %}
-
+{% extends "front_admin/auth_base.html" %}
+{% load i18n static %}
 {% block content %}
-<section class="hero" style="padding-bottom: 40px;">
-  <div class="wrap" style="max-width: 640px;">
-    <span class="eyebrow-badge">Espace administrateur</span>
-    <h1>Connectez-vous à votre restaurant.</h1>
-    <p>Retrouvez votre tableau de bord : commandes, menu et statistiques.</p>
-  </div>
-</section>
+<style>
+  .auth-page {
+    --a-line: #EEE3D8;
+    --a-pink: #FF5A1F;
+    --a-pink-deep: #C93F0F;
+    --a-pink-pale: #FFE4D2;
+    --a-navy: #1B2559;
+    --a-muted: #5F6B93;
+    
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-family: var(--font-body, "Inter", Arial, sans-serif);
+    color: var(--a-navy);
+    background: #FFFFFF;
+  }
 
-<section style="padding-top: 0;">
-  <div class="wrap" style="max-width: 420px;">
-    {% if messages %}
-    {% for message in messages %}
-    <p class="message message-{{ message.tags }}">{{ message }}</p>
-    {% endfor %}
-    {% endif %}
-    {% if form.errors %}
-    <p class="message message-error">Nom d'utilisateur ou mot de passe incorrect.</p>
-    {% endif %}
-    <form method="post" novalidate>
-      {% csrf_token %}
-      {% for field in form %}
-      <div class="field">
-        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-        {{ field }}
-        {{ field.errors }}
-      </div>
+  /* ---------- Colonne gauche ---------- */
+.auth-left {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+url('{% static "front_admin/img/conne.jpeg" %}');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  border-right: 1px solid var(--a-line);
+  padding: 48px 8% 48px 18%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+
+  .auth-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    font-family: var(--font-display, "Space Grotesk", Arial, sans-serif);
+    font-weight: 700;
+    font-size: 1.9rem;
+    color: #FFFFFF;
+  }
+
+  .auth-logo span { color: var(--a-pink); }
+
+ 
+
+  .auth-logo-mark svg { width: 26px; height: 26px; }
+
+  .auth-welcome h1 {
+    font-family: var(--font-display, "Space Grotesk", Arial, sans-serif);
+    font-size: 2.6rem;
+    line-height: 1.15;
+    margin: 0 0 14px;
+    color: #FFFFFF;
+  }
+
+  .auth-welcome h1 em {
+    display: block;
+    font-style: normal;
+    font-size: 3.2rem;
+    color: var(--a-pink);
+  }
+
+  .auth-welcome p {
+    margin: 0;
+    max-width: 440px;
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.85);
+  }
+
+  .auth-features {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .auth-features li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .auth-feature-ico {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: var(--a-pink-pale);
+    color: var(--a-pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .auth-feature-ico svg { width: 24px; height: 24px; }
+
+  .auth-features strong { display: block; font-size: 1rem; color: #FFFFFF; }
+.auth-features small  { font-size: 0.88rem; color: rgba(255, 255, 255, 0.85); }
+  /* ---------- Colonne droite ---------- */
+  .auth-right {
+    position: relative;
+    padding: 48px 8%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .auth-topbar {
+    position: absolute;
+    top: 40px;
+    right: 8%;
+    font-size: 0.85rem;
+    color: var(--a-muted);
+  }
+
+  .auth-topbar a,
+  .auth-bottom a {
+    color: var(--a-pink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .auth-topbar a:hover,
+  .auth-bottom a:hover { text-decoration: underline; }
+
+  .auth-box { width: 100%; max-width: 480px; margin: 0 auto; }
+
+  .auth-box h2 {
+    font-family: var(--font-display, "Space Grotesk", Arial, sans-serif);
+    font-size: 2.3rem;
+    margin: 0 0 12px;
+    color: var(--a-navy);
+  }
+
+  .auth-sub {
+    margin: 0 0 32px;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--a-muted);
+  }
+
+  .auth-msg {
+    padding: 11px 15px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    margin: 0 0 16px;
+  }
+
+  .auth-msg.is-error { background: #FEE2E2; color: #B91C1C; }
+  .auth-msg.is-success { background: #DCFCE7; color: #15803D; }
+  .auth-msg.is-info { background: var(--a-pink-pale); color: var(--a-pink-deep); }
+
+  .auth-field { margin-bottom: 22px; }
+
+  .auth-field > label {
+    display: block;
+    font-size: 0.92rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--a-navy);
+  }
+
+  .auth-input { position: relative; }
+
+  .auth-input > svg.auth-ico {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: var(--a-muted);
+    pointer-events: none;
+  }
+
+  .auth-input input {
+    width: 100%;
+    height: 56px;
+    padding: 0 48px 0 50px;
+    border: 1px solid var(--a-line);
+    border-radius: 14px;
+    background: #FFF7F1;
+    font: 0.95rem var(--font-body, "Inter", Arial, sans-serif);
+    color: var(--a-navy);
+  }
+
+  .auth-input input:focus {
+    outline: 2px solid var(--a-pink-pale);
+    border-color: var(--a-pink);
+    background: #FFFFFF;
+  }
+
+
+  .auth-input input:-webkit-autofill,
+.auth-input input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #FFF7F1 inset;
+  -webkit-text-fill-color: var(--a-navy);
+}
+
+  .auth-eye {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    background: none;
+    border: 0;
+    padding: 4px;
+    color: var(--a-muted);
+    cursor: pointer;
+  }
+
+  .auth-eye svg { width: 20px; height: 20px; }
+  .auth-eye .ico-off { display: none; }
+  .auth-eye.is-visible .ico-on { display: none; }
+  .auth-eye.is-visible .ico-off { display: inline; }
+
+  .auth-field .errorlist {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    font-size: 0.82rem;
+    color: #B91C1C;
+  }
+
+  .auth-forgot {
+    text-align: right;
+    margin: -6px 0 22px;
+    font-size: 0.88rem;
+  }
+
+  .auth-forgot a {
+    color: var(--a-pink);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .auth-forgot a:hover { text-decoration: underline; }
+
+  .auth-submit {
+    width: 100%;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--a-pink);
+    color: #FFFFFF;
+    font: 600 1rem var(--font-body, "Inter", Arial, sans-serif);
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(255, 90, 31, 0.25);
+  }
+
+  .auth-logo-mark {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;          /* ← empêche tout débordement */
+  flex-shrink: 0;
+}
+
+.auth-logo-mark img {
+  width: 70%;                /* ← taille relative au cercle */
+  height: 70%;
+  object-fit: contain;       /* ← garde les proportions */
+  display: block;
+}
+
+  .auth-submit:hover { background: var(--a-pink-deep); }
+  .auth-submit svg { width: 18px; height: 18px; }
+
+  .auth-bottom {
+    margin: 28px 0 0;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--a-muted);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    .auth-page { grid-template-columns: 1fr; }
+    .auth-left { padding: 32px 24px; gap: 20px; }
+    .auth-welcome h1 { font-size: 1.9rem; }
+    .auth-welcome h1 em { font-size: 2.3rem; }
+    .auth-features { display: none; }
+    .auth-right { padding: 40px 24px; }
+    .auth-topbar { position: static; margin-bottom: 24px; text-align: right; }
+  }
+</style>
+
+<div class="auth-page">
+
+  <!-- ================= Colonne gauche ================= -->
+  <aside class="auth-left">
+    <a href="/" class="auth-logo">
+      <span class="auth-logo-mark">
+            <img src="{% static 'site_vitrine/img/logo.png' %}" alt="{% trans 'logo' %}">
+      </span>
+      <div>Menu<span>Klik</span></div>
+    </a>
+
+    <div class="auth-welcome">
+      <h1>{% trans "Bienvenue sur" %} <em>MenuKlik</em></h1>
+      <p>{% trans "Gérez les commandes de votre établissement en quelques clics et profitez d'une expérience simple et rapide." %}</p>
+
+    </div>
+
+    <ul class="auth-features">
+      <li>
+        <span class="auth-feature-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </span>
+        <div>
+
+        <strong>{% trans "Rapide" %}</strong><small>{% trans "Suivez vos commandes en temps réel." %}</small>
+
+        </div>
+      </li>
+      <li>
+        <span class="auth-feature-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        </span>
+        <div>
+          
+            <strong>{% trans "Sécurisé" %}</strong><small>{% trans "Vos données sont protégées." %}</small>
+        
+        </div>
+      
+      
+        </li>
+      <li>
+        <span class="auth-feature-ico">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+        </span>
+        <div>
+          
+<strong>{% trans "Partout" %}</strong><small>{% trans "Accessible depuis n'importe où." %}</small>
+        
+        </div>
+      </li>
+    </ul>
+  </aside>
+
+  <!-- ================= Colonne droite ================= -->
+  <main class="auth-right">
+    <div class="auth-topbar">
+      {% trans "Pas encore de compte ?" %}
+      <a href="{% url 'front_admin:inscription' %}">{% trans "Inscrire mon établissement →" %}</a>
+    </div>
+
+    <div class="auth-box">
+      <h2>{% trans "Se connecter" %}</h2>
+<p class="auth-sub">{% trans "Accédez à votre tableau de bord pour gérer vos commandes, votre menu et vos statistiques." %}</p>
+
+      {% if messages %}
+      {% for message in messages %}
+      <p class="auth-msg is-{{ message.tags }}">{{ message }}</p>
       {% endfor %}
-      <p style="margin: -4px 0 16px; text-align: right; font-size: 0.9rem;">
-        <a href="{% url 'front_admin:mot_de_passe_oublie' %}">Mot de passe oublié ?</a>
+      {% endif %}
+      {% if form.errors %}
+      
+      <p class="auth-msg is-error">{% trans "Nom d'utilisateur ou mot de passe incorrect." %}</p>
+
+      
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% for field in form %}
+        <div class="auth-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          <div class="auth-input">
+            {% if field.field.widget.input_type == "password" %}
+            <svg class="auth-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            {% else %}
+            <svg class="auth-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>
+            {% endif %}
+
+            {{ field }}
+
+            {% if field.field.widget.input_type == "password" %}
+            <button type="button" class="auth-eye" aria-label="{% trans 'Afficher ou masquer le mot de passe' %}" data-target="{{ field.id_for_label }}">
+              <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6 0-10-7-10-7a18 18 0 0 1 4.2-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg>
+            </button>
+            {% endif %}
+          </div>
+          {{ field.errors }}
+        </div>
+        {% endfor %}
+
+        <p class="auth-forgot">
+          <a href="{% url 'front_admin:mot_de_passe_oublie' %}">{% trans "Mot de passe oublié ?" %}</a>
+        </p>
+
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <button type="submit" class="auth-submit">
+          {% trans "Se connecter" %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+
+      <p class="auth-bottom">
+        {% trans "Vous n'avez pas de compte ?" %}
+        <a href="{% url 'front_admin:inscription' %}">{% trans "Inscrivez votre restaurant →" %}</a>
       </p>
-      <input type="hidden" name="next" value="{{ next }}">
-      <button type="submit" class="btn btn-primary">Se connecter</button>
-    </form>
-    <p style="margin-top: 20px; font-size: 0.9rem;">Pas encore de compte ? <a
-        href="{% url 'front_admin:inscription' %}">Inscrivez votre restaurant</a>.</p>
-  </div>
-</section>
+    </div>
+  </main>
+</div>
+
+<script>
+  document.querySelectorAll(".auth-eye").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.dataset.target);
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.classList.toggle("is-visible", show);
+    });
+  });
+</script>
 {% endblock %}

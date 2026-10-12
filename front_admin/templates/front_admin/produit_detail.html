@@ -61,16 +61,16 @@
           {% csrf_token %}
           <button type="submit" class="fiche-toggle {% if produit.disponible %}is-on{% else %}is-off{% endif %}" title="{% trans 'Cliquer pour changer la disponibilité' %}">
             <span class="fiche-toggle-track"></span>
-            {% if produit.disponible %}Disponible{% else %}Indisponible{% endif %}
+            {% if produit.disponible %}{% trans "Disponible" %}{% else %}{% trans "Indisponible" %}{% endif %}
           </button>
         </form>
         <button type="button" class="btn btn-navy" onclick="document.getElementById('edit-produit-{{ produit.pk }}').showModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-          Modifier
+          {% trans "Modifier" %}
         </button>
         <button type="button" class="btn btn-remove" onclick="document.getElementById('del-produit-{{ produit.pk }}').showModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-          Supprimer
+          {% trans "Supprimer" %}
         </button>
       </div>
 
@@ -123,20 +123,20 @@
         </h2>
         <div class="fiche-details">
           <div>
-            <div class="fiche-row"><span>Catégorie</span><span class="pill pill-{{ couleur }}">{{ produit.categorie.nom }}</span></div>
-            <div class="fiche-row"><span>Ordre d'affichage</span><strong>{{ produit.ordre }}</strong></div>
-            {% if produit.date_creation %}<div class="fiche-row"><span>Créé le</span><strong>{{ produit.date_creation|date:"d/m/Y à H:i" }}</strong></div>{% endif %}
-            {% if produit.date_modification %}<div class="fiche-row"><span>Dernière modification</span><strong>{{ produit.date_modification|date:"d/m/Y à H:i" }}</strong></div>{% endif %}
+            <div class="fiche-row"><span>{% trans "Catégorie" %}</span><span class="pill pill-{{ couleur }}">{{ produit.categorie.nom }}</span></div>
+            <div class="fiche-row"><span>{% trans "Ordre d'affichage" %}</span><strong>{{ produit.ordre }}</strong></div>
+            {% if produit.date_creation %}<div class="fiche-row"><span>{% trans "Créé le" %}</span><strong>{{ produit.date_creation|date:"d/m/Y à H:i" }}</strong></div>{% endif %}
+            {% if produit.date_modification %}<div class="fiche-row"><span>{% trans "Dernière modification" %}</span><strong>{{ produit.date_modification|date:"d/m/Y à H:i" }}</strong></div>{% endif %}
           </div>
           <div class="fiche-details-droite">
             <div class="fiche-row"><span>{% trans "Prix promotionnel" %}</span>{% if produit.prix_promo %}<span class="pill pill-green">{{ produit.prix_promo|floatformat:"0g" }} FCFA</span>{% else %}<strong>—</strong>{% endif %}</div>
             <div class="fiche-row">
-              <span>Période promotion</span>
+              <span>{% trans "Période promotion" %}</span>
               {% if produit.prix_promo and produit.promo_debut %}
                 <strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>{{ produit.promo_debut|date:"d/m/Y" }} → {{ produit.promo_fin|date:"d/m/Y" }}</strong>
               {% else %}<strong>—</strong>{% endif %}
             </div>
-            <div class="fiche-row"><span>Statut</span><span class="pill {% if produit.disponible %}pill-green{% else %}pill-red{% endif %}">{% if produit.disponible %}{% trans "Disponible" %}{% else %}{% trans "Indisponible" %}{% endif %}</span></div>
+            <div class="fiche-row"><span>{% trans "Statut" %}</span><span class="pill {% if produit.disponible %}pill-green{% else %}pill-red{% endif %}">{% if produit.disponible %}{% trans "Disponible" %}{% else %}{% trans "Indisponible" %}{% endif %}</span></div>
           </div>
         </div>
       </section>
@@ -210,7 +210,8 @@
           </h2>
           <span class="pill {% if produit.disponible %}pill-green{% else %}pill-red{% endif %}">{% if produit.disponible %}Disponible{% else %}Indisponible{% endif %}</span>
         </div>
-        <p class="fiche-dispo-texte">{% if produit.disponible %}Le produit est actuellement disponible à la vente.{% else %}Le produit n'est pas visible dans le menu pour le moment.{% endif %}</p>
+        <p class="fiche-dispo-texte">{% if produit.disponible %}{% trans "Le produit est actuellement disponible à la vente." %}{% else %}{% trans "Le produit n'est pas visible dans le menu pour le moment." %}{% endif %}</p>
+     
       </section>
 
       <section class="fiche-card">
@@ -251,7 +252,7 @@
             <span class="fiche-historique-dot {% if h.type_evenement == 'CREATION' %}dot-creation{% elif h.type_evenement == 'PRIX' %}dot-prix{% elif h.type_evenement == 'STATUT' %}dot-statut{% endif %}"></span>
             <div style="flex:1; min-width:0;">
               <p class="fiche-historique-date">{{ h.date|date:"d/m/Y à H:i" }}</p>
-              <p class="fiche-historique-texte">{{ h.texte }}</p>
+              <p class="fiche-historique-texte">{{ h.texte_affiche }}</p>
             </div>
           </li>
         {% endfor %}
@@ -259,11 +260,11 @@
       {% if evenements|length > 3 %}
         <button type="button" class="btn btn-outline btn-sm btn-block" style="margin-top:10px;"
                 onclick="document.getElementById('historique-complet-{{ produit.pk }}').showModal()">
-          {% blocktrans with n=evenements|length %}Voir tout l'historique ({{ n }}){% endblocktrans %} ({{ evenements|length }})
+          {% blocktrans with n=evenements|length %}Voir tout l'historique ({{ n }}){% endblocktrans %} 
         </button>
       {% endif %}
     {% else %}
-      <p class="fiche-historique-vide">Aucune modification enregistrée pour l'instant.</p>
+      <p class="fiche-historique-vide">{% trans "Aucune modification enregistrée pour l'instant." %}</p>
     {% endif %}
   {% endwith %}
 </section>
@@ -289,9 +290,9 @@
       </span>
       <div class="modal-header-text">
         <h2>{% trans "Modifier le produit" %}</h2>
-        <p>Mettez à jour les informations de ce produit.</p>
+        <p>{% trans "Mettez à jour les informations de ce produit." %}</p>
       </div>
-      <button type="button" class="modal-close" aria-label="Fermer" onclick="this.closest('dialog').close()">
+      <button type="button" class="modal-close" aria-label="{% trans 'Fermer' %}" onclick="this.closest('dialog').close()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
@@ -306,19 +307,19 @@
           <div class="dz-row">
             <div class="image-dropzone">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/><path d="m12 4-4 4m4-4 4 4m-4-4v12"/></svg>
-              <div class="dz-title">Glissez une image ici</div>
-              <div class="dz-sub">ou cliquez pour sélectionner</div>
-              <div class="dz-hint">PNG, JPG, JPEG (max 2 Mo)</div>
+              <div class="dz-title">{% trans "Glissez une image ici" %}</div>
+              <div class="dz-sub">{% trans "ou cliquez pour sélectionner" %}</div>
+              <div class="dz-hint">{% trans "PNG, JPG, JPEG (max 2 Mo)" %}</div>
               <input type="file" name="image" accept="image/png,image/jpeg">
             </div>
             <div class="dz-preview-wrap">
-              <img class="dz-preview" alt="Aperçu du produit" {% if produit.image %}src="{{ produit.image.url }}" style="display:block"{% endif %}>
-              <span class="dz-preview-label">Aperçu</span>
+              <img class="dz-preview" alt="{% trans 'Aperçu du produit' %}" {% if produit.image %}src="{{ produit.image.url }}" style="display:block"{% endif %}>
+              <span class="dz-preview-label">{% trans "Aperçu" %}</span>
             </div>
           </div>
 
           <div class="field">
-            <label for="prod-categorie-{{ produit.pk }}">Catégorie <span class="req">*</span></label>
+            <label for="prod-categorie-{{ produit.pk }}">{% trans "Catégorie" %} <span class="req">*</span></label>
             <select id="prod-categorie-{{ produit.pk }}" name="categorie" required>
               {% for c in categories %}
                 <option value="{{ c.pk }}" {% if produit.categorie_id == c.pk %}selected{% endif %}>{{ c.nom }}</option>
@@ -327,7 +328,7 @@
           </div>
 
           <div class="field">
-            <label for="prod-nom-{{ produit.pk }}">Nom du produit <span class="req">*</span></label>
+            <label for="prod-nom-{{ produit.pk }}">{% trans "Nom du produit" %} <span class="req">*</span></label>
             <input type="text" id="prod-nom-{{ produit.pk }}" name="nom" value="{{ produit.nom }}" required>
           </div>
 
@@ -338,13 +339,13 @@
 
           <div class="field">
             <label for="prod-ingr-{{ produit.pk }}">{% trans "Ingrédients principaux" %}</label>
-            <input type="text" id="prod-ingr-{{ produit.pk }}" name="ingredients" value="{{ produit.ingredients|default:'' }}" placeholder="Ex. Poulet, ail, oignon, tomate…">
+            <input type="text" id="prod-ingr-{{ produit.pk }}" name="ingredients" value="{{ produit.ingredients|default:'' }}" placeholder="{% trans 'Ex. Poulet, ail, oignon, tomate…' %}">
           </div>
 
           <div class="field">
-            <label for="prod-ordre-{{ produit.pk }}">Ordre d'affichage <span class="req">*</span></label>
+            <label for="prod-ordre-{{ produit.pk }}">{% trans "Ordre d'affichage" %} <span class="req">*</span></label>
             <input type="number" min="0" id="prod-ordre-{{ produit.pk }}" name="ordre" value="{{ produit.ordre }}" required>
-            <p class="switch-hint">Plus le numéro est petit, plus le produit apparaît en premier.</p>
+            <p class="switch-hint">{% trans "Plus le numéro est petit, plus le produit apparaît en premier." %}</p>
           </div>
         </div>
 
@@ -364,30 +365,30 @@
             <label>{% trans "Période de promotion" %}</label>
             <div class="date-row">
               <div>
-                <span class="sub-label">Début</span>
+                <span class="sub-label">{% trans "Début" %}</span>
                 <input type="date" name="promo_debut" value="{{ produit.promo_debut|date:'Y-m-d' }}">
               </div>
               <div>
-                <span class="sub-label">Fin</span>
+                <span class="sub-label">{% trans "Fin" %}</span>
                 <input type="date" name="promo_fin" value="{{ produit.promo_fin|date:'Y-m-d' }}">
               </div>
             </div>
           </div>
 
           <div class="field">
-            <label>Disponible</label>
+            <label>{% trans "Disponible" %}</label>
             <div class="switch-row">
               <input type="checkbox" class="switch" name="disponible" {% if produit.disponible %}checked{% endif %}>
-              <span class="switch-label-text">Oui</span>
+              <span class="switch-label-text">{% trans "Oui" %}</span>
             </div>
-            <p class="switch-hint">Le produit est visible dans le menu.</p>
+            <p class="switch-hint">{% trans "Le produit est visible dans le menu." %}</p>
           </div>
         </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline" onclick="this.closest('dialog').close()">Annuler</button>
-        <button type="submit" class="btn btn-primary">Enregistrer</button>
+        <button type="button" class="btn btn-outline" onclick="this.closest('dialog').close()">{% trans "Annuler" %}</button>
+        <button type="submit" class="btn btn-primary">{% trans "Enregistrer" %}</button>
       </div>
     </form>
   </dialog>
@@ -406,7 +407,7 @@
       <h2>{% trans "Historique des modifications" %}</h2>
       <p>{% blocktrans with nom=produit.nom %}Toutes les modifications enregistrées pour « {{ nom }} ».{% endblocktrans %}</p>
     </div>
-    <button type="button" class="modal-close" aria-label="Fermer" onclick="this.closest('dialog').close()">
+    <button type="button" class="modal-close" aria-label="{% trans 'Fermer' %}" onclick="this.closest('dialog').close()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
     </button>
   </div>
@@ -417,7 +418,7 @@
           <span class="fiche-historique-dot {% if h.type_evenement == 'CREATION' %}dot-creation{% elif h.type_evenement == 'PRIX' %}dot-prix{% elif h.type_evenement == 'STATUT' %}dot-statut{% endif %}"></span>
           <div style="flex:1; min-width:0;">
             <p class="fiche-historique-date">{{ h.date|date:"d/m/Y à H:i" }}</p>
-            <p class="fiche-historique-texte">{{ h.texte }}</p>
+            <p class="fiche-historique-texte">{{ h.texte_affiche }}</p>
           </div>
         </li>
       {% endfor %}
@@ -429,11 +430,11 @@
   <dialog id="del-produit-{{ produit.pk }}" class="confirm-modal">
     <form method="post" action="{% url 'front_admin:produit_supprimer' produit.pk %}">
       {% csrf_token %}
-      <h2>Supprimer ce produit ?</h2>
+      <h2>{% trans "Supprimer ce produit ?" %}</h2>
       <p>{% blocktrans with nom=produit.nom %}« {{ nom }} » sera définitivement retiré du menu. Cette action est irréversible.{% endblocktrans %}</p>
       <div class="confirm-modal-actions">
-        <button type="button" class="btn btn-outline btn-sm" onclick="this.closest('dialog').close()">Annuler</button>
-        <button type="submit" class="btn btn-primary btn-sm confirm-danger">Supprimer</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="this.closest('dialog').close()">{% trans "Annuler" %}</button>
+        <button type="submit" class="btn btn-primary btn-sm confirm-danger">{% trans "Supprimer" %}</button>
       </div>
     </form>
   </dialog>

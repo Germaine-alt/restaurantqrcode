@@ -1,6 +1,7 @@
 {% extends "front_admin/base.html" %}
-{% block title %}Historique des paiements — MenuKlik{% endblock %}
-{% block page_title %}Historique des paiements{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Historique des paiements" %} — MenuKlik{% endblock %}
+{% block page_title %}{% trans "Historique des paiements" %}{% endblock %}
 {% block nav_abonnement %}active{% endblock %}
 
 {% block content %}
@@ -16,8 +17,8 @@
         </svg>
       </div>
       <div>
-        <h1>Historique des paiements</h1>
-        <p>Retrouvez tous vos paiements d'abonnement et téléchargez vos reçus.</p>
+        <h1>{% trans "Historique des paiements" %}</h1>
+        <p>{% trans "Retrouvez tous vos paiements d'abonnement et téléchargez vos reçus." %}</p>
       </div>
     </div>
     <div class="page-head-actions">
@@ -26,7 +27,7 @@
           stroke-linejoin="round">
           <path d="m15 18-6-6 6-6" />
         </svg>
-        Retour à l'abonnement
+        {% trans "Retour à l'abonnement" %}
       </a>
     </div>
   </div>
@@ -34,19 +35,19 @@
   <div class="panel-grid">
     <div class="stat-card">
       <div>
-        <span class="stat-label">Total des paiements</span>
+        <span class="stat-label">{% trans "Total des paiements" %}</span>
         <span class="stat-value">{{ total_paiements }}</span>
       </div>
     </div>
     <div class="stat-card stat-card-success">
       <div>
-        <span class="stat-label">Paiements réussis</span>
+        <span class="stat-label">{% trans "Paiements réussis" %}</span>
         <span class="stat-value">{{ total_reussis }}</span>
       </div>
     </div>
     <div class="stat-card">
       <div>
-        <span class="stat-label">Montant payé (FCFA)</span>
+        <span class="stat-label">{% trans "Montant payé (FCFA)" %}</span>
         <span class="stat-value">{{ montant_total|floatformat:0 }}</span>
       </div>
     </div>
@@ -55,7 +56,7 @@
   <div class="abo-panel">
     <form method="get" class="abo-filter">
       <select name="statut" onchange="this.form.submit()">
-        <option value="">Tous les statuts</option>
+        <option value="">{% trans "Tous les statuts" %}</option>
         {% for valeur, label in statuts %}
         <option value="{{ valeur }}" {% if statut_actif == valeur %}selected{% endif %}>{{ label }}</option>
         {% endfor %}
@@ -66,12 +67,12 @@
       <table class="data-table">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Référence</th>
-            <th>Offre</th>
-            <th>Montant</th>
-            <th>Statut</th>
-            <th>Reçu</th>
+            <th>{% trans "Date" %}</th>
+            <th>{% trans "Référence" %}</th>
+            <th>{% trans "Offre" %}</th>
+            <th>{% trans "Montant" %}</th>
+            <th>{% trans "Statut" %}</th>
+            <th>{% trans "Reçu" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -79,7 +80,7 @@
           <tr>
             <td>{{ paiement.date_creation|date:"d/m/Y H:i" }}</td>
             <td>{{ paiement.reference }}</td>
-            <td>{% if paiement.montant == prix_annuel %}Annuel{% else %}Mensuel{% endif %}</td>
+            <td>{% if paiement.montant == prix_annuel %}{% trans "Annuel" %}{% else %}{% trans "Mensuel" %}{% endif %}</td>
             <td>{{ paiement.montant|floatformat:0 }} FCFA</td>
             <td>
               <span class="badge {% if paiement.statut == 'REUSSI' %}badge-active{% else %}badge-inactive{% endif %}">
@@ -88,7 +89,7 @@
             </td>
             <td>
               {% if paiement.statut == 'REUSSI' %}
-              <a href="{% url 'front_admin:abonnement_recu' paiement.pk %}" target="_blank" title="Voir le reçu">
+              <a href="{% url 'front_admin:abonnement_recu' paiement.pk %}" target="_blank" title="{% trans 'Voir le reçu' %}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
                   <path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16" />
@@ -101,7 +102,7 @@
           </tr>
           {% empty %}
           <tr class="empty-row">
-            <td colspan="6">Aucun paiement trouvé.</td>
+            <td colspan="6">{% trans "Aucun paiement trouvé." %}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -110,7 +111,7 @@
 
     {% if is_paginated %}
     <div class="table-footer">
-      <span>Page {{ page_obj.number }} sur {{ paginator.num_pages }}</span>
+      <span>{% blocktrans with num=page_obj.number total=paginator.num_pages %}Page {{ num }} sur {{ total }}{% endblocktrans %}</span>
       <div class="pagination">
         {% if page_obj.has_previous %}
         <a class="page-btn" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">‹</a>

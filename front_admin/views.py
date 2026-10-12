@@ -1,9 +1,5 @@
-# Create your views here.
-"""
-Vues de l'Administrateur (restaurant) : authentification, puis l'ensemble du
-tableau de bord (commandes, menu, restaurant/tables, statistiques,
-notifications, profil).
-"""
+# Create your front-admin views here.
+
 import os
 import calendar
 import logging
@@ -38,7 +34,7 @@ from backend.models import (
     ProduitPhoto,
     Abonnement,
 )
-
+from django.db import transaction  
 from .forms import ConnexionAdminForm, InscriptionAdminForm
 from .mixins import RestaurantActifRequiredMixin, ErreursFormulaireMixin
 from .utils import generer_pdf_qr_codes, generer_qr_code
@@ -61,6 +57,7 @@ from django.http import JsonResponse
 
 from django.contrib.auth.views import PasswordResetView, PasswordResetDoneView
 from django.contrib.auth.views import PasswordResetConfirmView, PasswordResetCompleteView
+from django.utils.translation import gettext as _
 
 logger = logging.getLogger(__name__)
 
@@ -361,7 +358,10 @@ class CommandeChangerStatutView(RestaurantActifRequiredMixin, View):
         if prochain:
             commande.statut = prochain
             commande.save(update_fields=["statut"])
-            messages.success(request, f"Commande {commande.numero_commande} : statut mis à jour.")
+            messages.success(request, 
+            _("Commande %(numero)s : statut mis à jour.") % {"numero": commande.numero_commande},
+            )
+        
         return redirect("front_admin:commande_detail", pk=commande.pk)
 
 
@@ -377,11 +377,11 @@ class CommandeEncaisserView(RestaurantActifRequiredMixin, View):
         commande = get_object_or_404(Commande, pk=pk, restaurant=self.restaurant)
 
         if commande.statut == Commande.Statut.ANNULEE:
-            messages.error(request, "Impossible d'encaisser une commande annulée.")
+            messages.error(request, _("Impossible d'encaisser une commande annulée."))
             return redirect("front_admin:commande_detail", pk=commande.pk)
 
         if commande.mode_paiement != Commande.ModePaiement.TABLE:
-            messages.error(request, "Seules les commandes en paiement à table s'encaissent manuellement ici.")
+            messages.error(request, _("Seules les commandes en paiement à table s'encaissent manuellement ici."))
             return redirect("front_admin:commande_detail", pk=commande.pk)
 
         Paiement.objects.update_or_create(
@@ -392,7 +392,9 @@ class CommandeEncaisserView(RestaurantActifRequiredMixin, View):
                 "statut": Paiement.Statut.REUSSI,
             },
         )
-        messages.success(request, f"Commande {commande.numero_commande} encaissée.")
+        messages.success(request, 
+        _("Commande %(numero)s encaissée.") % {"numero": commande.numero_commande},
+        )
         return redirect("front_admin:commande_detail", pk=commande.pk)
 
 class CommandeAnnulerView(RestaurantActifRequiredMixin, View):
@@ -402,19 +404,23 @@ class CommandeAnnulerView(RestaurantActifRequiredMixin, View):
         commande = get_object_or_404(Commande, pk=pk, restaurant=self.restaurant)
 
         if commande.statut == Commande.Statut.ANNULEE:
-            messages.info(request, f"Commande {commande.numero_commande} : déjà annulée.")
+            messages.info(request, 
+            _("Commande %(numero)s : déjà annulée.") % {"numero": commande.numero_commande},)
         elif commande.statut == Commande.Statut.SERVIE:
-            messages.error(request, "Une commande déjà servie ne peut plus être annulée.")
+            messages.error(request, _("Une commande déjà servie ne peut plus être annulée."))
         elif commande.est_payee:
             messages.warning(
                 request,
-                "Cette commande est déjà payée : elle ne peut pas être annulée "
-                "sans remboursement.",
+                _("Cette commande est déjà payée : elle ne peut pas être annulée "
+                "sans remboursement."),
             )
         else:
             commande.statut = Commande.Statut.ANNULEE
             commande.save(update_fields=["statut"])
-            messages.success(request, f"Commande {commande.numero_commande} annulée.")
+            messages.success(request, 
+             _("Commande %(numero)s annulée.") % {"numero": commande.numero_commande},
+            )
+        
         return redirect("front_admin:commande_detail", pk=commande.pk)
 # ---------------------------------------------------------------------------
 # Menu : catégories
@@ -455,7 +461,7 @@ class CategorieCreateView(RestaurantActifRequiredMixin, CreateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, "Catégorie ajoutée avec succès.")
+        messages.success(self.request, _("Catégorie ajoutée avec succès."))
         return response
 
     def form_invalid(self, form):
@@ -481,7 +487,7 @@ class CategorieUpdateView(RestaurantActifRequiredMixin, UpdateView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, "Catégorie modifiée avec succès.")
+        messages.success(self.request, _("Catégorie modifiée avec succès."))
         return response
 
     def form_invalid(self, form):
@@ -502,7 +508,7 @@ class CategorieDeleteView(RestaurantActifRequiredMixin, DeleteView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, "Catégorie supprimée avec succès.")
+        messages.success(self.request, _("Catégorie supprimée avec succès."))
         return response 
 
 
@@ -511,9 +517,6 @@ class CategorieDeleteView(RestaurantActifRequiredMixin, DeleteView):
 # ---------------------------------------------------------------------------
 # Menu : produits
 # ---------------------------------------------------------------------------
-
-
-
 
 
 class ProduitListView(RestaurantActifRequiredMixin, ListView):
@@ -592,7 +595,7 @@ class ProduitCreateView(ErreursFormulaireMixin, RestaurantActifRequiredMixin, Cr
 
     def post(self, request, *args, **kwargs):
         if not Categorie.objects.filter(restaurant=self.restaurant).exists():
-            messages.error(request, "Créez d'abord une catégorie avant d'ajouter un produit.")
+            messages.error(request, _("Créez d'abord une catégorie avant d'ajouter un produit."))
             return redirect("front_admin:categories")
         return super().post(request, *args, **kwargs)
 
@@ -601,10 +604,10 @@ class ProduitCreateView(ErreursFormulaireMixin, RestaurantActifRequiredMixin, Cr
         response = super().form_valid(form)
         ProduitHistorique.objects.create(
             produit=self.object,
-            texte="Produit créé",
+            cle="cree",
             type_evenement=ProduitHistorique.TypeEvenement.CREATION,
         )
-        messages.success(self.request, "Produit ajouté avec succès.")
+        messages.success(self.request, _("Produit ajouté avec succès."))
         return response
 
 
@@ -628,26 +631,19 @@ class ProduitUpdateView(ErreursFormulaireMixin, RestaurantActifRequiredMixin, Up
         ancien = self.get_queryset().filter(pk=self.object.pk).first()
         response = super().form_valid(form)
         if ancien:
+            T = ProduitHistorique.TypeEvenement
             evenements = []
             if ancien.prix_promo != self.object.prix_promo:
                 if self.object.prix_promo:
-                    evenements.append((
-                        f"Prix promotionnel mis à jour ({self.object.prix_promo:.0f} FCFA)",
-                        ProduitHistorique.TypeEvenement.PRIX,
-                    ))
+                    evenements.append(("promo_maj", {"prix": int(self.object.prix_promo)}, T.PRIX))
                 else:
-                    evenements.append(("Prix promotionnel retiré", ProduitHistorique.TypeEvenement.PRIX))
+                    evenements.append(("promo_retire", {}, T.PRIX))
             elif ancien.prix != self.object.prix:
-                evenements.append((
-                    f"Prix mis à jour ({self.object.prix:.0f} FCFA)",
-                    ProduitHistorique.TypeEvenement.PRIX,
-                ))
-            if ancien.disponible != self.object.disponible:
-                etat = "Disponible" if self.object.disponible else "Indisponible"
-                evenements.append((f"Statut changé : {etat}", ProduitHistorique.TypeEvenement.STATUT))
+                evenements.append(("prix_maj", {"prix": int(self.object.prix)}, T.PRIX))
 
-            # Tout autre champ modifié (nom, description, ingrédients, catégorie, ordre...)
-            # qui ne rentre pas déjà dans un événement ci-dessus
+            if ancien.disponible != self.object.disponible:
+                evenements.append(("statut", {"disponible": self.object.disponible}, T.STATUT))
+
             autres_champs_changes = (
                 ancien.nom != self.object.nom
                 or ancien.description != self.object.description
@@ -656,11 +652,14 @@ class ProduitUpdateView(ErreursFormulaireMixin, RestaurantActifRequiredMixin, Up
                 or ancien.ordre != self.object.ordre
             )
             if autres_champs_changes and not evenements:
-                evenements.append(("Informations du produit modifiées", ProduitHistorique.TypeEvenement.AUTRE))
+                evenements.append(("infos", {}, T.AUTRE))
 
-            for texte, type_evenement in evenements:
-                ProduitHistorique.objects.create(produit=self.object, texte=texte, type_evenement=type_evenement)
-        messages.success(self.request, "Produit modifié avec succès.")
+            for cle, params, type_evenement in evenements:
+                ProduitHistorique.objects.create(
+                    produit=self.object, cle=cle, params=params, type_evenement=type_evenement
+                )
+                
+        messages.success(self.request, _("Produit modifié avec succès."))
         return response
 
 
@@ -674,7 +673,7 @@ class ProduitDeleteView(RestaurantActifRequiredMixin, DeleteView):
 
     def form_valid(self, form):
         response = super().form_valid(form)
-        messages.success(self.request, "Produit supprimé avec succès.")
+        messages.success(self.request, _("Produit supprimé avec succès."))
         return response
     
 
@@ -739,10 +738,15 @@ class ProduitBasculerDisponibiliteView(RestaurantActifRequiredMixin, View):
         etat = "disponible" if produit.disponible else "indisponible"
         ProduitHistorique.objects.create(
             produit=produit,
-            texte=f"Statut changé : {'Disponible' if produit.disponible else 'Indisponible'}",
+            cle="statut",
+            params={"disponible": produit.disponible},
             type_evenement=ProduitHistorique.TypeEvenement.STATUT,
         )
-        messages.success(request, f"« {produit.nom} » est maintenant {etat}.")
+        if produit.disponible:
+            messages.success(request, _("« %(nom)s » est maintenant disponible.") % {"nom": produit.nom})
+        else:
+            messages.success(request, _("« %(nom)s » est maintenant indisponible.") % {"nom": produit.nom})
+        
         return redirect("front_admin:produit_detail", pk=produit.pk)
 
 
@@ -755,9 +759,9 @@ class ProduitPhotoAjouterView(RestaurantActifRequiredMixin, View):
             photo.produit = produit
             photo.ordre = produit.galerie.count()
             photo.save()
-            messages.success(request, "Photo ajoutée à la galerie.")
+            messages.success(request, _("Photo ajoutée à la galerie."))
         else:
-            messages.error(request, "Impossible d'ajouter cette image.")
+            messages.error(request, _("Impossible d'ajouter cette image."))
         return redirect("front_admin:produit_detail", pk=produit.pk)
 
 
@@ -766,7 +770,7 @@ class ProduitPhotoSupprimerView(RestaurantActifRequiredMixin, View):
         photo = get_object_or_404(ProduitPhoto, pk=pk, produit__restaurant=self.restaurant)
         produit_pk = photo.produit_id
         photo.delete()
-        messages.success(request, "Photo supprimée.")
+        messages.success(request, _("Photo supprimée."))
         return redirect("front_admin:produit_detail", pk=produit_pk)
 
 
@@ -796,10 +800,10 @@ class ProduitPhotoDefinirPrincipaleView(RestaurantActifRequiredMixin, View):
 
         ProduitHistorique.objects.create(
             produit=produit,
-            texte="Image principale changée",
+            cle="image",
             type_evenement=ProduitHistorique.TypeEvenement.AUTRE,
         )
-        messages.success(request, "Image principale mise à jour.")
+        messages.success(request, _("Image principale mise à jour."))
         return redirect("front_admin:produit_detail", pk=produit.pk)
 
 
@@ -818,16 +822,22 @@ def synchroniser_tables(request, restaurant, nombre_souhaite):
 
     if nombre_souhaite < vraies_tables.count():
         if a_creer:
-            messages.success(request, f"{len(a_creer)} table(s) ajoutée(s) avec leur QR code.")
+            messages.success(request, 
+             _("%(n)s table(s) ajoutée(s) avec leur QR code.") % {"n": len(a_creer)},
+            )
+       
         messages.warning(
             request,
-            "Pour réduire le nombre de tables, supprimez les tables existantes une à une "
-            "(impossible si des commandes y sont déjà rattachées).",
+            _("Pour réduire le nombre de tables, supprimez les tables existantes une à une "
+            "(impossible si des commandes y sont déjà rattachées)."),
         )
     elif a_creer:
-        messages.success(request, f"{len(a_creer)} table(s) ajoutée(s) avec leur QR code.")
+        messages.success(request, 
+        _("%(n)s table(s) ajoutée(s) avec leur QR code.") % {"n": len(a_creer)},
+        )
+    
     else:
-        messages.info(request, "Le nombre de tables est déjà à jour.")
+        messages.info(request, _("Le nombre de tables est déjà à jour."))
 
 
 class RestaurantSettingsView(RestaurantActifRequiredMixin, TemplateView):
@@ -883,7 +893,7 @@ class RestaurantSettingsView(RestaurantActifRequiredMixin, TemplateView):
             form = RestaurantForm(request.POST, request.FILES, instance=self.restaurant)
             if form.is_valid():
                 form.save()
-                messages.success(request, "Informations du restaurant mises à jour.")
+                messages.success(request, _("Informations du restaurant mises à jour."))
                 return redirect("front_admin:restaurant")
             return self.render_to_response(self.get_context_data(restaurant_form=form))
 
@@ -906,7 +916,7 @@ class RestaurantSettingsView(RestaurantActifRequiredMixin, TemplateView):
                 dernier_ordre = self.restaurant.galerie.count()
                 photo.ordre = dernier_ordre
                 photo.save()
-                messages.success(request, "Photo ajoutée à la galerie.")
+                messages.success(request, _("Photo ajoutée à la galerie."))
                 return redirect("front_admin:restaurant")
             return self.render_to_response(self.get_context_data(photo_form=form))
 
@@ -919,7 +929,7 @@ class RestaurantPhotoDeleteView(RestaurantActifRequiredMixin, View):
     def post(self, request, pk):
         photo = get_object_or_404(RestaurantPhoto, pk=pk, restaurant=self.restaurant)
         photo.delete()
-        messages.success(request, "Photo supprimée.")
+        messages.success(request, _("Photo supprimée."))
         return redirect("front_admin:restaurant")
 
 
@@ -1108,13 +1118,13 @@ class StatistiqueView(RestaurantActifRequiredMixin, TemplateView):
         ]
         payees_n = cmd_toutes_periode.filter(paiement__statut=Paiement.Statut.REUSSI).count()
         context["repartition_statuts"] = [
-            {"key": "en_attente", "label": "En attente", "n": rep.get(Commande.Statut.EN_ATTENTE, 0),
+            {"key": "en_attente", "label": _("En attente"), "n": rep.get(Commande.Statut.EN_ATTENTE, 0),
              "pct": round(rep.get(Commande.Statut.EN_ATTENTE, 0) / total_rep * 100, 1)},
-            {"key": "en_preparation", "label": "En préparation", "n": rep.get(Commande.Statut.EN_PREPARATION, 0),
+            {"key": "en_preparation", "label": _("En préparation"), "n": rep.get(Commande.Statut.EN_PREPARATION, 0),
              "pct": round(rep.get(Commande.Statut.EN_PREPARATION, 0) / total_rep * 100, 1)},
-            {"key": "servie", "label": "Servie", "n": rep.get(Commande.Statut.SERVIE, 0),
+            {"key": "servie", "label": _("Servie"), "n": rep.get(Commande.Statut.SERVIE, 0),
              "pct": round(rep.get(Commande.Statut.SERVIE, 0) / total_rep * 100, 1)},
-            {"key": "payee", "label": "Payée", "n": payees_n,
+            {"key": "payee", "label": _("Payée"), "n": payees_n,
              "pct": round(payees_n / total_rep * 100, 1)},
         ]
         context["total_commandes_repartition"] = sum(rep.values())
@@ -1258,28 +1268,32 @@ class StatistiqueExportView(RestaurantActifRequiredMixin, View):
             feuille.column_dimensions[get_column_letter(colonne[0].column)].width = min(longueur + 3, 42)
 
     def _feuille_kpis(self, classeur, contexte):
-        feuille = classeur.create_sheet("Résumé")
-        feuille.append([f"Statistiques — {self.restaurant.nom}"])
+        feuille = classeur.create_sheet(_("Résumé"))
         feuille.append([
-            f"Période : {contexte['date_debut_periode']:%d/%m/%Y} "
-            f"au {contexte['date_fin_periode']:%d/%m/%Y}"
+            _("Statistiques — %(nom)s") % {"nom": self.restaurant.nom}])
+        
+        feuille.append([
+            _("Période : %(debut)s au %(fin)s") % {
+                "debut": contexte['date_debut_periode'].strftime("%d/%m/%Y"),
+                "fin": contexte['date_fin_periode'].strftime("%d/%m/%Y"),
+            }
         ])
         feuille.append([])
-        self._entete(feuille, ["Indicateur", "Valeur", "Variation (%)"])
-        feuille.append(["Nombre de commandes", contexte["commandes_nb"], contexte["variation_commandes"]])
-        feuille.append(["Chiffre d'affaires (FCFA)", float(contexte["chiffre_affaires"]), contexte["variation_ca"]])
-        feuille.append(["Panier moyen (FCFA)", float(contexte["panier_moyen"]), contexte["variation_panier"]])
+        self._entete(feuille, [_("Indicateur"), _("Valeur"), _("Variation (%)")])
+        feuille.append([_("Nombre de commandes"), contexte["commandes_nb"], contexte["variation_commandes"]])
+        feuille.append([_("Chiffre d'affaires (FCFA)"), float(contexte["chiffre_affaires"]), contexte["variation_ca"]])
+        feuille.append([_("Panier moyen (FCFA)"), float(contexte["panier_moyen"]), contexte["variation_panier"]])
         vedette = contexte.get("produit_vedette")
         feuille.append([
-            "Produit le plus vendu",
+            _("Produit le plus vendu"),
             vedette["produit__nom"] if vedette else "—",
             vedette["total_quantite"] if vedette else "",
         ])
         self._ajuster_largeurs(feuille)
 
     def _feuille_evolution(self, classeur, contexte):
-        feuille = classeur.create_sheet("Évolution")
-        self._entete(feuille, ["Date", "Commandes", "Chiffre d'affaires (FCFA)"])
+        feuille = classeur.create_sheet(_("Évolution"))
+        self._entete(feuille, [_("Date"), _("Commandes"), _("Chiffre d'affaires (FCFA)")])
         for date_label, nb, ca in zip(
             contexte["evolution_labels"], contexte["evolution_commandes"], contexte["evolution_ca"]
         ):
@@ -1287,41 +1301,41 @@ class StatistiqueExportView(RestaurantActifRequiredMixin, View):
         self._ajuster_largeurs(feuille)
 
     def _feuille_repartition(self, classeur, contexte):
-        feuille = classeur.create_sheet("Répartition par statut")
-        self._entete(feuille, ["Statut", "Nombre de commandes", "Pourcentage"])
+        feuille = classeur.create_sheet(_("Répartition par statut"))
+        self._entete(feuille, [_("Statut"), _("Nombre de commandes"), _("Pourcentage")])
         for ligne in contexte["repartition_statuts"]:
             feuille.append([ligne["label"], ligne["n"], f"{ligne['pct']}%"])
         self._ajuster_largeurs(feuille)
 
     def _feuille_categorie(self, classeur, contexte):
-        feuille = classeur.create_sheet("Ventes par catégorie")
-        self._entete(feuille, ["Catégorie", "Chiffre d'affaires (FCFA)"])
+        feuille = classeur.create_sheet(_("Ventes par catégorie"))
+        self._entete(feuille, [_("Catégorie"), _("Chiffre d'affaires (FCFA)")])
         for ligne in contexte["ventes_categorie"]:
-            feuille.append([ligne["produit__categorie__nom"] or "Sans catégorie", float(ligne["total"])])
+            feuille.append([ligne["produit__categorie__nom"] or _("Sans catégorie"), float(ligne["total"])])
         self._ajuster_largeurs(feuille)
 
     def _feuille_semaine(self, classeur, contexte):
-        feuille = classeur.create_sheet("Commandes par jour")
-        self._entete(feuille, ["Jour", "Nombre de commandes"])
+        feuille = classeur.create_sheet(_("Commandes par jour"))
+        self._entete(feuille, [_("Jour"), _("Nombre de commandes")])
         for jour, valeur in zip(contexte["semaine_labels"], contexte["semaine_valeurs"]):
             feuille.append([jour, valeur if valeur is not None else ""])
         self._ajuster_largeurs(feuille)
 
     def _feuille_top_produits(self, classeur, contexte):
-        feuille = classeur.create_sheet("Top produits")
-        self._entete(feuille, ["Rang", "Produit", "Quantité vendue"])
+        feuille = classeur.create_sheet(_("Top produits"))
+        self._entete(feuille, [_("Rang"), _("Produit"), _("Quantité vendue")])
         for rang, ligne in enumerate(contexte["top_produits"], start=1):
             feuille.append([rang, ligne["produit"].nom, ligne["total_quantite"]])
         self._ajuster_largeurs(feuille)
 
     def _feuille_dernieres_commandes(self, classeur, contexte):
-        feuille = classeur.create_sheet("Dernières commandes")
-        self._entete(feuille, ["N° commande", "Table", "Client", "Montant (FCFA)", "Statut", "Date"])
+        feuille = classeur.create_sheet(_("Dernières commandes"))
+        self._entete(feuille, [_("N° commande"), _("Table"), _("Client"), _("Montant (FCFA)"), _("Statut"), _("Date")])
         for commande in contexte["dernieres_commandes"]:
             feuille.append([
                 commande.numero_commande,
                 commande.table.numero if commande.table else "—",
-                commande.email_client or commande.telephone_client or "Client anonyme",
+                commande.email_client or commande.telephone_client or _("Client anonyme"),
                 float(commande.montant_total),
                 commande.get_statut_display(),
                 timezone.localtime(commande.date_commande).strftime("%d/%m/%Y %H:%M"),
@@ -1364,8 +1378,12 @@ class NotificationView(RestaurantActifRequiredMixin, TemplateView):
                 date_notif = commande.date_commande
                 suffixe = "paiement à table"
             notifications.append({
-                "type": "info", "categorie": "commande", "titre": "Nouvelle commande",
-                "texte": f"Nouvelle commande {commande.numero_commande} (table {commande.table.numero}), {suffixe}",
+                "type": "info", "categorie": "commande", 
+                "titre": _("Nouvelle commande"),
+                "texte": _("Nouvelle commande %(numero)s (table %(table)s)") % {
+                    "numero": commande.numero_commande,
+                    "table": commande.table.numero,
+                },
                 "date": date_notif,
             })
 
@@ -1382,31 +1400,38 @@ class NotificationView(RestaurantActifRequiredMixin, TemplateView):
             notifications.append({
                 "type": "info",
                 "categorie": "paiement",
-                "titre": "Paiement reçu",
-                "texte": f"Paiement reçu pour la commande {numero} ({mode})",
+                "titre": _("Paiement reçu"),
+                "texte": _("Paiement reçu pour la commande %(numero)s (%(mode)s)") % {
+                    "numero": numero,
+                    "mode": mode,
+                },
+                
                 "date": paiement.date_creation,
             })
 
         abonnement = getattr(self.restaurant, "abonnement", None)
         if abonnement and abonnement.actif:
             essai = abonnement.est_essai()
-            nom = "essai gratuit" if essai else "abonnement"
+            nom = _("essai gratuit") if essai else _("abonnement")
             reste = abonnement.date_expiration - maintenant
             if reste <= timedelta(0):
                 notifications.append({
                     "type": "avertissement", "categorie": "abonnement",
-                    "titre": "Essai gratuit terminé" if essai else "Abonnement expiré",
-                    "texte": f"Votre {nom} est terminé : l'accès au tableau de bord est suspendu. "
-                            "Choisissez une offre pour continuer.",
+                    "titre": _("Essai gratuit terminé") if essai else _("Abonnement expiré"),
+                    "texte": _("Votre %(nom)s est terminé : l'accès au tableau de bord est suspendu. "
+                               "Choisissez une offre pour continuer.") % {"nom": nom},
                     "date": abonnement.date_expiration,
                 })
             elif reste <= timedelta(days=7):
                 notifications.append({
-                    "type": "avertissement", "categorie": "abonnement",
-                    "titre": f"Fin de l'{nom} proche" if essai else "Abonnement expirant bientôt",
-                    "texte": f"Votre {nom} se termine le "
-                            f"{timezone.localtime(abonnement.date_expiration):%d/%m/%Y}. "
-                            "Souscrivez pour éviter toute interruption.",
+                    "type": "avertissement", 
+                    "categorie": "abonnement",
+                    "titre": _("Fin de l'essai gratuit proche") if essai else _("Abonnement expirant bientôt"),
+                    "texte": _("Votre %(nom)s se termine le %(date)s. Souscrivez pour éviter toute interruption.") % {
+                        "nom": nom,
+                        "date": timezone.localtime(abonnement.date_expiration).strftime("%d/%m/%Y"),
+                    },
+                    
                     "date": abonnement.date_expiration,
                 })
 
@@ -1414,8 +1439,8 @@ class NotificationView(RestaurantActifRequiredMixin, TemplateView):
             notifications.append({
                 "type": "avertissement",
                 "categorie": "paiement",
-                "titre": "Paiement en ligne non configuré",
-                "texte": (
+                "titre": _("Paiement en ligne non configuré"),
+                "texte": _(
                     "Vos clients ne peuvent pas encore payer en Mobile Money : "
                     "configurez votre compte FedaPay pour l'activer."
                 ),
@@ -1490,7 +1515,7 @@ class ProfilView(RestaurantActifRequiredMixin, TemplateView):
             form = ProfilForm(request.POST, user=request.user, restaurant=self.restaurant)
             if form.is_valid():
                 form.save()
-                messages.success(request, "Informations mises à jour.")
+                messages.success(request, _("Informations mises à jour."))
                 return redirect("front_admin:profil")
             return self.render_to_response(self.get_context_data(profil_form=form))
 
@@ -1499,7 +1524,7 @@ class ProfilView(RestaurantActifRequiredMixin, TemplateView):
             if form.is_valid():
                 user = form.save()
                 update_session_auth_hash(request, user)
-                messages.success(request, "Mot de passe mis à jour.")
+                messages.success(request, _("Mot de passe mis à jour."))
                 return redirect("front_admin:profil")
             return self.render_to_response(self.get_context_data(password_form=form))
 
@@ -1511,21 +1536,21 @@ class ProfilView(RestaurantActifRequiredMixin, TemplateView):
                 form.save()
                 if ancienne and ancienne != association.photo_profil.name:
                     association.photo_profil.storage.delete(ancienne)  # évite les fichiers orphelins
-                messages.success(request, "Photo de profil mise à jour.")
+                messages.success(request, _("Photo de profil mise à jour."))
             else:
-                messages.error(request, "Impossible d'utiliser cette image.")
+                messages.error(request, _("Impossible d'utiliser cette image."))
             return redirect("front_admin:profil")
 
         if action == "photo_supprimer":
             association = self.get_association()
             if association.photo_profil:
                 association.photo_profil.delete(save=True)  # supprime le fichier + vide le champ
-                messages.success(request, "Photo supprimée : l'icône par défaut est rétablie.")
+                messages.success(request, _("Photo supprimée : l'icône par défaut est rétablie."))
             return redirect("front_admin:profil")    
 
         if action == "reset":
             if not request.user.email:
-                messages.error(request, "Aucune adresse e-mail n'est associée à ce compte.")
+                messages.error(request, _("Aucune adresse e-mail n'est associée à ce compte."))
                 return redirect("front_admin:profil")
 
             form = PasswordResetForm({"email": request.user.email})
@@ -1538,10 +1563,14 @@ class ProfilView(RestaurantActifRequiredMixin, TemplateView):
                         email_template_name="front_admin/emails/reinitialisation_email.txt",
                         subject_template_name="front_admin/emails/reinitialisation_sujet.txt",
                     )
-                    messages.success(request, f"Un e-mail de réinitialisation a été envoyé à {request.user.email}.")
+                    messages.success(request, 
+                        _("Un e-mail de réinitialisation a été envoyé à %(email)s.") % {"email": request.user.email},
+                    )
+
+                
                 except Exception:
                     logger.exception("Échec de l'envoi de l'e-mail de réinitialisation")
-                    messages.error(request, "L'e-mail n'a pas pu être envoyé pour le moment.")
+                    messages.error(request, _("L'e-mail n'a pas pu être envoyé pour le moment."))
             return redirect("front_admin:profil")
                         
         return redirect("front_admin:profil")
@@ -1558,7 +1587,6 @@ class ProfilView(RestaurantActifRequiredMixin, TemplateView):
 # complet aux fonctionnalités dans les deux cas, seule la périodicité change.
 
 
-from django.db import transaction  # à ajouter aux imports
 
 
 
@@ -1627,7 +1655,7 @@ class AbonnementView(RestaurantActifRequiredMixin, TemplateView):
         # --- Essai gratuit : aucun paiement ---
         if type_choisi == Abonnement.TypeAbonnement.ESSAI:
             if not self.restaurant.essai_disponible():
-                messages.error(request, "L'essai gratuit n'est plus disponible pour ce restaurant.")
+                messages.error(request, _("L'essai gratuit n'est plus disponible pour ce restaurant."))
                 return redirect("front_admin:abonnement")
             maintenant = timezone.now()
             valeurs = {
@@ -1646,27 +1674,30 @@ class AbonnementView(RestaurantActifRequiredMixin, TemplateView):
                 for champ, valeur in valeurs.items():
                     setattr(abonnement, champ, valeur)
                 abonnement.save()
-            messages.success(request, f"Votre essai gratuit de {DUREE_ESSAI_JOURS} jours a commencé.")
+            messages.success(request, 
+            
+             _("Votre essai gratuit de %(jours)s jours a commencé.") % {"jours": DUREE_ESSAI_JOURS},
+            )
+            
             return redirect("front_admin:tableau_de_bord")
 
         # --- Abonnement payant ---
         if type_choisi not in PRIX_ABONNEMENT:
-            messages.error(request, "Offre invalide.")
+            messages.error(request, _("Offre invalide."))
             return redirect("front_admin:abonnement")
 
         if abonnement and abonnement.est_valide() and abonnement.type_abonnement == type_choisi:
-            messages.info(request, "Vous êtes déjà sur cette offre.")
+            messages.info(request, _("Vous êtes déjà sur cette offre."))
             return redirect("front_admin:abonnement")
             
 
         if abonnement and abonnement.actif and abonnement.type_abonnement == type_choisi and not abonnement.est_expire():
-            messages.info(request, "Vous êtes déjà sur cette offre.")
+            messages.info(request, _("Vous êtes déjà sur cette offre."))
             return redirect("front_admin:abonnement")
 
         infos = PRIX_ABONNEMENT[type_choisi]
         maintenant = timezone.now()
 
-        # Aucun changement sur un abonnement existant avant confirmation du paiement.
         # Seul un restaurant sans abonnement reçoit une ligne "vide" (inactive, déjà expirée).
         if abonnement is None:
             abonnement = Abonnement.objects.create(
@@ -1700,18 +1731,15 @@ class AbonnementView(RestaurantActifRequiredMixin, TemplateView):
             paiement.statut = Paiement.Statut.ECHOUE
             paiement.details = {**paiement.details, "erreur": str(exc)}
             paiement.save(update_fields=["statut", "details"])
-            messages.error(request, f"Le paiement n'a pas pu être initié auprès de FedaPay : {exc}")
+            messages.error(request, 
+                _("Le paiement n'a pas pu être initié auprès de FedaPay : %(erreur)s") % {"erreur": str(exc)},
+                )
+            
             return redirect("front_admin:abonnement")
 
         paiement.reference_externe = str(resultat["transaction_id"])
         paiement.save(update_fields=["reference_externe"])
         return redirect(resultat["url_paiement"])
-
-
-
-
-
-
 
 
 class AbonnementRecuView(RestaurantActifRequiredMixin, View):
@@ -1792,9 +1820,9 @@ class PaiementEnLigneView(RestaurantActifRequiredMixin, TemplateView):
         form = FedaPayConfigForm(request.POST, restaurant=self.restaurant)
         if form.is_valid():
             form.save()
-            messages.success(request, "Configuration FedaPay enregistrée. Le paiement en ligne est activé.")
+            messages.success(request, _("Configuration FedaPay enregistrée. Le paiement en ligne est activé."))
             return redirect("front_admin:paiement_en_ligne")
-        messages.error(request, "Impossible d'enregistrer cette configuration : vérifiez les champs.")
+        messages.error(request, _("Impossible d'enregistrer cette configuration : vérifiez les champs."))
         return self.render_to_response(self.get_context_data(form=form))
 
 
@@ -1808,9 +1836,6 @@ class CommandeTicketView(RestaurantActifRequiredMixin, View):
         })
 
 
-
-
-
 class CommandeDemanderPaiementMobileView(RestaurantActifRequiredMixin, View):
     """
     Déclenche la demande de paiement Mobile Money, une fois la commande
@@ -1822,25 +1847,25 @@ class CommandeDemanderPaiementMobileView(RestaurantActifRequiredMixin, View):
         commande = get_object_or_404(Commande, pk=pk, restaurant=self.restaurant)
 
         if commande.mode_paiement != Commande.ModePaiement.MOBILE_MONEY:
-            messages.error(request, "Cette commande n'est pas en paiement mobile.")
+            messages.error(request, _("Cette commande n'est pas en paiement mobile."))
             return redirect("front_admin:commande_detail", pk=commande.pk)
 
         if commande.statut != Commande.Statut.SERVIE:
-            messages.error(request, "Le paiement mobile ne peut être demandé qu'une fois la commande servie.")
+            messages.error(request, _("Le paiement mobile ne peut être demandé qu'une fois la commande servie."))
             return redirect("front_admin:commande_detail", pk=commande.pk)
 
         if commande.est_payee:
-            messages.info(request, "Cette commande est déjà payée.")
+            messages.info(request, _("Cette commande est déjà payée."))
             return redirect("front_admin:commande_detail", pk=commande.pk)
 
         if not self.restaurant.peut_recevoir_paiements_en_ligne():
             messages.error(
                 request,
-                "Configurez d'abord votre compte FedaPay (Paiement en ligne) avant de demander un paiement mobile.",
+               _("Configurez d'abord votre compte FedaPay (Paiement en ligne) avant de demander un paiement mobile."),
             )
             return redirect("front_admin:commande_detail", pk=commande.pk)
 
-        paiement, _ = Paiement.objects.get_or_create(
+        paiement, _cree = Paiement.objects.get_or_create(
             commande=commande,
             defaults={
                 "reference": f"MK-{commande.numero_commande}",
@@ -1861,7 +1886,10 @@ class CommandeDemanderPaiementMobileView(RestaurantActifRequiredMixin, View):
                 client_telephone=commande.telephone_client,
             )
         except FedaPayError as exc:
-            messages.error(request, f"Le paiement n'a pas pu être initié auprès de FedaPay : {exc}")
+            messages.error(request, 
+             _("Le paiement n'a pas pu être initié auprès de FedaPay : %(erreur)s") % {"erreur": str(exc)},
+            )
+           
             return redirect("front_admin:commande_detail", pk=commande.pk)
 
         paiement.reference_externe = str(resultat["transaction_id"])
@@ -1869,14 +1897,12 @@ class CommandeDemanderPaiementMobileView(RestaurantActifRequiredMixin, View):
 
         messages.success(
             request,
-            f"Demande de paiement envoyée. Lien à partager avec le client : {resultat['url_paiement']}",
+            _("Demande de paiement envoyée. Lien à partager avec le client : %(url)s") % {"url": resultat['url_paiement']},
             extra_tags="persistant",
         )
+        
+        
         return redirect("front_admin:commande_detail", pk=commande.pk)
-
-
-
-
 
 class TransactionsFedapayView(RestaurantActifRequiredMixin, ListView):
     """
@@ -1950,9 +1976,6 @@ class TransactionsFedapayView(RestaurantActifRequiredMixin, ListView):
         context["querystring"] = params.urlencode()
         return context
 
-
-
-
 class NotificationsLiveView(RestaurantActifRequiredMixin, View):
     def get(self, request):
         visibles = Commande.objects.visibles_restaurant().filter(restaurant=self.restaurant)
@@ -1988,3 +2011,4 @@ class MotDePasseOublieView(PasswordResetView):
 
 class MotDePasseOublieEnvoyeView(PasswordResetDoneView):
     template_name = "front_admin/mot_de_passe_oublie_envoye.html"
+

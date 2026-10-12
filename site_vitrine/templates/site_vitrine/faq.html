@@ -1,0 +1,200 @@
+{% extends "site_vitrine/base.html" %}
+{% load static i18n %}
+{% block title %}{% trans "FAQ — MenuKlik" %}{% endblock %}
+{% block nav_faq %}active{% endblock %}
+
+{% block content %}
+<div class="fq">
+
+  <!-- ============ Hero ============ -->
+  <section class="fq-hero">
+    <div class="wrap fq-hero-grid">
+      <div class="fq-hero-text">
+        <p class="fq-eyebrow">{% trans "FAQ" %}</p>
+        <h1>
+          {% trans "Des réponses à" %}
+          <span class="fq-accent">{% trans "vos questions" %}</span>
+        </h1>
+        <p>{% trans "Trouvez rapidement les réponses aux questions les plus fréquentes sur MenuKlik." %}</p>
+      </div>
+
+      <div class="fq-visual">
+        
+          <img src="{% static 'site_vitrine/img/faq.png' %}" alt="{% trans 'Menu MenuKlik sur téléphone' %}">
+
+        
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Questions + aide ============ -->
+  <section class="fq-main">
+    <div class="wrap fq-main-grid">
+
+      <div class="fq-list">
+        <p class="fq-eyebrow">{% trans "Questions fréquentes" %}</p>
+        <h2>{% trans "Les réponses à vos questions" %}</h2>
+        <p class="fq-lead">
+          {% trans "Vous ne trouvez pas la réponse à votre question ?" %}<br>
+          {% trans "Contactez notre équipe, nous serons ravis de vous aider." %}
+        </p>
+
+        <div class="fq-accordion">
+
+  <details class="fq-item" name="faq" open>
+    <summary>{% trans "Comment fonctionne MenuKlik ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Chaque table de votre établissement reçoit un QR code. Le client le scanne avec son téléphone, consulte votre menu, passe commande et peut payer, sans rien installer. La commande arrive en temps réel sur votre tableau de bord." %}</p>
+    </div>
+  </details>
+
+  <details class="fq-item" name="faq">
+    <summary>{% trans "Mes clients doivent-ils installer une application ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Non. Tout fonctionne dans le navigateur du téléphone (Chrome, Edge...), sur mobile, tablette ou ordinateur. Une connexion internet est simplement nécessaire pour scanner le QR code et commander." %}</p>
+    </div>
+  </details>
+
+  <details class="fq-item" name="faq">
+    <summary>{% trans "Comment mes clients peuvent-ils payer ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Ils peuvent payer par mobile money (T-Money, Flooz) directement depuis leur téléphone, ou régler à table, selon ce que vous proposez." %}</p>
+    </div>
+  </details>
+
+  <details class="fq-item" name="faq">
+  <summary>{% trans "Les paiements de mes clients sont-ils sécurisés ? Où va l'argent ?" %}</summary>
+  <div class="fq-answer">
+    <p>{% trans "Les paiements en ligne passent par FedaPay, un agrégateur de paiement mobile money reconnu, qui sécurise chaque transaction. L'argent payé par vos clients est reçu directement sur votre propre compte FedaPay, sous réserve des frais de l'opérateur de paiement. Une commande n'est marquée comme payée qu'une fois le paiement confirmé." %}</p>
+  </div>
+</details>
+
+<details class="fq-item" name="faq">
+  <summary>{% trans "Comment je reçois les paiements de mes clients ?" %}</summary>
+  <div class="fq-answer">
+    <p>{% trans "Vous créez votre propre compte FedaPay et le reliez à votre espace MenuKlik. Ensuite, chaque paiement effectué par un client est versé directement sur votre compte, sans passer par nous." %}</p>
+  </div>
+</details>
+
+  <details class="fq-item" name="faq">
+    <summary>{% trans "Comment suis-je prévenu d'une nouvelle commande ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Votre tableau de bord affiche les commandes en temps réel, classées par statut (en attente, en préparation, servie, payée), avec une notification visuelle à chaque nouvelle commande." %}</p>
+    </div>
+  </details>
+
+  <details class="fq-item" name="faq">
+    <summary>{% trans "Comment mon établissement sait-il de quelle table vient la commande ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Chaque table a son propre QR code. Le numéro de table est identifié automatiquement au scan : le client n'a rien à saisir et il n'y a aucune confusion possible." %}</p>
+    </div>
+  </details>
+
+  <details class="fq-item" name="faq">
+    <summary>{% trans "Que se passe-t-il si j'ajoute ou je supprime des tables ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Vous indiquez le nombre de tables et les QR codes sont générés automatiquement. Si ce nombre change, il suffit de régénérer les QR codes puis de les télécharger en un seul PDF imprimable, un QR numéroté par table." %}</p>
+    </div>
+  </details>
+
+  <details class="fq-item" name="faq">
+    <summary>{% trans "Puis-je gérer et modifier mon menu moi-même ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Oui. Vous créez vos catégories et vos produits, ajoutez des photos, modifiez les prix, lancez des promotions et masquez un plat en rupture en un clic, sans passer par nous." %}</p>
+    </div>
+  </details>
+
+  <details class="fq-item" name="faq">
+    <summary>{% trans "Le menu peut-il être personnalisé à l'image de mon établissement ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Oui. Le menu vu par vos clients reprend le nom, le logo, l'adresse et le téléphone de votre établissement, que vous pouvez modifier à tout moment." %}</p>
+    </div>
+  </details>
+
+  <details class="fq-item" name="faq">
+  <summary>{% trans "Quels types d'abonnement proposez-vous ? Puis-je essayer gratuitement ?" %}</summary>
+  <div class="fq-answer">
+    <p>{% trans "Vous pouvez choisir un abonnement mensuel ou annuel, payable par mobile money. Pour tester la solution, nous offrons 1 mois gratuit. Consultez la page Tarifs pour le détail." %}</p>
+  </div>
+</details>
+
+  <details class="fq-item" name="faq">
+    <summary>{% trans "Que se passe-t-il si mon abonnement expire ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Sans renouvellement, l'accès à votre espace d'administration est désactivé automatiquement. Vous pouvez suivre votre statut et votre date d'expiration depuis votre tableau de bord." %}</p>
+    </div>
+  </details>
+
+  <details class="fq-item" name="faq">
+  <summary>{% trans "Mon compte est-il actif dès l'inscription ?" %}</summary>
+  <div class="fq-answer">
+    <p>{% trans "Pas immédiatement. Après votre inscription, notre équipe vérifie qu'il s'agit bien d'un établissement, puis active votre compte. Vous pouvez ensuite configurer votre menu, vos tables et vos QR codes." %}</p>
+  </div>
+</details>
+
+  <details class="fq-item" name="faq">
+    <summary>{% trans "Mes données sont-elles protégées ? Les autres établissements peuvent-ils les voir ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Non. Chaque établissement n'accède qu'à ses propres données. Les échanges sont chiffrés en HTTPS, les mots de passe sont protégés et les paiements sont vérifiés auprès de l'opérateur avant d'être validés." %}</p>
+    </div>
+  </details>
+
+
+  <details class="fq-item" name="faq">
+    <summary>{% trans "Quelles statistiques puis-je consulter ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Le nombre de commandes par jour, semaine et mois, vos produits les plus vendus et votre chiffre d'affaires." %}</p>
+    </div>
+  </details>
+
+  <details class="fq-item" name="faq">
+    <summary>{% trans "Plusieurs membres de mon équipe peuvent-ils se connecter ?" %}</summary>
+    <div class="fq-answer">
+      <p>{% trans "Chaque établissement dispose pour l'instant d'un compte administrateur. Les comptes multiples (serveurs, cuisine) font partie de nos évolutions prévues." %}</p>
+    </div>
+  </details>
+
+  <details class="fq-item" name="faq">
+  <summary>{% trans "Un client peut-il annuler sa commande ?" %}</summary>
+  <div class="fq-answer">
+    <p>{% trans "Oui, tant que la commande n'a pas été payée ni servie, elle peut être annulée. L'établissement voit immédiatement le changement de statut sur son tableau de bord." %}</p>
+  </div>
+</details>
+
+</div>
+      </div>
+
+      <aside class="fq-help">
+        <span class="fq-help-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg>
+        </span>
+        <h3>{% trans "Vous n'avez pas trouvé la réponse ?" %}</h3>
+        <p>{% trans "Notre équipe est disponible pour vous aider. N'hésitez pas à nous contacter." %}</p>
+
+        <a href="{% url 'site_vitrine:contact' %}" class="hp-btn hp-btn-pink">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          {% trans "Nous contacter" %}
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+
+        <ul class="fq-perks">
+          <li>
+            <span class="fq-perk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="2"/><rect x="17" y="14" width="4" height="6" rx="2"/></svg></span>
+            <div><strong>{% trans "Assistance rapide" %}</strong><small>{% trans "Réponse sous 24h" %}</small></div>
+          </li>
+          <li>
+            <span class="fq-perk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4.5 3 7.5 7 9 4-1.5 7-4.5 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <div><strong>{% trans "Une équipe à votre écoute" %}</strong><small>{% trans "Du lundi au samedi" %}</small></div>
+          </li>
+          <li>
+            <span class="fq-perk-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/></svg></span>
+            <div><strong>{% trans "Votre satisfaction" %}</strong><small>{% trans "Notre priorité" %}</small></div>
+          </li>
+        </ul>
+      </aside>
+
+    </div>
+  </section>
+
+</div>
+{% endblock %}

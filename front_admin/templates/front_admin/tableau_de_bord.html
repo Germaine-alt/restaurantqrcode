@@ -1,11 +1,12 @@
 {% extends "front_admin/base.html" %}
-{% load humanize %}
-{% block title %}Tableau de bord — MenuKlik{% endblock %}
-{% block page_title %}Tableau de bord{% endblock %}
+{% load humanize i18n %}
+{% block title %}{% trans "Tableau de bord" %} — MenuKlik{% endblock %}
+{% block page_title %}{% trans "Tableau de bord" %}{% endblock %}
 {% block nav_dashboard %}active{% endblock %}
 
 {% block content %}
-<p class="page-lead">Suivez vos commandes et la performance de votre restaurant</p>
+<p class="page-lead">{% trans "Suivez vos commandes et la performance de votre établissement" %}</p>
+
 
 <!-- Cartes de synthèse -->
 <div class="kpi-grid">
@@ -14,11 +15,11 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11h6M9 15h6M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/></svg>
     </span>
     <div class="kpi-value">{{ commandes_jour }}</div>
-    <div class="kpi-label">Commandes aujourd'hui</div>
+    <div class="kpi-label">{% trans "Commandes aujourd'hui" %}</div>
     {% if variation_commandes is not None %}
       <span class="kpi-trend {% if variation_commandes < 0 %}kpi-trend-down{% endif %}">
         {% if variation_commandes >= 0 %}↑{% else %}↓{% endif %} {{ variation_commandes|cut:"-" }}%
-      </span> <span class="kpi-trend-note">par rapport à hier</span>
+      </span> <span class="kpi-trend-note">{% trans "par rapport à hier" %}</span>
     {% endif %}
   </div>
 
@@ -27,9 +28,9 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
     </span>
     <div class="kpi-value">{{ en_attente }}</div>
-    <div class="kpi-label">En attente</div>
+    <div class="kpi-label">{% trans "En attente" %}</div>
     {% if en_attente_longue %}
-      <span class="kpi-trend-note">dont {{ en_attente_longue }} depuis plus de 10 min</span>
+      <span class="kpi-trend-note">{% blocktrans with n=en_attente_longue %}dont {{ n }} depuis plus de 10 min{% endblocktrans %}</span>
     {% endif %}
   </div>
 
@@ -39,7 +40,7 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
     </span>
     <div class="kpi-value">{{ total_categories }}</div>
-    <div class="kpi-label">Total catégories</div>
+    <div class="kpi-label">{% trans "Total catégories" %}</div>
   </div>
 
   <div class="kpi-card">
@@ -47,9 +48,9 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11h6M9 15h6M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/></svg>
     </span>
     <div class="kpi-value">{{ total_produits }}</div>
-    <div class="kpi-label">Total produits</div>
+    <div class="kpi-label">{% trans "Total produits" %}</div>
     {% if produits_indisponibles %}
-      <span class="kpi-trend-note">dont {{ produits_indisponibles }} indisponible{{ produits_indisponibles|pluralize }}</span>
+      <span class="kpi-trend-note">{% blocktrans count n=produits_indisponibles %}dont {{ n }} indisponible{% plural %}dont {{ n }} indisponibles{% endblocktrans %}</span>
     {% endif %}
   </div>
 
@@ -58,11 +59,11 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4M16.71 13.88l.7.71-2.82 2.82"/></svg>
     </span>
     <div class="kpi-value">{{ ca_jour|floatformat:0|intcomma }} FCFA</div>
-    <div class="kpi-label">Chiffre d'affaires aujourd'hui</div>
+    <div class="kpi-label">{% trans "Chiffre d'affaires aujourd'hui" %}</div>
     {% if variation_ca is not None %}
       <span class="kpi-trend {% if variation_ca < 0 %}kpi-trend-down{% endif %}">
         {% if variation_ca >= 0 %}↑{% else %}↓{% endif %} {{ variation_ca|cut:"-" }}%
-      </span> <span class="kpi-trend-note">par rapport à hier</span>
+      </span> <span class="kpi-trend-note">{% trans "par rapport à hier" %}</span>
     {% endif %}
   </div>
 </div>
@@ -75,17 +76,17 @@
   <!-- INTEGRATION REUSSIE DU PANNEAU ET DU GRAPHIQUE -->
 <div class="panel dash-chart">
   <div class="panel-head">
-    <h2><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span> Évolution des commandes</h2>
+    <h2><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg></span>{% trans "Évolution des commandes" %}</h2>
     <label class="periode-select">
       <span aria-hidden="true">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
 
       </span>
-      <select id="evolutionPeriode" aria-label="Période">
-        <option value="semaine" selected>Cette semaine</option>
-        <option value="semaine_passee">Semaine passée</option>
-        <option value="mois">Ce mois-ci</option>
-        <option value="mois_passe">Mois passé</option>
+      <select id="evolutionPeriode" aria-label="{% trans 'Période' %}">
+        <option value="semaine" selected>{% trans "Cette semaine" %}</option>
+        <option value="semaine_passee">{% trans "Semaine passée" %}</option>
+        <option value="mois">{% trans "Ce mois-ci" %}</option>
+        <option value="mois_passe">{% trans "Mois passé" %}</option>
       </select>
     </label>
   </div>
@@ -109,7 +110,7 @@
       data: {
         labels: initial.labels,
         datasets: [{
-          label: "Commandes",
+          label: "{% trans 'Commandes' %}",
           data: initial.valeurs,
           borderColor: "#2F80ED",
           backgroundColor: "rgba(47, 128, 237, 0.10)",
@@ -148,7 +149,7 @@
     new Chart(document.getElementById("graphTop"), {
       type: "doughnut",
       data: {
-        labels: [{% for p in top_produits %}"{{ p.produit__nom|escapejs }}",{% endfor %}{% if autres_pourcentage %}"Autres"{% endif %}],
+        labels: [{% for p in top_produits %}"{{ p.produit__nom|escapejs }}",{% endfor %}{% if autres_pourcentage %}"{% trans 'Autres' %}"{% endif %}],
         datasets: [{
           data: [{% for p in top_produits %}{{ p.pourcentage }},{% endfor %}{% if autres_pourcentage %}{{ autres_pourcentage }}{% endif %}],
           backgroundColor: ["#2F80ED", "#4B4B4B", "#F2994A", "#9B51E0", "#14B8A6", "#27AE60"],
@@ -165,23 +166,23 @@
 
   <div class="panel dash-top">
     <div class="panel-head">
-      <h2><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span> Produits les plus vendus</h2>
+      <h2><span class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg></span>{% trans "Produits les plus vendus" %}</h2>
     </div>
     {% if top_produits %}
       <div class="donut-wrap">
         <canvas id="graphTop" width="160" height="160"></canvas>
-        <div class="donut-center">Top {{ top_produits|length }}</div>
+        <div class="donut-center">{% blocktrans with n=top_produits|length %}Top {{ n }}{% endblocktrans %}</div>
       </div>
       <ul class="legend-list">
         {% for produit in top_produits %}
           <li><span class="legend-dot legend-dot-{{ forloop.counter }}"></span>{{ produit.produit__nom }}<span class="legend-value">{{ produit.pourcentage }}%</span></li>
         {% endfor %}
         {% if autres_pourcentage %}
-          <li><span class="legend-dot legend-dot-autres"></span>Autres<span class="legend-value">{{ autres_pourcentage }}%</span></li>
+          <li><span class="legend-dot legend-dot-autres"></span>{% trans "Autres" %}<span class="legend-value">{{ autres_pourcentage }}%</span></li>
         {% endif %}
       </ul>
     {% else %}
-      <p>Aucune vente enregistrée pour l'instant.</p>
+      <p>{% trans "Aucune vente enregistrée pour l'instant." %}</p>
     {% endif %}
   </div>
 
@@ -192,41 +193,41 @@
   <div class="panel-head">
     <h2>
       <svg class="recent-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 13h6"/></svg>
-      Commandes récentes
+      {% trans "Commandes récentes" %}
     </h2>
-    <a href="{% url 'front_admin:commandes' %}" class="panel-link">Voir toutes les commandes →</a>
+    <a href="{% url 'front_admin:commandes' %}" class="panel-link">{% trans "Voir toutes les commandes →" %}</a>
   </div>
 
   <div class="table-scroll">
     <table class="recent-table">
       <thead>
         <tr>
-          <th>N° Commande</th><th>Table</th><th>Produits</th><th>Montant</th><th>Statut</th><th>Heure</th><th>Action</th>
+          <th>{% trans "N° Commande" %}</th><th>{% trans "Table" %}</th><th>{% trans "Produits" %}</th><th>{% trans "Montant" %}</th><th>{% trans "Statut" %}</th><th>{% trans "Heure" %}</th><th>{% trans "Action" %}</th>
         </tr>
       </thead>
       <tbody>
         {% for commande in commandes_recentes %}
           <tr>
             <td class="cell-num">#{{ commande.numero_commande }}</td>
-            <td>Table {{ commande.table.numero }}</td>
+            <td>{% blocktrans with num=commande.table.numero %}Table {{ num }}{% endblocktrans %}</td>
             <td class="cell-produits">{% for ligne in commande.lignes.all %}{{ ligne.produit.nom }} (x{{ ligne.quantite }}){% if not forloop.last %}, {% endif %}{% endfor %}</td>
             <td class="cell-montant">{{ commande.montant_total|default:0|floatformat:0|intcomma }} FCFA</td>
             <td><span class="badge badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span></td>
             <td>{{ commande.date_commande|date:"H:i" }}</td>
             <td>
               <div class="cell-actions">
-                <a href="{% url 'front_admin:commande_detail' commande.pk %}" class="btn-voir">Voir</a>
+                <a href="{% url 'front_admin:commande_detail' commande.pk %}" class="btn-voir">{% trans "Voir" %}</a>
                 <details class="row-menu">
-                  <summary aria-label="Plus d'actions">&#8942;</summary>
+                  <summary aria-label="{% trans 'Plus d\'actions' %}">&#8942;</summary>
                   <div class="row-menu-list">
-                    <a href="{% url 'front_admin:commande_detail' commande.pk %}">Voir le détail</a>
+                    <a href="{% url 'front_admin:commande_detail' commande.pk %}">{% trans "Voir le détail" %}</a>
                   </div>
                 </details>
               </div>
             </td>
           </tr>
         {% empty %}
-          <tr class="empty-row"><td colspan="7">Aucune commande pour le moment.</td></tr>
+          <tr class="empty-row"><td colspan="7">{% trans "Aucune commande pour le moment." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -240,19 +241,22 @@
 <div class="quick-grid">
   <a class="quick-tile" href="{% url 'front_admin:produits' %}">
     <span class="quick-icon quick-icon-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg></span>
-    <span><strong>Gérer le menu</strong><small>Ajouter, modifier ou désactiver des produits</small></span>
+    <span><strong>{% trans "Gérer le menu" %}</strong><small>{% trans "Ajouter, modifier ou désactiver des produits" %}</small></span>
+
   </a>
   <a class="quick-tile" href="{% url 'front_admin:tables_qrcode' %}">
     <span class="quick-icon quick-icon-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 1-2 2H7"/><path d="M3 12h.01"/><path d="M12 3h.01"/><path d="M12 16v.01"/><path d="M16 12h1"/><path d="M21 12v.01"/><path d="M12 21v-1"/></svg></span>
-    <span><strong>Générer les QR codes</strong><small>Télécharger les QR codes de vos tables</small></span>
+    <span><strong>{% trans "Générer les QR codes" %}</strong><small>{% trans "Télécharger les QR codes de vos tables" %}</small></span>
+
   </a>
   <a class="quick-tile" href="{% url 'front_admin:statistiques' %}">
     <span class="quick-icon quick-icon-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
-    <span><strong>Voir les statistiques</strong><small>Détails des ventes et performances</small></span>
+    <span><strong>{% trans "Voir les statistiques" %}</strong><small>{% trans "Détails des ventes et performances" %}</small></span>
+
   </a>
   <a class="quick-tile" href="{% url 'front_admin:restaurant' %}">
     <span class="quick-icon quick-icon-grey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
-    <span><strong>Paramètres du restaurant</strong><small>Logo, infos, horaires, etc.</small></span>
+    <span><strong>{% trans "Paramètres de l'établissement" %}</strong><small>{% trans "Logo, infos, horaires, etc." %}</small></span>
   </a>
 </div>
 

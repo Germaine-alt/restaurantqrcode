@@ -1,6 +1,7 @@
 {% extends "front_admin/base.html" %}
-{% block title %}Paiement en ligne — MenuKlik{% endblock %}
-{% block page_title %}Paiement en ligne{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Paiement en ligne" %} — MenuKlik{% endblock %}
+{% block page_title %}{% trans "Paiement en ligne" %}{% endblock %}
 {% block nav_paiement_en_ligne %}active{% endblock %}
 
 {% block content %}
@@ -12,15 +13,15 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
       </div>
       <div>
-        <h1>Paiement en ligne</h1>
-        <p>Connectez votre propre compte FedaPay pour que vos clients puissent payer en Mobile Money, directement sur votre compte.</p>
+        <h1>{% trans "Paiement en ligne" %}</h1>
+        <p>{% trans "Connectez votre propre compte FedaPay pour que vos clients puissent payer en Mobile Money, directement sur votre compte." %}</p>
       </div>
     </div>
     <div class="pel-brand">
       <div class="pel-brand-mark">F</div>
       <div class="pel-brand-text">
         <strong>FedaPay</strong>
-        <span>Paiements simples depuis l'Afrique</span>
+        <span>{% trans "Paiements simples depuis l'Afrique" %}</span>
       </div>
     </div>
   </div>
@@ -31,12 +32,12 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
     </div>
     <div class="pel-status-body">
-      <span class="pel-status-badge">Actif</span>
-      <h2>Paiement en ligne activé</h2>
-      <p>Votre compte FedaPay est connecté. Vos clients peuvent payer leurs commandes en Mobile Money (TMoney, Flooz...) directement sur votre compte.</p>
+      <span class="pel-status-badge">{% trans "Actif" %}</span>
+      <h2>{% trans "Paiement en ligne activé" %}</h2>
+      <p>{% trans "Votre compte FedaPay est connecté. Vos clients peuvent payer leurs commandes en Mobile Money (TMoney, Flooz...) directement sur votre compte." %}</p>
     </div>
     <a href="{% url 'front_admin:transactions_fedapay' %}" class="btn btn-outline btn-sm pel-status-btn">
-      Voir les transactions
+      {% trans "Voir les transactions" %}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
     </a>
   </div>
@@ -46,9 +47,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
     </div>
     <div class="pel-status-body">
-      <span class="pel-status-badge">Non configuré</span>
-      <h2>Vos clients ne peuvent pas encore payer en ligne</h2>
-      <p>Sans configuration, seul le paiement à table est proposé sur votre menu. Suivez les 3 étapes ci-dessous (5 minutes environ).</p>
+      <span class="pel-status-badge">{% trans "Non configuré" %}</span>
+      <h2>{% trans "Vos clients ne peuvent pas encore payer en ligne" %}</h2>
+      <p>{% trans "Sans configuration, seul le paiement à table est proposé sur votre menu. Suivez les 3 étapes ci-dessous (5 minutes environ)." %}</p>
     </div>
   </div>
   {% endif %}
@@ -62,40 +63,43 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 22h4M15 14a5 5 0 1 0-6 0c.8.6 1.3 1.3 1.5 2h3c.2-.7.7-1.4 1.5-2Z"/></svg>
           </div>
           <div>
-            <h2>Comment ça marche ?</h2>
-            <p>Suivez ces 3 étapes simples pour activer le paiement en ligne.</p>
+            <h2>{% trans "Comment ça marche ?" %}</h2>
+            <p>{% trans "Suivez ces 3 étapes simples pour activer le paiement en ligne." %}</p>
           </div>
         </div>
 
         <div class="pel-steps">
           <div class="pel-step">
             <span class="pel-step-num pel-step-num--blue">1</span>
-            <h3>Créez un compte sur FedaPay</h3>
+            <h3>{% trans "Créez un compte sur FedaPay" %}</h3>
             <p>
-              Rendez-vous sur
+              {% blocktrans %}Rendez-vous sur{% endblocktrans %}
               <a href="https://fedapay.com" target="_blank" rel="noopener">fedapay.com</a>
-              si vous n'en avez pas déjà un (c'est gratuit, ça prend quelques minutes).
+              {% blocktrans %}si vous n'en avez pas déjà un (c'est gratuit, ça prend quelques minutes).{% endblocktrans %}
             </p>
             <a href="https://fedapay.com" target="_blank" rel="noopener" class="pel-step-link">
-              Aller sur fedapay.com
+              {% trans "Aller sur fedapay.com" %}
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
           </div>
           <div class="pel-step">
             <span class="pel-step-num pel-step-num--purple">2</span>
-            <h3>Récupérez votre clé secrète</h3>
+            <h3>{% trans "Récupérez votre clé secrète" %}</h3>
             <p>
-              Dans votre tableau de bord FedaPay, allez dans
-              <strong>Développeurs → Clés API</strong> et copiez votre
-              <strong>clé secrète</strong> (elle commence par <code>sk_</code>).
+              {% blocktrans %}Dans votre tableau de bord FedaPay, allez dans{% endblocktrans %}
+              <strong>{% trans "Développeurs → Clés API" %}</strong>
+              {% blocktrans %}et copiez votre{% endblocktrans %}
+              <strong>{% trans "clé secrète" %}</strong>
+              {% blocktrans %}(elle commence par{% endblocktrans %} <code>sk_</code>).
             </p>
           </div>
           <div class="pel-step">
             <span class="pel-step-num pel-step-num--green">3</span>
-            <h3>Créez un webhook</h3>
+            <h3>{% trans "Créez un webhook" %}</h3>
             <p>
-              Allez dans <strong>Webhooks → Créer un webhook</strong>,
-              collez l'URL ci-dessous comme destination, puis copiez le secret généré.
+              {% blocktrans %}Allez dans{% endblocktrans %}
+              <strong>{% trans "Webhooks → Créer un webhook" %}</strong>,
+              {% blocktrans %}collez l'URL ci-dessous comme destination, puis copiez le secret généré.{% endblocktrans %}
             </p>
           </div>
         </div>
@@ -106,11 +110,11 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             </div>
             <div>
-              <strong>URL du webhook à utiliser sur FedaPay</strong>
+              <strong>{% trans "URL du webhook à utiliser sur FedaPay" %}</strong>
               <small id="url-webhook-valeur">{{ url_webhook }}</small>
             </div>
           </div>
-          <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('url-webhook-valeur').textContent); this.textContent='Copié !'">Copier</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="navigator.clipboard.writeText(document.getElementById('url-webhook-valeur').textContent); this.textContent='{% trans "Copié !" %}'">{% trans "Copier" %}</button>
         </div>
       </div>
 
@@ -120,8 +124,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
           </div>
           <div>
-            <h2>Modes de paiement acceptés</h2>
-            <p>Vos clients peuvent payer avec leurs comptes Mobile Money.</p>
+            <h2>{% trans "Modes de paiement acceptés" %}</h2>
+            <p>{% trans "Vos clients peuvent payer avec leurs comptes Mobile Money." %}</p>
           </div>
         </div>
         <div class="pel-methods">
@@ -130,8 +134,8 @@
           <div class="pel-methods-secure">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
             <div>
-              <strong>Paiements sécurisés</strong>
-              <span>Transactions protégées par FedaPay</span>
+              <strong>{% trans "Paiements sécurisés" %}</strong>
+              <span>{% trans "Transactions protégées par FedaPay" %}</span>
             </div>
           </div>
         </div>
@@ -146,8 +150,8 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
           </div>
           <div>
-            <h2>Vos identifiants FedaPay</h2>
-            <p>Renseignez les clés de votre compte FedaPay pour activer le service.</p>
+            <h2>{% trans "Vos identifiants FedaPay" %}</h2>
+            <p>{% trans "Renseignez les clés de votre compte FedaPay pour activer le service." %}</p>
           </div>
         </div>
         <form method="post" action="{% url 'front_admin:paiement_en_ligne' %}">
@@ -169,12 +173,12 @@
           </div>
           <button type="submit" class="btn btn-primary pel-submit">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-            {% if configure %}Mettre à jour mes identifiants{% else %}Activer le paiement en ligne{% endif %}
+            {% if configure %}{% trans "Mettre à jour mes identifiants" %}{% else %}{% trans "Activer le paiement en ligne" %}{% endif %}
           </button>
         </form>
         <p class="pel-note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          Vos identifiants sont chiffrés et ne sont jamais réaffichés une fois enregistrés.
+          {% trans "Vos identifiants sont chiffrés et ne sont jamais réaffichés une fois enregistrés." %}
         </p>
       </div>
 
@@ -183,11 +187,11 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-8h3ZM3 19a2 2 0 0 0 2 2h1v-8H3Z"/></svg>
         </div>
         <div>
-          <strong>Besoin d'aide ?</strong>
-          <p>Consultez la documentation FedaPay ou contactez notre support si vous rencontrez des difficultés.</p>
+          <strong>{% trans "Besoin d'aide ?" %}</strong>
+          <p>{% trans "Consultez la documentation FedaPay ou contactez notre support si vous rencontrez des difficultés." %}</p>
           {# Remplacez par le lien vers votre propre documentation si besoin #}
           <a href="https://docs.fedapay.com" target="_blank" rel="noopener" class="pel-help-link">
-            Accéder à la documentation
+            {% trans "Accéder à la documentation" %}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </a>
         </div>

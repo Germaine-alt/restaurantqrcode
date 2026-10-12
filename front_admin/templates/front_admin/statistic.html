@@ -1,6 +1,7 @@
 {% extends "front_admin/base.html" %}
-{% block title %}Statistiques — MenuKlik{% endblock %}
-{% block page_title %}Statistiques{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Statistiques" %} — MenuKlik{% endblock %}
+{% block page_title %}{% trans "Statistiques" %}{% endblock %}
 {% block nav_statistiques %}active{% endblock %}
 
 {% block content %}
@@ -9,48 +10,29 @@
   <div class="page-head stats-head">
     <div class="page-head-title">
       <div class="page-icon stats-page-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round">
-          <path d="M3 3v18h18" />
-          <rect x="7" y="12" width="3" height="6" />
-          <rect x="12" y="8" width="3" height="10" />
-          <rect x="17" y="5" width="3" height="13" />
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18" /><rect x="7" y="12" width="3" height="6" /><rect x="12" y="8" width="3" height="10" /><rect x="17" y="5" width="3" height="13" /></svg>
       </div>
       <div>
-        <h1>Statistiques</h1>
-        <p>Suivez la performance de votre restaurant en temps réel.</p>
+        <h1>{% trans "Statistiques" %}</h1>
+        <p>{% trans "Suivez la performance de votre établissement en temps réel." %}</p>
       </div>
     </div>
     <div class="page-head-actions stats-head-actions">
       <div class="stats-daterange">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="2" />
-          <path d="M16 2v4M8 2v4M3 10h18" />
-        </svg>
-        <span>Du {{ date_debut_periode|date:"d/m/Y" }} au {{ date_fin_periode|date:"d/m/Y" }}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+        <span>{% blocktrans with debut=date_debut_periode|date:"d/m/Y" fin=date_fin_periode|date:"d/m/Y" %}Du {{ debut }} au {{ fin }}{% endblocktrans %}</span>
       </div>
       <div class="stats-period-toggle">
-        {% for code, label in periodes_labels.items %}{% endfor %}
-        <a href="?periode=7" class="{% if periode == '7' %}is-active{% endif %}">7j</a>
-        <a href="?periode=30" class="{% if periode == '30' %}is-active{% endif %}">30j</a>
-        <a href="?periode=90" class="{% if periode == '90' %}is-active{% endif %}">90j</a>
-        <a href="?periode=365" class="{% if periode == '365' %}is-active{% endif %}">1 an</a>
+        <a href="?periode=7" class="{% if periode == '7' %}is-active{% endif %}">{% trans "7j" %}</a>
+        <a href="?periode=30" class="{% if periode == '30' %}is-active{% endif %}">{% trans "30j" %}</a>
+        <a href="?periode=90" class="{% if periode == '90' %}is-active{% endif %}">{% trans "90j" %}</a>
+        <a href="?periode=365" class="{% if periode == '365' %}is-active{% endif %}">{% trans "1 an" %}</a>
       </div>
 
-
       <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}" class="btn btn-outline stats-export">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-          <path d="M7 10l5 5 5-5" />
-          <path d="M12 15V3" />
-        </svg>
-        Exporter
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></svg>
+        {% trans "Exporter" %}
       </a>
-
-
     </div>
   </div>
 
@@ -58,93 +40,71 @@
   <div class="stats-kpis">
     <div class="stats-kpi">
       <div class="stats-kpi-icon stats-kpi-icon--green">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round">
-          <path d="M3 3v18h18" />
-          <rect x="7" y="12" width="3" height="6" />
-          <rect x="12" y="8" width="3" height="10" />
-          <rect x="17" y="5" width="3" height="13" />
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18" /><rect x="7" y="12" width="3" height="6" /><rect x="12" y="8" width="3" height="10" /><rect x="17" y="5" width="3" height="13" /></svg>
       </div>
-      <span class="stats-kpi-label">Nombre de commandes</span>
+      <span class="stats-kpi-label">{% trans "Nombre de commandes" %}</span>
       <strong class="stats-kpi-value">{{ commandes_nb }}</strong>
       {% if variation_commandes is not None %}
       <span class="stats-kpi-trend {% if variation_commandes >= 0 %}is-up{% else %}is-down{% endif %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-          stroke-linejoin="round">{% if variation_commandes >= 0 %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">{% if variation_commandes >= 0 %}
           <path d="M12 19V5M5 12l7-7 7 7" />{% else %}
           <path d="M12 5v14M5 12l7 7 7-7" />{% endif %}
         </svg>
         {{ variation_commandes }}%
       </span>
       {% endif %}
-      <span class="stats-kpi-sub">par rapport à la période précédente</span>
+      <span class="stats-kpi-sub">{% trans "par rapport à la période précédente" %}</span>
     </div>
 
     <div class="stats-kpi">
       <div class="stats-kpi-icon stats-kpi-icon--purple">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round">
-          <rect x="2" y="7" width="20" height="14" rx="2" />
-          <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /></svg>
       </div>
-      <span class="stats-kpi-label">Chiffre d'affaires</span>
+      <span class="stats-kpi-label">{% trans "Chiffre d'affaires" %}</span>
       <strong class="stats-kpi-value">{{ chiffre_affaires }} FCFA</strong>
       {% if variation_ca is not None %}
       <span class="stats-kpi-trend {% if variation_ca >= 0 %}is-up{% else %}is-down{% endif %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-          stroke-linejoin="round">{% if variation_ca >= 0 %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">{% if variation_ca >= 0 %}
           <path d="M12 19V5M5 12l7-7 7 7" />{% else %}
           <path d="M12 5v14M5 12l7 7 7-7" />{% endif %}
         </svg>
         {{ variation_ca }}%
       </span>
       {% endif %}
-      <span class="stats-kpi-sub">par rapport à la période précédente</span>
+      <span class="stats-kpi-sub">{% trans "par rapport à la période précédente" %}</span>
     </div>
 
     <div class="stats-kpi">
       <div class="stats-kpi-icon stats-kpi-icon--orange">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M8 12h8M12 8v8" />
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M8 12h8M12 8v8" /></svg>
       </div>
-      <span class="stats-kpi-label">Produit le plus vendu</span>
+      <span class="stats-kpi-label">{% trans "Produit le plus vendu" %}</span>
       {% if produit_vedette %}
       <strong class="stats-kpi-value stats-kpi-value--text">{{ produit_vedette.produit__nom }}</strong>
-      <span class="stats-kpi-sub">{{ produit_vedette.total_quantite }} vendu(s)</span>
+      <span class="stats-kpi-sub">{% blocktrans with n=produit_vedette.total_quantite %}{{ n }} vendu(s){% endblocktrans %}</span>
       {% else %}
       <strong class="stats-kpi-value stats-kpi-value--text">—</strong>
-      <span class="stats-kpi-sub">Pas encore de vente sur la période</span>
+      <span class="stats-kpi-sub">{% trans "Pas encore de vente sur la période" %}</span>
       {% endif %}
-      <a href="{% url 'front_admin:produits' %}" class="stats-kpi-link">Voir détails →</a>
+      <a href="{% url 'front_admin:produits' %}" class="stats-kpi-link">{% trans "Voir détails →" %}</a>
     </div>
 
     <div class="stats-kpi">
       <div class="stats-kpi-icon stats-kpi-icon--blue">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round">
-          <circle cx="9" cy="21" r="1" />
-          <circle cx="20" cy="21" r="1" />
-          <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1" /><circle cx="20" cy="21" r="1" /><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" /></svg>
       </div>
-      <span class="stats-kpi-label">Panier moyen</span>
+      <span class="stats-kpi-label">{% trans "Panier moyen" %}</span>
       <strong class="stats-kpi-value">{{ panier_moyen }} FCFA</strong>
       {% if variation_panier is not None %}
       <span class="stats-kpi-trend {% if variation_panier >= 0 %}is-up{% else %}is-down{% endif %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
-          stroke-linejoin="round">{% if variation_panier >= 0 %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">{% if variation_panier >= 0 %}
           <path d="M12 19V5M5 12l7-7 7 7" />{% else %}
           <path d="M12 5v14M5 12l7 7 7-7" />{% endif %}
         </svg>
         {{ variation_panier }}%
       </span>
       {% endif %}
-      <span class="stats-kpi-sub">par rapport à la période précédente</span>
+      <span class="stats-kpi-sub">{% trans "par rapport à la période précédente" %}</span>
     </div>
   </div>
 
@@ -152,20 +112,14 @@
   <div class="stats-row stats-row--3">
     <div class="stats-panel">
       <div class="stats-panel-head">
-        <h2>Évolution des commandes et du chiffre d'affaires</h2>
-        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=evolution"
-          class="stats-panel-download">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <path d="M7 10l5 5 5-5" />
-            <path d="M12 15V3" />
-          </svg>
+        <h2>{% trans "Évolution des commandes et du chiffre d'affaires" %}</h2>
+        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=evolution" class="stats-panel-download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></svg>
         </a>
       </div>
       <div class="stats-legend">
-        <span><i class="dot dot-blue"></i>Commandes</span>
-        <span><i class="dot dot-green"></i>Chiffre d'affaires</span>
+        <span><i class="dot dot-blue"></i>{% trans "Commandes" %}</span>
+        <span><i class="dot dot-green"></i>{% trans "Chiffre d'affaires" %}</span>
       </div>
       <div class="stats-chart-wrap">
         <canvas id="chartEvolution" height="220"></canvas>
@@ -174,14 +128,14 @@
 
     <div class="stats-panel">
       <div class="stats-panel-head">
-        <h2>Répartition des commandes par statut</h2>
+        <h2>{% trans "Répartition des commandes par statut" %}</h2>
       </div>
       <div class="stats-donut-wrap">
         <div class="stats-donut-canvas">
           <canvas id="chartDonut" height="180"></canvas>
           <div class="stats-donut-center">
             <strong>{{ total_commandes_repartition }}</strong>
-            <span>commandes</span>
+            <span>{% trans "commandes" %}</span>
           </div>
         </div>
         <ul class="stats-donut-legend">
@@ -198,12 +152,9 @@
 
     <div class="stats-panel">
       <div class="stats-panel-head">
-        <h2>Top 5 produits vendus</h2>
+        <h2>{% trans "Top 5 produits vendus" %}</h2>
         <button type="button" class="stats-panel-collapse">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round">
-            <path d="m18 15-6-6-6 6" />
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6" /></svg>
         </button>
       </div>
 
@@ -218,15 +169,13 @@
           {% endif %}
           <span class="stats-top-info">
             <strong>{{ p.produit.nom }}</strong>
-            <small>{{ p.total_quantite }} commande{{ p.total_quantite|pluralize }}</small>
+            <small>{% blocktrans count counter=p.total_quantite %}{{ counter }} commande{% plural %}{{ counter }} commandes{% endblocktrans %}</small>
           </span>
         </li>
         {% empty %}
-        <li class="stats-top-empty">Pas encore de vente sur la période.</li>
+        <li class="stats-top-empty">{% trans "Pas encore de vente sur la période." %}</li>
         {% endfor %}
       </ol>
-
-
     </div>
   </div>
 
@@ -234,15 +183,9 @@
   <div class="stats-row stats-row--3">
     <div class="stats-panel">
       <div class="stats-panel-head">
-        <h2>Ventes par catégorie</h2>
-        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=categorie"
-          class="stats-panel-download">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <path d="M7 10l5 5 5-5" />
-            <path d="M12 15V3" />
-          </svg>
+        <h2>{% trans "Ventes par catégorie" %}</h2>
+        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=categorie" class="stats-panel-download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></svg>
         </a>
       </div>
       <div class="stats-chart-wrap">
@@ -252,15 +195,9 @@
 
     <div class="stats-panel">
       <div class="stats-panel-head">
-        <h2>Commandes par jour <small>(Semaine en cours)</small></h2>
-        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=semaine"
-          class="stats-panel-download">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <path d="M7 10l5 5 5-5" />
-            <path d="M12 15V3" />
-          </svg>
+        <h2>{% trans "Commandes par jour" %} <small>({% trans "Semaine en cours" %})</small></h2>
+        <a href="{% url 'front_admin:statistique_export' %}?periode={{ periode }}&section=semaine" class="stats-panel-download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="M7 10l5 5 5-5" /><path d="M12 15V3" /></svg>
         </a>
       </div>
       <div class="stats-chart-wrap">
@@ -270,47 +207,29 @@
 
     <div class="stats-panel">
       <div class="stats-panel-head">
-        <h2>Chiffre d'affaires par période</h2>
+        <h2>{% trans "Chiffre d'affaires par période" %}</h2>
       </div>
       <ul class="stats-ca-list">
         <li>
-          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
-            </svg></span>
-          <span class="stats-ca-label">Aujourd'hui</span>
+          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg></span>
+          <span class="stats-ca-label">{% trans "Aujourd'hui" %}</span>
           <strong>{{ ca_aujourd_hui }} FCFA</strong>
-          {% if variation_ca_jour is not None %}<span
-            class="stats-ca-trend {% if variation_ca_jour >= 0 %}is-up{% else %}is-down{% endif %}">{{ variation_ca_jour }}%</span>{% endif %}
+          {% if variation_ca_jour is not None %}<span class="stats-ca-trend {% if variation_ca_jour >= 0 %}is-up{% else %}is-down{% endif %}">{{ variation_ca_jour }}%</span>{% endif %}
         </li>
         <li>
-          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
-            </svg></span>
-          <span class="stats-ca-label">Cette semaine</span>
+          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg></span>
+          <span class="stats-ca-label">{% trans "Cette semaine" %}</span>
           <strong>{{ ca_semaine }} FCFA</strong>
-          {% if variation_ca_semaine is not None %}<span
-            class="stats-ca-trend {% if variation_ca_semaine >= 0 %}is-up{% else %}is-down{% endif %}">{{ variation_ca_semaine }}%</span>{% endif %}
+          {% if variation_ca_semaine is not None %}<span class="stats-ca-trend {% if variation_ca_semaine >= 0 %}is-up{% else %}is-down{% endif %}">{{ variation_ca_semaine }}%</span>{% endif %}
         </li>
         <li>
-          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
-            </svg></span>
-          <span class="stats-ca-label">Ce mois</span>
+          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg></span>
+          <span class="stats-ca-label">{% trans "Ce mois" %}</span>
           <strong>{{ ca_mois }} FCFA</strong>
         </li>
         <li>
-          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-              stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <path d="M16 2v4M8 2v4M3 10h18" />
-            </svg></span>
-          <span class="stats-ca-label">Mois précédent</span>
+          <span class="stats-ca-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg></span>
+          <span class="stats-ca-label">{% trans "Mois précédent" %}</span>
           <strong>{{ ca_mois_passe }} FCFA</strong>
         </li>
       </ul>
@@ -321,27 +240,28 @@
   <div class="stats-row stats-row--2">
     <div class="stats-panel stats-panel--table">
       <div class="stats-panel-head">
-        <h2>Dernières commandes</h2>
-        <a href="{% url 'front_admin:commandes' %}" class="stats-panel-link">Voir toutes les commandes →</a>
+        <h2>{% trans "Dernières commandes" %}</h2>
+        <a href="{% url 'front_admin:commandes' %}" class="stats-panel-link">{% trans "Voir toutes les commandes →" %}</a>
       </div>
       <table class="data-table stats-table">
         <thead>
           <tr>
-            <th>N° Commande</th>
-            <th>Table</th>
-            <th>Client</th>
-            <th>Produits</th>
-            <th>Montant</th>
-            <th>Statut</th>
-            <th>Heure</th>
+            <th>{% trans "N° Commande" %}</th>
+            <th>{% trans "Table" %}</th>
+            <th>{% trans "Client" %}</th>
+            <th>{% trans "Produits" %}</th>
+            <th>{% trans "Montant" %}</th>
+            <th>{% trans "Statut" %}</th>
+            <th>{% trans "Heure" %}</th>
           </tr>
         </thead>
         <tbody>
+          {% trans "Client anonyme" as client_anonyme %}
           {% for c in dernieres_commandes %}
           <tr>
             <td class="nowrap">{{ c.numero_commande }}</td>
             <td>{{ c.table.numero|default:"—" }}</td>
-            <td>{{ c.nom_client|default:"Client anonyme" }}</td>
+            <td>{{ c.email_client|default:c.telephone_client|default:client_anonyme }}</td>
             <td>{{ c.lignes.all|slice:":2"|join:", " }}</td>
             <td class="nowrap">{{ c.montant_total }} FCFA</td>
             <td><span class="badge badge-{{ c.statut }}">{{ c.get_statut_display }}</span></td>
@@ -349,7 +269,7 @@
           </tr>
           {% empty %}
           <tr class="empty-row">
-            <td colspan="7">Aucune commande pour l'instant.</td>
+            <td colspan="7">{% trans "Aucune commande pour l'instant." %}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -358,43 +278,52 @@
 
     <div class="stats-panel stats-panel--sub">
       <div class="stats-panel-head">
-        <h2>Statut de votre abonnement</h2>
-        {% if abonnement and abonnement.actif %}<span class="rp-badge rp-badge-active">Actif</span>{% endif %}
+        <h2>{% trans "Statut de votre abonnement" %}</h2>
+        {% if abonnement and abonnement.actif %}<span class="rp-badge rp-badge-active">{% trans "Actif" %}</span>{% endif %}
       </div>
       {% if abonnement %}
       <div class="stats-sub-body">
         <div class="stats-sub-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-            stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <path d="M16 2v4M8 2v4M3 10h18" />
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
         </div>
         <div>
-          <p class="stats-sub-line">Formule : <strong>{{ abonnement.get_type_abonnement_display }}</strong></p>
-          <p class="stats-sub-line">Date d'expiration : <strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong>
-          </p>
+          <p class="stats-sub-line">{% trans "Formule :" %} <strong>{{ abonnement.get_type_abonnement_display }}</strong></p>
+          <p class="stats-sub-line">{% trans "Date d'expiration :" %} <strong>{{ abonnement.date_expiration|date:"d/m/Y" }}</strong></p>
         </div>
       </div>
       <div class="stats-sub-progress">
         <div class="stats-sub-progress-bar" style="width: {{ abonnement_progression }}%;"></div>
       </div>
-      <p class="stats-sub-days">{{ abonnement_jours_restants }} jour{{ abonnement_jours_restants|pluralize }} restant{{ abonnement_jours_restants|pluralize }}</p>
-      <a href="{% url 'front_admin:abonnement' %}" class="btn btn-primary btn-block">Voir les détails</a>
+      <p class="stats-sub-days">{% blocktrans count counter=abonnement_jours_restants %}{{ counter }} jour restant{% plural %}{{ counter }} jours restants{% endblocktrans %}</p>
+      <a href="{% url 'front_admin:abonnement' %}" class="btn btn-primary btn-block">{% trans "Voir les détails" %}</a>
       {% else %}
-      <p class="stats-sub-empty">Aucun abonnement enregistré pour l'instant — vous êtes sur l'offre découverte.</p>
-      <a href="{% url 'front_admin:abonnement' %}" class="btn btn-primary btn-block">Choisir une offre</a>
+      <p class="stats-sub-empty">{% trans "Aucun abonnement enregistré pour l'instant — vous êtes sur l'offre découverte." %}</p>
+      <a href="{% url 'front_admin:abonnement' %}" class="btn btn-primary btn-block">{% trans "Choisir une offre" %}</a>
       {% endif %}
     </div>
   </div>
 
 </div>
 
+{# Textes réutilisés dans le JavaScript des graphiques #}
+{% trans "Commandes" as t_commandes %}
+{% trans "Chiffre d'affaires" as t_ca %}
+{% trans "Nombre de commandes" as t_nb_commandes %}
+{% trans "Chiffre d'affaires (FCFA)" as t_ca_fcfa %}
+{% trans "Sans catégorie" as t_sans_cat %}
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 {{ semaine_labels|json_script:"data-semaine-labels" }}
 {{ semaine_valeurs|json_script:"data-semaine-valeurs" }}
 <script>
   document.addEventListener("DOMContentLoaded", function () {
+    const T = {
+      commandes: "{{ t_commandes|escapejs }}",
+      ca: "{{ t_ca|escapejs }}",
+      nbCommandes: "{{ t_nb_commandes|escapejs }}",
+      caFcfa: "{{ t_ca_fcfa|escapejs }}",
+    };
+
     const css = getComputedStyle(document.documentElement);
     const primary = css.getPropertyValue("--p-primary").trim();
     const green = css.getPropertyValue("--p-green").trim();
@@ -402,7 +331,6 @@
     const purple = css.getPropertyValue("--p-purple").trim();
     const red = css.getPropertyValue("--p-red").trim();
     const muted = css.getPropertyValue("--p-muted").trim();
-    const line = css.getPropertyValue("--p-line").trim();
     const couleurGrille = () => getComputedStyle(document.documentElement)
       .getPropertyValue("--p-line").trim();
     const axeY = { border: { display: false }, grid: { color: couleurGrille, drawTicks: false } };
@@ -413,102 +341,96 @@
     new Chart(document.getElementById("chartEvolution"), {
       type: "bar",
       data: {
-        labels: {{ evolution_labels| safe }},
-    datasets: [
-    {
-      type: "bar", label: "Commandes", data: {{ evolution_commandes| safe }},
-    backgroundColor: primary, borderRadius: 4, yAxisID: "y", order: 2,
+        labels: {{ evolution_labels|safe }},
+        datasets: [
+          {
+            type: "bar", label: T.commandes, data: {{ evolution_commandes|safe }},
+            backgroundColor: primary, borderRadius: 4, yAxisID: "y", order: 2,
+          },
+          {
+            type: "line", label: T.ca, data: {{ evolution_ca|safe }},
+            borderColor: green, backgroundColor: "transparent", tension: 0.35,
+            pointRadius: 0, borderWidth: 2, yAxisID: "y1", order: 1,
+          },
+        ],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, border: { display: false } },
+          y: { position: "left", ...axeY, title: { display: true, text: T.nbCommandes } },
+          y1: { position: "right", grid: { display: false }, border: { display: false }, title: { display: true, text: T.caFcfa } },
         },
-    {
-      type: "line", label: "Chiffre d'affaires", data: {{ evolution_ca| safe }},
-    borderColor: green, backgroundColor: "transparent", tension: 0.35,
-    pointRadius: 0, borderWidth: 2, yAxisID: "y1", order: 1,
-        },
-  ],
-    },
-    options: {
-    responsive: true, maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: {
-      x: { grid: { display: false }, border: { display: false } },
-      y: { position: "left", ...axeY, title: { display: true, text: "Nombre de commandes" } },
-      y1: { position: "right", grid: { display: false }, border: { display: false }, title: { display: true, text: "Chiffre d'affaires (FCFA)" } },
-    },
-  },
+      },
+    });
+
+    // Répartition par statut (donut)
+    new Chart(document.getElementById("chartDonut"), {
+      type: "doughnut",
+      data: {
+        labels: [{% for r in repartition_statuts %}"{{ r.label|escapejs }}",{% endfor %}],
+        datasets: [{
+          data: [{% for r in repartition_statuts %}{{ r.n }}, {% endfor %}],
+          backgroundColor: [orange, primary, green, purple],
+          borderWidth: 0,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: "72%",
+        plugins: { legend: { display: false }, tooltip: { enabled: true } },
+      },
+    });
+
+    // Ventes par catégorie
+    new Chart(document.getElementById("chartCategorie"), {
+      type: "bar",
+      data: {
+        labels: [{% for c in ventes_categorie %}"{{ c.produit__categorie__nom|default:t_sans_cat|escapejs }}",{% endfor %}],
+        datasets: [{
+          data: [{% for c in ventes_categorie %}{{ c.total }}, {% endfor %}],
+          backgroundColor: [orange, primary, purple, green, red, muted],
+          borderRadius: 6, maxBarThickness: 56,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false }, border: { display: false } }, y: axeY },
+      },
+    });
+
+    function couleursTheme() {
+      var s = getComputedStyle(document.documentElement);
+      return { texte: s.getPropertyValue("--p-muted").trim(), grille: s.getPropertyValue("--p-line").trim() };
+    }
+    document.addEventListener("theme:change", function () {
+      var c = couleursTheme();
+      Chart.defaults.color = c.texte;
+      Chart.defaults.borderColor = c.grille;
+      Object.values(Chart.instances).forEach(function (g) { g.update(); });
+    });
+
+    // Commandes par jour (semaine en cours)
+    const semaineLabels = JSON.parse(document.getElementById("data-semaine-labels").textContent);
+    const semaineValeurs = JSON.parse(document.getElementById("data-semaine-valeurs").textContent);
+
+    new Chart(document.getElementById("chartSemaine"), {
+      type: "line",
+      data: {
+        labels: semaineLabels,
+        datasets: [{
+          data: semaineValeurs,
+          borderColor: primary, backgroundColor: "transparent",
+          tension: 0.35, pointRadius: 3, pointBackgroundColor: primary, borderWidth: 2, spanGaps: false,
+        }],
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: { x: { grid: { display: false }, border: { display: false } }, y: { ...axeY, beginAtZero: true } },
+      },
+    });
   });
-
-  // Répartition par statut (donut)
-  new Chart(document.getElementById("chartDonut"), {
-    type: "doughnut",
-    data: {
-      labels: [{% for r in repartition_statuts %}"{{ r.label }}",{% endfor %}],
-    datasets: [{
-      data: [{% for r in repartition_statuts %}{{ r.n }}, {% endfor %}],
-    backgroundColor: [orange, primary, green, purple],
-    borderWidth: 0,
-      }],
-    },
-    options: {
-    responsive: true, maintainAspectRatio: false, cutout: "72%",
-    plugins: { legend: { display: false }, tooltip: { enabled: true } },
-  },
-  });
-
-  // Ventes par catégorie
-  new Chart(document.getElementById("chartCategorie"), {
-    type: "bar",
-    data: {
-      labels: [{% for c in ventes_categorie %}"{{ c.produit__categorie__nom|default:'Sans catégorie' }}",{% endfor %}],
-    datasets: [{
-      data: [{% for c in ventes_categorie %}{{ c.total }}, {% endfor %}],
-    backgroundColor: [orange, primary, purple, green, red, muted],
-    borderRadius: 6, maxBarThickness: 56,
-      }],
-    },
-    options: {
-    responsive: true, maintainAspectRatio: false,
-    plugins: { legend: { display: false } },
-    scales: { x: { grid: { display: false }, border: { display: false } }, y: axeY },
-
-  },
-  });
-
-
-
-  function couleursTheme() {
-    var s = getComputedStyle(document.documentElement);
-    return { texte: s.getPropertyValue("--p-muted").trim(), grille: s.getPropertyValue("--p-line").trim() };
-  }
-  document.addEventListener("theme:change", function () {
-    var c = couleursTheme();
-    Chart.defaults.color = c.texte;
-    Chart.defaults.borderColor = c.grille;
-    Object.values(Chart.instances).forEach(function (g) { g.update(); });
-  });
-  // Commandes par jour (semaine en cours)
-  const semaineLabels = JSON.parse(document.getElementById("data-semaine-labels").textContent);
-  const semaineValeurs = JSON.parse(document.getElementById("data-semaine-valeurs").textContent);
-
-  new Chart(document.getElementById("chartSemaine"), {
-    type: "line",
-    data: {
-      labels: semaineLabels,
-      datasets: [{
-        data: semaineValeurs,
-        borderColor: primary, backgroundColor: "transparent",
-        tension: 0.35, pointRadius: 3, pointBackgroundColor: primary, borderWidth: 2, spanGaps: false,
-      }],
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: { x: { grid: { display: false }, border: { display: false } }, y: { ...axeY, beginAtZero: true } },
-
-    },
-  });
-
-
-
-});
 </script>
 {% endblock %}

@@ -4,8 +4,16 @@ from django.contrib import messages
 from django.conf import settings
 from django.core.mail import EmailMessage
 from django.shortcuts import redirect, render
-from backend.models import MessageContact
 from django.core.mail import send_mail
+
+
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.http import HttpResponseNotAllowed
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
+from backend.models import MessageContact, AbonneNewsletter
+
 
 from .forms import ContactForm
 
@@ -26,6 +34,7 @@ def services(request):
 
 def tarif(request):
     return render(request, "site_vitrine/tarifs.html")
+
 
 
 def contact(request):
@@ -75,5 +84,59 @@ def contact(request):
     return render(request, "site_vitrine/contact.html", {"form": form})
 
 
+def faq(request):
+    return render(request, "site_vitrine/faq.html")
 
 
+def newsletter_inscription(request):
+    if request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
+
+    # retour sur la page d'où vient l'utilisateur (sécurisé), ancre sur le footer
+    destination = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(destination, allowed_hosts={request.get_host()}):
+        destination = "/"
+    destination = destination.split("#")[0] + "#newsletter"
+
+    email = request.POST.get("email", "").strip().lower()
+    try:
+        validate_email(email)
+    except ValidationError:
+        messages.error(request, _("Veuillez saisir une adresse e-mail valide."),
+                       extra_tags="newsletter")
+        return redirect(destination)
+
+    abonne, cree = AbonneNewsletter.objects.get_or_create(email=email)
+
+    if not cree and abonne.actif:
+        messages.info(request, _("Cette adresse est déjà abonnée à notre newsletter."),
+                      extra_tags="newsletter")
+        return redirect(destination)
+
+    if not cree:  # ré-abonnement
+        abonne.actif = True
+        abonne.save(update_fields=["actif"])
+
+    # e-mail de remerciement (n'empêche pas l'inscription s'il échoue)
+    try:
+        send_mail(
+            subject=_("Merci de votre abonnement à MenuKlik"),
+            message=_(
+                "Bonjour,\n\n"
+                "Merci de vous être abonné à la newsletter de MenuKlik !\n"
+                "Vous recevrez bientôt nos actualités et nos offres spéciales.\n\n"
+                "L'équipe MenuKlik"
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[email],
+            fail_silently=False,
+        )
+    except OSError:
+        logger.exception("Impossible d'envoyer l'e-mail de remerciement newsletter.")
+
+    messages.success(
+        request,
+        _("Merci de vous être abonné ! Vous recevrez bientôt nos actualités et nos offres."),
+        extra_tags="newsletter",
+    )
+    return redirect(destination)

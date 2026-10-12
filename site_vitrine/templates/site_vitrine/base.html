@@ -1,149 +1,308 @@
-{% load static %}<!DOCTYPE html>
+{% load static i18n %}
+<!DOCTYPE html>
 <html lang="fr">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% block title %}MenuKlik — Menu digital par QR code pour restaurants{% endblock %}</title>
-<meta name="description" content="{% block description %}MenuKlik transforme chaque table de votre restaurant en point de commande : QR code, menu digital et paiement mobile, sans application à installer.{% endblock %}">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="{% static 'site_vitrine/css/style.css' %}">
-<link rel="stylesheet" href="{% static 'site_vitrine/css/style-refonte.css' %}">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{% trans "MenuKlik — Menu digital par QR code pour établissements" %}{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'site_vitrine/img/logo.png' %}">
+<link rel="apple-touch-icon" href="{% static 'site_vitrine/img/logo.png' %}">
+  <meta name="description" content="{% block description %}{% trans 'MenuKlik transforme chaque table de votre restaurant en point de commande : QR code, menu digital et paiement mobile, sans application à installer.' %}{% endblock %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'site_vitrine/css/style.css' %}">
+  {% block extra_head %}{% endblock %}
 </head>
+
 <body>
-<input type="checkbox" id="nav-toggle" class="nav-toggle">
+  <input type="checkbox" id="nav-toggle" class="nav-toggle">
 
-<header class="site-header">
-  <div class="wrap header-inner">
-    <a class="logo" href="{% url 'site_vitrine:accueil' %}">Menu<span>Klik</span></a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="{% url 'site_vitrine:accueil' %}">
+        <span class="logo-icon">
+            <img src="{% static 'site_vitrine/img/logo.png' %}" alt="{% trans 'logo' %}">
 
-    <label for="nav-toggle" class="nav-burger" aria-label="Ouvrir le menu">
-      <span></span><span></span><span></span>
-    </label>
-
-    <nav class="site-nav">
-      <a href="{% url 'site_vitrine:accueil' %}" class="{% block nav_accueil %}{% endblock %}">Accueil</a>
-      <a href="{% url 'site_vitrine:a_propos' %}" class="{% block nav_a_propos %}{% endblock %}">À propos</a>
-      <a href="{% url 'site_vitrine:services' %}" class="{% block nav_services %}{% endblock %}">Services</a>
-      <a href="{% url 'site_vitrine:tarifs' %}" class="{% block nav_tarifs %}{% endblock %}">Tarifs</a>
-      <a href="{% url 'site_vitrine:contact' %}" class="{% block nav_contact %}{% endblock %}">Contact</a>
-      
-
-
-
-
-{% if user.is_authenticated and user.restaurants.first.restaurant.actif %}
-  <details class="nav-account">
-    <summary class="nav-account-chip">
-
-      <span class="nav-account-avatar" aria-hidden="true">
-  {% if association.photo_profil %}
-    <img src="{{ association.photo_profil.url }}" alt="">
-  {% else %}
-    <svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>
-  {% endif %}
-</span>
-
-      <span class="nav-account-text">
-        <strong>{{ user.restaurants.first.restaurant.nom }}</strong>
-        <small>{{ user.username }}</small>
-      </span>
-      <svg class="nav-account-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
-    </summary>
-    <div class="nav-account-menu">
-      <a href="{% url 'front_admin:tableau_de_bord' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>
-        Tableau de bord
+        </span>
+        Menu<span>Klik</span>
       </a>
-      <a href="{% url 'front_admin:profil' %}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
-        Mon compte
-      </a>
-      <hr>
-      <a href="{% url 'front_admin:deconnexion' %}" class="text-danger">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
-        Déconnexion
-      </a>
+
+
+      <label for="nav-toggle" class="nav-burger" aria-label="Ouvrir le menu">
+        <span></span><span></span><span></span>
+      </label>
+
+      <nav class="site-nav">
+        <a href="{% url 'site_vitrine:accueil' %}" class="{% block nav_accueil %}{% endblock %}">{% trans "Accueil" %}</a>
+        <a href="{% url 'site_vitrine:a_propos' %}" class="{% block nav_a_propos %}{% endblock %}">{% trans "À propos" %}</a>
+        <a href="{% url 'site_vitrine:services' %}" class="{% block nav_services %}{% endblock %}">{% trans "Services" %}</a>
+        <a href="{% url 'site_vitrine:tarifs' %}" class="{% block nav_tarifs %}{% endblock %}">{% trans "Tarifs" %}</a>
+        <a href="{% url 'site_vitrine:contact' %}" class="{% block nav_contact %}{% endblock %}">{% trans "Contact" %}</a>
+        <a href="{% url 'site_vitrine:faq' %}" class="{% block nav_faq %}{% endblock %}">{% trans "FAQ" %}</a>
+
+
+
+
+        {% if user.is_authenticated and user.restaurants.first.restaurant.actif %}
+        <details class="nav-account">
+          <summary class="nav-account-chip">
+
+            <span class="nav-account-avatar" aria-hidden="true">
+              {% if association.photo_profil %}
+              <img src="{{ association.photo_profil.url }}" alt="">
+              {% else %}
+              <svg viewBox="0 0 36 36" fill="currentColor">
+                <circle cx="18" cy="14" r="6" />
+                <path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z" />
+              </svg>
+              {% endif %}
+            </span>
+
+            <span class="nav-account-text">
+              <strong>{{ user.restaurants.first.restaurant.nom }}</strong>
+              <small>{{ user.username }}</small>
+            </span>
+            <svg class="nav-account-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <div class="nav-account-menu">
+            <a href="{% url 'front_admin:tableau_de_bord' %}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M3 11l9-8 9 8" />
+                <path d="M5 10v10h14V10" />
+              </svg>
+              {% trans "Tableau de bord" %}
+            </a>
+            <a href="{% url 'front_admin:profil' %}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8" />
+              </svg>
+              {% trans "Mon compte" %}
+            </a>
+            <hr>
+            <a href="{% url 'front_admin:deconnexion' %}" class="text-danger">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
+                <path d="M16 17l5-5-5-5" />
+                <path d="M21 12H9" />
+              </svg>
+              {% trans "Déconnexion" %}
+            </a>
+          </div>
+        </details>
+        {% else %}
+        <a href="{% url 'front_admin:connexion' %}" class="nav-connexion">{% trans "Connexion" %}</a>
+        <a href="{% url 'front_admin:inscription' %}" class="btn btn-primary btn-sm">{% trans "Essai Gratuit" %}</a>
+        {% endif %}
+
+
+        {% get_current_language as CURRENT_LANG %}
+        <details class="nav-lang">
+          <summary class="nav-lang-chip" aria-label="{% trans 'Changer de langue' %}">
+            <span class="lang-flag" aria-hidden="true">
+              {% if CURRENT_LANG == 'fr' %}
+              <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid slice">
+                <rect width="8" height="24" fill="#0055A4" />
+                <rect x="8" width="8" height="24" fill="#FFFFFF" />
+                <rect x="16" width="8" height="24" fill="#EF4135" />
+              </svg>
+              {% else %}
+              <svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid slice">
+                <rect width="24" height="24" fill="#FFFFFF" />
+                <g fill="#B22234">
+                  <rect y="0" width="24" height="1.85" />
+                  <rect y="3.7" width="24" height="1.85" />
+                  <rect y="7.4" width="24" height="1.85" />
+                  <rect y="11.1" width="24" height="1.85" />
+                  <rect y="14.8" width="24" height="1.85" />
+                  <rect y="18.5" width="24" height="1.85" />
+                  <rect y="22.15" width="24" height="1.85" />
+                </g>
+                <rect width="11" height="12.9" fill="#3C3B6E" />
+              </svg>
+              {% endif %}
+            </span>
+            <span class="lang-code">{{ CURRENT_LANG|upper }}</span>
+            <svg class="lang-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+
+          <form class="nav-lang-menu" action="{% url 'set_language' %}" method="post">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" name="language" value="fr" class="{% if CURRENT_LANG == 'fr' %}active{% endif %}">
+              <span class="lang-flag" aria-hidden="true"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid slice">
+                  <rect width="8" height="24" fill="#0055A4" />
+                  <rect x="8" width="8" height="24" fill="#FFFFFF" />
+                  <rect x="16" width="8" height="24" fill="#EF4135" />
+                </svg></span>
+              Français
+            </button>
+            <button type="submit" name="language" value="en" class="{% if CURRENT_LANG == 'en' %}active{% endif %}">
+              <span class="lang-flag" aria-hidden="true"><svg viewBox="0 0 24 24" preserveAspectRatio="xMidYMid slice">
+                  <rect width="24" height="24" fill="#FFFFFF" />
+                  <g fill="#B22234">
+                    <rect y="0" width="24" height="1.85" />
+                    <rect y="3.7" width="24" height="1.85" />
+                    <rect y="7.4" width="24" height="1.85" />
+                    <rect y="11.1" width="24" height="1.85" />
+                    <rect y="14.8" width="24" height="1.85" />
+                    <rect y="18.5" width="24" height="1.85" />
+                    <rect y="22.15" width="24" height="1.85" />
+                  </g>
+                  <rect width="11" height="12.9" fill="#3C3B6E" />
+                </svg></span>
+              English
+            </button>
+          </form>
+        </details>
+
+
+      </nav>
     </div>
-  </details>
-{% else %}
-  <a href="{% url 'front_admin:connexion' %}" class="nav-connexion">Connexion</a>
-  <a href="{% url 'front_admin:inscription' %}" class="btn btn-primary btn-sm">S'inscrire</a>
-{% endif %}
-    
-    </nav>
-  </div>
-</header>
+  </header>
 
-<main>
-  {% if messages %}
-    <div class="wrap messages">
-      {% for message in messages %}
-        <p class="message message-{{ message.tags }}">{{ message }}</p>
-      {% endfor %}
-    </div>
+  <main>
+    {% if messages %}
+<div class="wrap messages">
+  {% for message in messages %}
+  {% if "newsletter" not in message.tags %}
+  <p class="message message-{{ message.tags }}">{{ message }}</p>
   {% endif %}
-
-  {% block content %}{% endblock %}
-</main>
-
-<footer class="site-footer">
-  <div class="wrap footer-inner">
-    <div class="footer-brand">
-  <a class="logo" href="{% url 'site_vitrine:accueil' %}">Menu<span>Klik</span></a>
-  <p>Le menu digital par QR code, pensé pour les restaurants d'Afrique de l'Ouest.</p>
-
-  <ul class="social-links">
-    <li>
-      <a href="https://wa.me/22892583865" target="_blank" rel="noopener" aria-label="WhatsApp">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
-      </a>
-    </li>
-    <li>
-      <a href="https://www.linkedin.com/company/VOTRE-PAGE" target="_blank" rel="noopener" aria-label="LinkedIn">
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
-      </a>
-    </li>
-    <li>
-      <a href="mailto:contact@menuklik.com" aria-label="E-mail">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
-      </a>
-    </li>
-  </ul>
+  {% endfor %}
 </div>
-    <div class="footer-links">
-      <div>
-        <h3>Produit</h3>
-        <a href="{% url 'site_vitrine:services' %}">Services</a>
-        <a href="{% url 'site_vitrine:tarifs' %}">Tarifs</a>
-        <a href="{% url 'front_admin:inscription' %}">Essayer gratuitement</a>
+{% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="mk-footer">
+    <div class="wrap mk-footer-grid">
+
+      <div class="mk-footer-brand">
+        <a class="mk-footer-logo" href="{% url 'site_vitrine:accueil' %}">Menu<span>Klik</span></a>
+        <p>{% trans "Le menu digital par QR code, pensé pour les établissements d'Afrique de l'Ouest." %}</p>
+        <ul class="mk-social">
+          <li><a href="https://wa.me/22892583865" target="_blank" rel="noopener" aria-label="WhatsApp">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+              </svg>
+            </a></li>
+          <li><a href="https://www.linkedin.com/company/VOTRE-PAGE" target="_blank" rel="noopener"
+              aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+              </svg>
+            </a></li>
+          <li><a href="mailto:contact@menuklik.com" aria-label="E-mail">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="m22 7-10 6L2 7" />
+              </svg>
+            </a></li>
+        </ul>
       </div>
+
       <div>
-        <h3>Entreprise</h3>
-        <a href="{% url 'site_vitrine:a_propos' %}">À propos</a>
-        <a href="{% url 'site_vitrine:contact' %}">Contact</a>
+        <h3>{% trans "Liens rapides" %}</h3>
+        <a href="{% url 'site_vitrine:accueil' %}">{% trans "Accueil" %}</a>
+        <a href="{% url 'site_vitrine:services' %}">{% trans "Services" %}</a>
+        <a href="{% url 'site_vitrine:tarifs' %}">{% trans "Tarifs" %}</a>
+        <a href="{% url 'site_vitrine:a_propos' %}">{% trans "À propos" %}</a>
+        <a href="{% url 'site_vitrine:contact' %}">{% trans "Contact" %}</a>
+        <a href="{% url 'site_vitrine:faq' %}">{% trans "FAQ" %}</a>
+
       </div>
+
       <div>
-        <h3>Compte</h3>
-        <a href="{% url 'front_admin:connexion' %}">Connexion</a>
-        <a href="{% url 'front_admin:inscription' %}">Inscription</a>
+        <h3>{% trans "Nos coordonnées" %}</h3>
+        <p class="mk-contact-line">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0116 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          Lomé, Togo
+        </p>
+        <p class="mk-contact-line">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <path d="m22 7-10 6L2 7" />
+          </svg>
+          <a href="mailto:contact@menuklik.com">contact@menuklik.com</a>
+        </p>
+        <p class="mk-contact-line">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" aria-hidden="true">
+            <path
+              d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.100 4.200 2 2 0 014.100 2h3a2 2 0 012 1.700c.1 1 .4 1.900.7 2.800a2 2 0 01-.5 2.100L8.100 9.900a16 16 0 006 6l1.300-1.300a2 2 0 012.100-.4c.9.300 1.800.6 2.800.7a2 2 0 011.700 2z" />
+          </svg>
+          <a href="https://wa.me/22892583865" target="_blank" rel="noopener">+228 92 58 38 65</a>
+        </p>
+      </div>
+
+      <div id="newsletter">
+  <h3>{% trans "Newsletter" %}</h3>
+  <p class="mk-news-text">{% trans "Recevez nos actualités et nos offres spéciales." %}</p>
+
+  <form class="mk-news" action="{% url 'site_vitrine:newsletter' %}" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <input type="email" name="email" placeholder="{% trans 'Votre adresse e-mail' %}"
+      aria-label="{% trans 'Votre adresse e-mail' %}" required>
+    <button type="submit" aria-label="{% trans 'S\'abonner' %}">→</button>
+  </form>
+
+  {% for message in messages %}
+    {% if "newsletter" in message.tags %}
+    <p class="mk-news-msg mk-news-msg-{{ message.level_tag }}">{{ message }}</p>
+    {% endif %}
+  {% endfor %}
+</div>
+
+    </div>
+
+    <div class="mk-footer-bottom">
+      <div class="wrap">
+        <p>© {% now "Y" %} MenuKlik. {% trans "Tous droits réservés." %}</p>
       </div>
     </div>
-  </div>
-  <div class="wrap footer-bottom">
-    <p>© {% now "Y" %} MenuKlik. Tous droits réservés.</p>
-  </div>
-</footer>
+  </footer>
 
 
 
-<script>
-  document.addEventListener("click", (evenement) => {
-    document.querySelectorAll(".nav-account[open]").forEach((menu) => {
-      if (!menu.contains(evenement.target)) menu.removeAttribute("open");
+  <script>
+    document.addEventListener("click", (evenement) => {
+      document.querySelectorAll(".nav-account[open], .nav-lang[open]").forEach((menu) => {
+        if (!menu.contains(evenement.target)) menu.removeAttribute("open");
+      });
     });
-  });
-</script>
+  </script>
+    <script>
+    (function () {
+      var header = document.querySelector(".site-header");
+      if (!header) return;
+      function onScroll() { header.classList.toggle("is-scrolled", window.scrollY > 40); }
+      onScroll();
+      window.addEventListener("scroll", onScroll, { passive: true });
+    })();
+  </script>
 </body>
+
 </html>

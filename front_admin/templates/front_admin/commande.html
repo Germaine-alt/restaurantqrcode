@@ -1,7 +1,8 @@
 {% extends "front_admin/base.html" %}
 {% load humanize %}
-{% block title %}Commandes — MenuKlik{% endblock %}
-{% block page_title %}Commandes{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "Commandes" %} — MenuKlik{% endblock %}
+{% block page_title %}{% trans "Commandes" %}{% endblock %}
 {% block nav_commandes %}active{% endblock %}
 
 {% block content %}
@@ -10,8 +11,9 @@
   <div class="cmd-head">
     <svg class="cmd-head-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>
     <div>
-      <h1>Commandes</h1>
-      <p>Suivez et gérez toutes les commandes de votre restaurant.</p>
+      <h1>{% trans "Commandes" %}</h1>
+      <p>{% trans "Suivez et gérez toutes les commandes de votre établissement." %}</p>
+    
     </div>
   </div>
 
@@ -22,37 +24,41 @@
       <div class="cmd-stats">
         <div class="cmd-stat cmd-stat--total">
           <span class="cmd-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg></span>
-          <span class="cmd-stat-label">Total commandes</span>
+          <span class="cmd-stat-label">{% trans "Total commandes" %}</span>
           <span class="cmd-stat-value">{{ total_commandes }}</span>
-          <span class="cmd-stat-foot">toutes périodes</span>
+          <span class="cmd-stat-foot">{% trans "toutes périodes" %}</span>
         </div>
 
         <div class="cmd-stat cmd-stat--orange">
           <span class="cmd-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
-          <span class="cmd-stat-label">En attente</span>
+          <span class="cmd-stat-label">{% trans "En attente" %}</span>
           <span class="cmd-stat-value">{{ nombre_en_attente }}</span>
-          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_en_attente total_commandes 100 %}%</span> à traiter</span>
+          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_en_attente total_commandes 100 %}%</span> {% trans "à traiter" %}</span>
+        
         </div>
 
         <div class="cmd-stat cmd-stat--blue">
           <span class="cmd-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></svg></span>
-          <span class="cmd-stat-label">En préparation</span>
+          <span class="cmd-stat-label">{% trans "En préparation" %}</span>
           <span class="cmd-stat-value">{{ nombre_en_preparation }}</span>
-          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_en_preparation total_commandes 100 %}%</span> en cours</span>
+          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_en_preparation total_commandes 100 %}%</span> {% trans "en cours" %}</span>
+        
         </div>
 
         <div class="cmd-stat cmd-stat--green">
           <span class="cmd-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></span>
-          <span class="cmd-stat-label">Servies</span>
+          <span class="cmd-stat-label">{% trans "Servies" %}</span>
           <span class="cmd-stat-value">{{ nombre_servies }}</span>
-          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_servies total_commandes 100 %}%</span> prêtes à être payées</span>
+          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_servies total_commandes 100 %}%</span> {% trans "prêtes à être payées" %}</span>
+        
         </div>
 
         <div class="cmd-stat cmd-stat--purple">
           <span class="cmd-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg></span>
-          <span class="cmd-stat-label">Payées</span>
+          <span class="cmd-stat-label">{% trans "Payées" %}</span>
           <span class="cmd-stat-value">{{ nombre_payees }}</span>
-          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_payees total_commandes 100 %}%</span> encaissées</span>
+          <span class="cmd-stat-foot"><span class="cmd-stat-pill">≈ {% widthratio nombre_payees total_commandes 100 %}%</span> {% trans "encaissées" %}</span>
+        
         </div>
       </div>
 
@@ -61,8 +67,8 @@
         <form method="get" class="cmd-filters">
           <label class="cmd-select">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></svg>
-            <select name="statut" id="statut" onchange="this.form.submit()" aria-label="Statut">
-              <option value="">Tous les statuts</option>
+            <select name="statut" id="statut" onchange="this.form.submit()" aria-label="{% trans 'Statut' %}">
+              <option value="">{% trans "Tous les statuts" %}</option>
               {% for valeur, libelle in statuts %}
                 <option value="{{ valeur }}" {% if statut_actif == valeur %}selected{% endif %}>{{ libelle }}</option>
               {% endfor %}
@@ -71,8 +77,8 @@
 
           <label class="cmd-select">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/></svg>
-            <select name="table" id="table" onchange="this.form.submit()" aria-label="Table">
-              <option value="">Toutes les tables</option>
+            <select name="table" id="table" onchange="this.form.submit()" aria-label="{% trans 'Table' %}">
+              <option value="">{% trans "Toutes les tables" %}</option>
               {% for table in tables %}
                 <option value="{{ table.id }}" {% if table_active == table.id|stringformat:"s" %}selected{% endif %}>Table {{ table.numero }}</option>
               {% endfor %}
@@ -81,12 +87,12 @@
 
           <div class="cmd-search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input type="text" name="q" id="q" value="{{ recherche }}" placeholder="Rechercher (n° commande, client, table...)">
+            <input type="text" name="q" id="q" value="{{ recherche }}" placeholder="{% trans 'Rechercher (n° commande, client, table...)' %}">
           </div>
 
           <button type="button" class="cmd-refresh" onclick="window.location.reload()">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-            Rafraîchir
+            {% trans "Rafraîchir" %}
           </button>
         </form>
 
@@ -94,14 +100,14 @@
           <table class="data-table cmd-table">
             <thead>
               <tr>
-                <th>N° commande</th>
-                <th>Table</th>
-                <th>Client</th>
-                <th>Produits</th>
-                <th>Montant</th>
-                <th>Statut</th>
-                <th>Heure</th>
-                <th>Actions</th>
+                <th>{% trans "N° commande" %}</th>
+                <th>{% trans "Table" %}</th>
+                <th>{% trans "Client" %}</th>
+                <th>{% trans "Produits" %}</th>
+                <th>{% trans "Montant" %}</th>
+                <th>{% trans "Statut" %}</th>
+                <th>{% trans "Heure" %}</th>
+                <th>{% trans "Actions" %}</th>
               </tr>
             </thead>
             <tbody>
@@ -117,7 +123,7 @@
 
     <span class="cmd-avatar">{% if commande.email_client %}{{ commande.email_client|slice:":1"|upper }}{% else %}<svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>{% endif %}</span>
     <div>
-      <strong>Client</strong>
+      <strong>{% trans "Client" %}</strong>
       {% if commande.telephone_client %}<small>{{ commande.telephone_client }}</small>{% elif commande.email_client %}<small>{{ commande.email_client }}</small>{% endif %}
     </div>
 
@@ -138,8 +144,10 @@
                       {% endwith %}
                       <div class="cmd-produits-liste">
                         {% for ligne in lignes|slice:":2" %}<span>{{ ligne.produit.nom }} (x{{ ligne.quantite }})</span>{% endfor %}
-                        {% if lignes|length > 2 %}<span>+{{ lignes|length|add:"-2" }} autres</span>{% endif %}
+                        {% if lignes|length > 2 %}<span>{% blocktrans with n=lignes|length|add:"-2" %}+{{ n }} autres{% endblocktrans %}</span>{% endif %}
                       </div>
+                    
+                    
                     </div>
                     {% endwith %}
                   </td>
@@ -147,24 +155,24 @@
                   <td>
                     <div class="cmd-statuts">
                       <span class="badge badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span>
-                      {% if commande.est_payee %}<span class="badge badge-payee">Payée</span>{% endif %}
+                      {% if commande.est_payee %}<span class="badge badge-payee">{% trans "Payée" %}</span>{% endif %}
                     </div>
                   </td>
                   <td>{{ commande.date_commande|date:"H:i" }}</td>
                   <td>
                     <div class="cmd-actions">
-                      <a class="btn-voir" href="{% url 'front_admin:commande_detail' commande.pk %}" data-select="{{ commande.pk }}">Voir</a>
+                      <a class="btn-voir" href="{% url 'front_admin:commande_detail' commande.pk %}" data-select="{{ commande.pk }}">{% trans "Voir" %}</a>
                       <details class="row-menu">
-                        <summary aria-label="Plus d'actions">&#8942;</summary>
+                        <summary aria-label="{% trans 'Plus d&#39;actions' %}">&#8942;</summary>
                         <div class="row-menu-list">
-                          <a href="{% url 'front_admin:commande_detail' commande.pk %}">Voir le détail</a>
+                          <a href="{% url 'front_admin:commande_detail' commande.pk %}">{% trans "Voir le détail" %}</a>
                         </div>
                       </details>
                     </div>
                   </td>
                 </tr>
               {% empty %}
-                <tr class="empty-row"><td colspan="8">Aucune commande pour l'instant.</td></tr>
+                <tr class="empty-row"><td colspan="8">{% trans "Aucune commande pour l'instant." %}</td></tr>
               {% endfor %}
             </tbody>
           </table>
@@ -172,11 +180,12 @@
 
         {% if page_obj.paginator.count %}
         <div class="table-footer">
-          <span>Affichage de {{ page_obj.start_index }} à {{ page_obj.end_index }} sur {{ page_obj.paginator.count }} commande{{ page_obj.paginator.count|pluralize }}</span>
+          <span>{% blocktrans count counter=page_obj.paginator.count with start=page_obj.start_index end=page_obj.end_index %}Affichage de {{ start }} à {{ end }} sur {{ counter }} commande{% plural %}Affichage de {{ start }} à {{ end }} sur {{ counter }} commandes{% endblocktrans %}</span>
+          
           {% if page_obj.has_other_pages %}
           <div class="pagination">
             {% if page_obj.has_previous %}
-              <a class="page-btn" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" aria-label="Page précédente">‹</a>
+              <a class="page-btn" href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" aria-label="{% trans 'Page précédente' %}">‹</a>
             {% else %}
               <span class="page-btn is-disabled">‹</span>
             {% endif %}
@@ -188,7 +197,7 @@
               {% endif %}
             {% endfor %}
             {% if page_obj.has_next %}
-              <a class="page-btn" href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" aria-label="Page suivante">›</a>
+              <a class="page-btn" href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}" aria-label="{% trans 'Page suivante' %}">›</a>
             {% else %}
               <span class="page-btn is-disabled">›</span>
             {% endif %}
@@ -209,14 +218,16 @@
   {% for commande in commandes %}
   <template id="detail-{{ commande.pk }}">
     <div class="dp-head">
-      <h3>Commande {{ commande.numero_commande }}</h3>
-      <button type="button" class="dp-close" data-close aria-label="Fermer">
+      <h3>{% blocktrans with numero=commande.numero_commande %}Commande {{ numero }}{% endblocktrans %}</h3>
+      <button type="button" class="dp-close" data-close aria-label="{% trans 'Fermer' %}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
+    
+    
     </div>
     <div class="cmd-statuts">
       <span class="badge badge-{{ commande.statut }}">{{ commande.get_statut_display }}</span>
-      {% if commande.est_payee %}<span class="badge badge-payee">Payée</span>{% endif %}
+      {% if commande.est_payee %}<span class="badge badge-payee">{% trans "Payée" %}</span>{% endif %}
     </div>
     <div class="dp-meta">
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Table {{ commande.table.numero }}</span>
@@ -225,14 +236,19 @@
     </div>
 
     <div class="dp-section">
-      <h4>Client</h4>
+      <h4>{% trans "Client" %}</h4>
       <div class="dp-client">
 
 
         <span class="cmd-avatar cmd-avatar--lg">{% if commande.email_client %}{{ commande.email_client|slice:":1"|upper }}{% else %}<svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>{% endif %}</span>
         <div>
-          <strong>Client</strong>
-          <small>{{ commande.telephone_client|default:commande.email_client|default:"Non renseigné" }}</small>
+          <strong>{% trans "Client" %}</strong>
+          <small>
+            {% if commande.telephone_client %}{{ commande.telephone_client }}
+            {% elif commande.email_client %}{{ commande.email_client }}
+            {% else %}{% trans "Non renseigné" %}{% endif %}
+          </small>
+       
         </div>
 
         
@@ -240,7 +256,8 @@
     </div>
 
     <div class="dp-section">
-      <h4>Produits ({{ commande.lignes.all|length }})</h4>
+      <h4>{% blocktrans with n=commande.lignes.all|length %}Produits ({{ n }}){% endblocktrans %}</h4>
+      
       <ul class="dp-produits">
         {% for ligne in commande.lignes.all %}
           <li>
@@ -260,7 +277,7 @@
     </div>
 
     <div class="dp-section dp-total">
-      <span>Montant total</span>
+      <span>{% trans "Montant total" %}</span>
       <strong>{{ commande.montant_total|default:0|floatformat:0|intcomma }} FCFA</strong>
     </div>
 
@@ -270,7 +287,7 @@
           {% csrf_token %}
           <button type="submit" class="dp-btn dp-btn--blue">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></svg>
-            Marquer en préparation
+            {% trans "Marquer en préparation" %}
           </button>
         </form>
       {% elif commande.statut == "EN_PREPARATION" %}
@@ -278,7 +295,7 @@
           {% csrf_token %}
           <button type="submit" class="dp-btn dp-btn--green">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-            Marquer comme servie
+            {% trans "Marquer comme servie" %}
           </button>
         </form>
       {% endif %}
@@ -288,14 +305,14 @@
           {% csrf_token %}
           <button type="submit" class="dp-btn dp-btn--purple">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-            Encaisser
+            {% trans "Encaisser" %}
           </button>
         </form>
       {% endif %}
 
       <a class="dp-link" href="{% url 'front_admin:commande_detail' commande.pk %}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-        Voir les détails
+        {% trans "Voir les détails" %}
       </a>
     </div>
   </template>
@@ -312,7 +329,7 @@
     const panneauVisible = () => panel.offsetParent !== null;
 
     function vider() {
-      panel.innerHTML = '<p class="dp-vide">Sélectionnez une commande pour voir son détail.</p>';
+      panel.innerHTML = '<p class="dp-vide">{% trans "Sélectionnez une commande pour voir son détail." %}</p>';
       lignes.forEach((l) => l.classList.remove("is-selected"));
     }
 

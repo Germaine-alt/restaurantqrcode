@@ -1,52 +1,122 @@
 {% extends "site_vitrine/base.html" %}
-{% block title %}Contact MenuKlik{% endblock %}
+{% load static i18n %}
+{% block title %}{% trans "Contact — MenuKlik" %}{% endblock %}
 {% block nav_contact %}active{% endblock %}
 
 {% block content %}
-<section class="hero" style="padding-bottom: 40px;">
-  <div class="wrap" style="max-width: 700px;">
-    <span class="eyebrow-badge">Contact</span>
-    <h1>Une question, une démo, un projet à plusieurs restaurants ?</h1>
-    <p>Écrivez-nous, on répond directement pas de formulaire qui part dans le vide.</p>
-  </div>
-</section>
+<div class="ct">
 
-<section style="padding-top: 0;">
-  <div class="wrap form-grid">
-    <form method="post" novalidate>
-      {% csrf_token %}
-      <div class="field">
-        <label for="{{ form.nom.id_for_label }}">Nom<span>*</span></label>
-        {{ form.nom }}
-        {{ form.nom.errors }}
+  <!-- Hero -->
+  <section class="ct-hero">
+    <div class="wrap ct-hero-grid">
+      <div>
+        <p class="ct-eyebrow">{% trans "Contact" %}</p>
+        <h1>
+          {% trans "Une question ?" %}
+          <span class="ct-accent">{% trans "Nous sommes là !" %}</span>
+        </h1>
+        <p>{% trans "Notre équipe est à votre écoute pour répondre à toutes vos questions, vous accompagner ou simplement échanger avec vous. N'hésitez pas à nous contacter." %}</p>
       </div>
-      <div class="field">
-        <label for="{{ form.restaurant.id_for_label }}">Nom du restaurant</label>
-        {{ form.restaurant }}
-        {{ form.restaurant.errors }}
+      <div class="ct-visual">
+        <img src="{% static 'site_vitrine/img/contact.jpeg' %}" alt="{% trans 'Un smartphone affichant le menu MenuKlik : des plats délicieux, près de vous' %}">
       </div>
-      <div class="field">
-        <label for="{{ form.email.id_for_label }}">E-mail*</label>
-        {{ form.email }}
-        {{ form.email.errors }}
-      </div>
-      <div class="field">
-        <label for="{{ form.message.id_for_label }}">Message*</label>
-        {{ form.message }}
-        {{ form.message.errors }}
-      </div>
-      <button type="submit" class="btn btn-primary">Envoyer le message</button>
-    </form>
-
-    <div class="contact-info">
-      <h3>E-mail</h3>
-      <p><a href="mailto:contact@menuklik.tg">contact@menuklik.tg</a></p>
-      <h3>Téléphone</h3>
-      <p>+228 92 58 38 65</p>
-      <h3>Déjà client ?</h3>
-      <p>Rendez-vous directement sur votre espace administrateur.</p>
-      <a href="{% url 'front_admin:connexion' %}" class="btn btn-outline">Se connecter</a>
     </div>
-  </div>
-</section>
+  </section>
+
+  <!-- Formulaire + coordonnées -->
+  <section class="ct-main">
+    <div class="wrap">
+      <div class="ct-card">
+
+        <div class="ct-form">
+          <p class="ct-eyebrow">{% trans "Écrivez-nous" %}</p>
+          <h2>{% trans "Envoyez-nous un message" %}</h2>
+          <p class="ct-lead">{% trans "Remplissez le formulaire ci-dessous et nous vous répondrons dans les plus brefs délais." %}</p>
+
+          <form method="post" novalidate>
+            {% csrf_token %}
+            <div class="ct-row">
+              <div class="field">
+                <label for="{{ form.nom.id_for_label }}">{% trans "Nom" %}<span>*</span></label>
+                {{ form.nom }}
+                {{ form.nom.errors }}
+              </div>
+              <div class="field">
+                <label for="{{ form.restaurant.id_for_label }}">{% trans "Nom du restaurant" %}</label>
+                {{ form.restaurant }}
+                {{ form.restaurant.errors }}
+              </div>
+            </div>
+            <div class="field">
+              <label for="{{ form.email.id_for_label }}">{% trans "E-mail" %}*</label>
+              {{ form.email }}
+              {{ form.email.errors }}
+            </div>
+            <div class="field">
+              <label for="{{ form.message.id_for_label }}">{% trans "Message" %}*</label>
+              {{ form.message }}
+              {{ form.message.errors }}
+            </div>
+            <button type="submit" class="hp-btn hp-btn-pink">
+              {% trans "Envoyer le message" %}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <aside class="ct-info">
+          <p class="ct-eyebrow">{% trans "Nos coordonnées" %}</p>
+
+          <div class="ct-item">
+            <span class="ct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
+            <div>
+              <h3>{% trans "Adresse" %}</h3>
+              <p>Lomé, Togo</p>
+            </div>
+          </div>
+
+          <div class="ct-item">
+            <span class="ct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>
+            <div>
+              <h3>{% trans "E-mail" %}</h3>
+              <p><a href="mailto:contact@menuklik.tg">contact@menuklik.tg</a></p>
+            </div>
+          </div>
+
+          <div class="ct-item">
+            <span class="ct-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.900v3a2 2 0 01-2.200 2 19.800 19.800 0 01-8.600-3.100 19.500 19.500 0 01-6-6A19.800 19.800 0 012.100 4.200 2 2 0 014.100 2h3a2 2 0 012 1.700c.1 1 .4 1.900.7 2.800a2 2 0 01-.5 2.100L8.100 9.900a16 16 0 006 6l1.300-1.300a2 2 0 012.100-.4c.9.300 1.800.6 2.800.7a2 2 0 011.700 2z"/></svg></span>
+            <div>
+              <h3>{% trans "Téléphone" %}</h3>
+              <p>+228 92 58 38 65</p>
+            </div>
+          </div>
+
+          <div class="ct-client">
+            <span class="ct-client-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/></svg></span>
+            <div>
+              <h3>{% trans "Déjà client ?" %}</h3>
+              <p>{% trans "Rendez-vous directement sur votre espace administrateur." %}</p>
+              <a href="{% url 'front_admin:connexion' %}" class="hp-btn hp-btn-outline ct-btn-sm">{% trans "Se connecter" %}</a>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Emplacement -->
+  <section class="hp-cta">
+    <div class="wrap">
+      <span class="hp-cta-logo" aria-hidden="true">
+            <img src="{% static 'site_vitrine/img/logo.png' %}" alt="{% trans 'logo' %}">
+      
+      </span>
+      <h2>{% trans "Prêt à passer au digital ?" %}</h2>
+<p>{% trans "Soyez parmi les premiers établissements à passer au digital." %}</p>
+      <a href="{% url 'front_admin:inscription' %}" class="hp-btn hp-btn-white">{% trans "Commencer maintenant" %} <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+</div>
 {% endblock %}

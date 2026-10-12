@@ -15,7 +15,7 @@
       </span>
       <div>
         <h1>{% trans "Produits" %}</h1>
-        <p>{% trans "Gérez les produits de votre restaurant. Ajoutez, modifiez ou supprimez vos produits." %}</p>
+        <p>{% trans "Gérez les produits de votre établissement. Ajoutez, modifiez ou supprimez vos produits." %}</p>
       </div>
     </div>
     <div class="page-head-actions">
@@ -106,19 +106,21 @@
             <td class="col-desc" title="{{ produit.description }}">{{ produit.description }}</td>
             <td>{{ produit.ordre }}</td>
             <td><span class="dispo {% if produit.disponible %}dispo-oui{% else %}dispo-non{% endif %}"><i></i>{% if produit.disponible %}{% trans "Oui" %}{% else %}{% trans "Non" %}{% endif %}</span></td>
-            <td class="table-actions">
-              <a href="{% url 'front_admin:produit_detail' produit.pk %}" class="btn btn-sm btn-detail">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-                {% trans "Détails" %}
-              </a>
-              <button type="button" class="btn btn-sm btn-edit" onclick="document.getElementById('edit-produit-{{ produit.pk }}').showModal()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-                {% trans "Modifier" %}
-              </button>
-              <button type="button" class="btn btn-sm btn-remove" onclick="document.getElementById('del-produit-{{ produit.pk }}').showModal()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-                {% trans "Supprimer" %}
-              </button>
+            <td>
+              <div class="table-actions">
+                <a href="{% url 'front_admin:produit_detail' produit.pk %}" class="btn btn-sm btn-detail">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                  {% trans "Détails" %}
+                </a>
+                <button type="button" class="btn btn-sm btn-edit" onclick="document.getElementById('edit-produit-{{ produit.pk }}').showModal()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  {% trans "Modifier" %}
+                </button>
+                <button type="button" class="btn btn-sm btn-remove" onclick="document.getElementById('del-produit-{{ produit.pk }}').showModal()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                  {% trans "Supprimer" %}
+                </button>
+              </div>
             </td>
           </tr>
         {% empty %}

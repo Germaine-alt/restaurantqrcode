@@ -1,7 +1,8 @@
 {% extends "front_admin/base.html" %}
 {% load humanize %}
-{% block title %}Commande {{ commande.numero_commande }} — MenuKlik{% endblock %}
-{% block page_title %}Détail de la commande{% endblock %}
+{% load i18n %}
+{% block title %}{% blocktrans with numero=commande.numero_commande %}Commande {{ numero }} — MenuKlik{% endblocktrans %}{% endblock %}
+{% block page_title %}{% trans "Détail de la commande" %}{% endblock %}
 {% block nav_commandes %}active{% endblock %}
 
 {% block content %}
@@ -15,13 +16,14 @@
       <div class="dc-head">
         <a href="{% url 'front_admin:commandes' %}" class="dc-back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-          Retour aux commandes
+          {% trans "Retour aux commandes" %}
         </a>
-        <h1>Détail de la commande</h1>
+        <h1>{% trans "Détail de la commande" %}</h1>
         <div class="dc-ident">
           <div class="dc-ident-left">
             <strong class="dc-num">{{ commande.numero_commande }}</strong>
-            <span class="cmd-tag">Table {{ commande.table.numero }}</span>
+            <span class="cmd-tag">{% blocktrans with num=commande.table.numero %}Table {{ num }}{% endblocktrans %}</span>
+          
           </div>
           <span class="dc-status dc-status--{{ commande.statut }}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -37,8 +39,9 @@
 
       {% if commande.statut == "ANNULEE" %}
       <section class="dc-card dc-cancelled">
-        <strong>Commande annulée</strong>
-        <small>Cette commande a été annulée et n'est plus comptabilisée.</small>
+        <strong>{% trans "Commande annulée" %}</strong>
+        <small>{% trans "Cette commande a été annulée et n'est plus comptabilisée." %}</small>
+      
       </section>
       {% endif %}
       <!-- Frise des étapes -->
@@ -48,43 +51,43 @@
     {% if commande.mode_paiement == "MOBILE_MONEY" %}
       <li class="dc-step {% if commande.est_payee %}is-done{% else %}is-active is-payee{% endif %}">
         <span class="dc-step-dot">{% if commande.est_payee %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}1{% endif %}</span>
-        <strong>Payée</strong>
+        <strong>{% trans "Payée" %}</strong>
         <small>{% if commande.est_payee %}{{ commande.paiement.date_paiement|date:"H:i" }}{% else %}--:--{% endif %}</small>
       </li>
       <li class="dc-step {% if commande.statut == 'EN_ATTENTE' %}is-active is-attente{% else %}is-done{% endif %}">
         <span class="dc-step-dot">{% if commande.statut == "EN_ATTENTE" %}2{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% endif %}</span>
-        <strong>En attente</strong>
+        <strong>{% trans "En attente" %}</strong>
         <small>{{ commande.date_commande|date:"H:i" }}</small>
       </li>
       <li class="dc-step {% if commande.statut == 'EN_PREPARATION' %}is-active is-preparation{% elif commande.statut == 'SERVIE' %}is-done{% endif %}">
         <span class="dc-step-dot">{% if commande.statut == "SERVIE" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}3{% endif %}</span>
-        <strong>En préparation</strong>
+        <strong>{% trans "En préparation" %}</strong>
         <small>{% if commande.statut == "EN_ATTENTE" %}--:--{% else %}{{ commande.date_preparation|date:"H:i" }}{% endif %}</small>
       </li>
       <li class="dc-step {% if commande.statut == 'SERVIE' %}is-done{% endif %}">
         <span class="dc-step-dot">{% if commande.statut == "SERVIE" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}4{% endif %}</span>
-        <strong>Servie</strong>
+        <strong>{% trans "Servie" %}</strong>
         <small>{% if commande.statut == "SERVIE" %}{{ commande.date_service|date:"H:i" }}{% else %}--:--{% endif %}</small>
       </li>
     {% else %}
       <li class="dc-step {% if commande.statut == 'EN_ATTENTE' %}is-active is-attente{% else %}is-done{% endif %}">
         <span class="dc-step-dot">{% if commande.statut == "EN_ATTENTE" %}1{% else %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% endif %}</span>
-        <strong>En attente</strong>
+        <strong>{% trans "En attente" %}</strong>
         <small>{{ commande.date_commande|date:"H:i" }}</small>
       </li>
       <li class="dc-step {% if commande.statut == 'EN_PREPARATION' %}is-active is-preparation{% elif commande.statut == 'SERVIE' %}is-done{% endif %}">
         <span class="dc-step-dot">{% if commande.statut == "SERVIE" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}2{% endif %}</span>
-        <strong>En préparation</strong>
+        <strong>{% trans "En préparation" %}</strong>
         <small>{% if commande.statut == "EN_ATTENTE" %}--:--{% else %}{{ commande.date_preparation|date:"H:i" }}{% endif %}</small>
       </li>
       <li class="dc-step {% if commande.statut == 'SERVIE' %}is-done{% endif %}">
         <span class="dc-step-dot">{% if commande.statut == "SERVIE" %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}3{% endif %}</span>
-        <strong>Servie</strong>
+        <strong>{% trans "Servie" %}</strong>
         <small>{% if commande.statut == "SERVIE" %}{{ commande.date_service|date:"H:i" }}{% else %}--:--{% endif %}</small>
       </li>
       <li class="dc-step {% if commande.est_payee %}is-done{% endif %}">
         <span class="dc-step-dot">{% if commande.est_payee %}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{% else %}4{% endif %}</span>
-        <strong>Payée</strong>
+        <strong>{% trans "Payée" %}</strong>
         <small>{% if commande.est_payee %}{{ commande.paiement.date_paiement|date:"H:i" }}{% else %}--:--{% endif %}</small>
       </li>
     {% endif %}
@@ -101,11 +104,12 @@
       <section class="dc-card">
         <h2 class="dc-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
-          Produits commandés
+          {% trans "Produits commandés" %}
         </h2>
         <table class="dc-table">
           <thead>
-            <tr><th>Produit</th><th class="ta-c">Quantité</th><th>Prix unitaire</th><th>Total</th></tr>
+            <tr><th>{% trans "Produit" %}</th><th class="ta-c">{% trans "Quantité" %}</th><th>{% trans "Prix unitaire" %}</th><th>{% trans "Total" %}</th></tr>
+          
           </thead>
           <tbody>
             {% for ligne in commande.lignes.all %}
@@ -137,22 +141,23 @@
         <section class="dc-card">
           <h2 class="dc-title">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M18.09 10.37A6 6 0 1 1 10.34 18"/><path d="M7 6h1v4"/><path d="m16.71 13.88.7.71-2.82 2.82"/></svg>
-            Résumé financier
+            {% trans "Résumé financier" %}
           </h2>
-          <div class="dc-line"><span>Sous-total</span><span>{{ commande.montant_total|floatformat:0|intcomma }} FCFA</span></div>
-          <div class="dc-line dc-line--total"><span>Total</span><strong>{{ commande.montant_total|floatformat:0|intcomma }} FCFA</strong></div>
+          <div class="dc-line"><span>{% trans "Sous-total" %}</span><span>{{ commande.montant_total|floatformat:0|intcomma }} FCFA</span></div>
+          <div class="dc-line dc-line--total"><span>{% trans "Total" %}</span><strong>{{ commande.montant_total|floatformat:0|intcomma }} FCFA</strong></div>
 
           {% if commande.est_payee %}
             <div class="dc-pay dc-pay--ok">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-              <div class="dc-pay-text"><strong>Paiement reçu</strong><small>Le paiement a été enregistré.</small></div>
+              <div class="dc-pay-text"><strong>{% trans "Paiement reçu" %}</strong><small>{% trans "Le paiement a été enregistré." %}</small></div>
             </div>
           {% else %}
             <div class="dc-pay dc-pay--wait">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
               <div class="dc-pay-text">
-                <strong>Paiement en attente</strong>
-                <small>{% if commande.mode_paiement == "TABLE" %}Le client n'a pas encore payé.{% else %}En attente de la confirmation du paiement mobile.{% endif %}</small>
+                <strong>{% trans "Paiement en attente" %}</strong>
+                <small>{% if commande.mode_paiement == "TABLE" %}{% trans "Le client n'a pas encore payé." %}{% else %}{% trans "En attente de la confirmation du paiement mobile." %}{% endif %}</small>
+                            
               </div>
 
 
@@ -161,12 +166,10 @@
                   {% csrf_token %}
                   <button type="submit" class="dc-pay-btn">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-                    Marquer comme payée
+                    {% trans "Marquer comme payée" %}
                   </button>
                 </form>
-              {% endif %}
-
-              
+              {% endif %}             
             </div>
           {% endif %}
         </section>
@@ -174,7 +177,7 @@
         <section class="dc-card">
           <h2 class="dc-title">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            Historique de la commande
+            {% trans "Historique de la commande" %}
           </h2>
 
 <ul class="dc-timeline">
@@ -182,43 +185,50 @@
     <li class="{% if commande.est_payee %}is-done is-purple{% endif %}">
       <span class="dc-tl-dot"></span>
       <span class="dc-tl-time">{% if commande.est_payee %}{{ commande.paiement.date_paiement|date:"H:i" }}{% else %}--:--{% endif %}</span>
-      <div><strong>Payée</strong><small>{% if commande.est_payee %}Le paiement a été enregistré.{% else %}En attente...{% endif %}</small></div>
+      <div><strong>{% trans "Payée" %}</strong><small>{% if commande.est_payee %}{% trans "Le paiement a été enregistré." %}{% else %}{% trans "En attente..." %}{% endif %}</small></div>
+    
     </li>
     <li class="is-done is-orange">
       <span class="dc-tl-dot"></span>
       <span class="dc-tl-time">{{ commande.date_commande|date:"H:i" }}</span>
-      <div><strong>Commande reçue</strong><small>La commande a été enregistrée.</small></div>
+      <div><strong>{% trans "Commande reçue" %}</strong><small>La commande a été enregistrée.</small></div>
     </li>
     <li class="{% if commande.statut == 'EN_PREPARATION' or commande.statut == 'SERVIE' %}is-done is-blue{% endif %}">
       <span class="dc-tl-dot"></span>
       <span class="dc-tl-time">{% if commande.statut == "EN_ATTENTE" %}--:--{% else %}{{ commande.date_preparation|date:"H:i" }}{% endif %}</span>
-      <div><strong>En préparation</strong><small>{% if commande.statut == "EN_ATTENTE" %}En attente...{% else %}La cuisine a commencé la préparation.{% endif %}</small></div>
+      <div><strong>{% trans "En préparation" %}</strong><small>{% if commande.statut == "EN_ATTENTE" %}{% trans "En attente..." %}{% else %}{% trans "La cuisine a commencé la préparation." %}{% endif %}</small></div>
+    
     </li>
     <li class="{% if commande.statut == 'SERVIE' %}is-done is-green{% endif %}">
       <span class="dc-tl-dot"></span>
       <span class="dc-tl-time">{% if commande.statut == "SERVIE" %}{{ commande.date_service|date:"H:i" }}{% else %}--:--{% endif %}</span>
-      <div><strong>Servie</strong><small>{% if commande.statut == "SERVIE" %}La commande a été servie.{% else %}En attente...{% endif %}</small></div>
+      <div><strong>{% trans "Servie" %}</strong><small>{% if commande.statut == "SERVIE" %}{% trans "La commande a été servie." %}{% else %}{% trans "En attente..." %}{% endif %}</small></div>
+    
+    
     </li>
   {% else %}
     <li class="is-done is-orange">
       <span class="dc-tl-dot"></span>
       <span class="dc-tl-time">{{ commande.date_commande|date:"H:i" }}</span>
-      <div><strong>Commande reçue</strong><small>La commande a été enregistrée.</small></div>
+      <div><strong>{% trans "Commande reçue" %}</strong><small>{% trans "La commande a été enregistrée." %}</small></div>
+    
     </li>
     <li class="{% if commande.statut == 'EN_PREPARATION' or commande.statut == 'SERVIE' %}is-done is-blue{% endif %}">
       <span class="dc-tl-dot"></span>
       <span class="dc-tl-time">{% if commande.statut == "EN_ATTENTE" %}--:--{% else %}{{ commande.date_preparation|date:"H:i" }}{% endif %}</span>
-      <div><strong>En préparation</strong><small>{% if commande.statut == "EN_ATTENTE" %}En attente...{% else %}La cuisine a commencé la préparation.{% endif %}</small></div>
+      <div><strong>{% trans "En préparation" %}</strong><small>{% if commande.statut == "EN_ATTENTE" %}{% trans "En attente..." %}{% else %}{% trans "La cuisine a commencé la préparation." %}{% endif %}</small></div>
     </li>
     <li class="{% if commande.statut == 'SERVIE' %}is-done is-green{% endif %}">
       <span class="dc-tl-dot"></span>
       <span class="dc-tl-time">{% if commande.statut == "SERVIE" %}{{ commande.date_service|date:"H:i" }}{% else %}--:--{% endif %}</span>
-      <div><strong>Servie</strong><small>{% if commande.statut == "SERVIE" %}La commande a été servie.{% else %}En attente...{% endif %}</small></div>
+      <div><strong>{% trans "Servie" %}</strong><small>{% if commande.statut == "SERVIE" %}{% trans "La commande a été servie." %}{% else %}{% trans "En attente..." %}{% endif %}</small></div>
+    
     </li>
     <li class="{% if commande.est_payee %}is-done is-purple{% endif %}">
       <span class="dc-tl-dot"></span>
       <span class="dc-tl-time">{% if commande.est_payee %}{{ commande.paiement.date_paiement|date:"H:i" }}{% else %}--:--{% endif %}</span>
-      <div><strong>Payée</strong><small>{% if commande.est_payee %}Le paiement a été enregistré.{% else %}En attente...{% endif %}</small></div>
+      <div><strong>{% trans "Payée" %}</strong><small>{% if commande.est_payee %}{% trans "Le paiement a été enregistré." %}{% else %}{% trans "En attente..." %}{% endif %}</small></div>
+    
     </li>
   {% endif %}
 </ul>
@@ -238,23 +248,23 @@
       <div class="dc-toolbar">
         <button type="button" class="dc-tool" onclick="window.print()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
-          Imprimer
+          {% trans "Imprimer" %}
         </button>
 
         <details class="dc-menu">
           <summary class="dc-tool">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-            Plus d'actions
+            {% trans "Plus d'actions" %}
             <svg class="dc-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
           </summary>
           <div class="dc-menu-list">
             <button type="button" class="dc-menu-item" onclick="window.open('{% url 'front_admin:ticket_admin' commande.pk %}', '_blank')">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></svg>
-              Voir le ticket
+              {% trans "Voir le ticket" %}
             </button>
             <button type="button" class="dc-menu-item" data-open="comment-dialog">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/></svg>
-              Commentaire
+              {% trans "Commentaire" %}
             </button>
           </div>
         </details>
@@ -262,7 +272,7 @@
         {% if commande.statut != "SERVIE" and commande.statut != "ANNULEE" and not commande.est_payee %}
         <button type="button" class="dc-tool dc-tool--danger" data-open="cancel-dialog">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
-          Annuler la commande
+          {% trans "Annuler la commande" %}
         </button>
         {% endif %}
       </div>
@@ -271,36 +281,38 @@
       <section class="dc-card">
         <h2 class="dc-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
-          Informations de la commande
+          {% trans "Informations de la commande" %}
         </h2>
         <div class="dc-info-row">
           <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>N° commande</span>
           <span class="dc-info-value">
             {{ commande.numero_commande }}
-            <button type="button" class="dc-copy" data-copy="{{ commande.numero_commande }}" aria-label="Copier le numéro">
+            <button type="button" class="dc-copy" data-copy="{{ commande.numero_commande }}" aria-label="{% trans 'Copier le numéro' %}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
             </button>
           </span>
         </div>
         <div class="dc-info-row">
-          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Date et heure</span>
+          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>{% trans "Date et heure" %}</span>
           <span class="dc-info-value">{{ commande.date_commande|date:"d/m/Y à H:i" }}</span>
         </div>
         <div class="dc-info-row">
-          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Table</span>
-          <span class="dc-info-value"><span class="cmd-tag">Table {{ commande.table.numero }}</span></span>
+          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>{% trans "Table" %}</span>
+          <span class="dc-info-value"><span class="cmd-tag">{% blocktrans with num=commande.table.numero %}Table {{ num }}{% endblocktrans %}</span></span>
+        
         </div>
         <div class="dc-info-row">
-          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/></svg>Statut</span>
+          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1"/></svg>{% trans "Statut" %}</span>
           <span class="dc-info-value"><span class="dc-pill dc-pill--{{ commande.statut }}">{{ commande.get_statut_display }}</span></span>
         </div>
         <div class="dc-info-row">
-          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>Mode de paiement</span>
+          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>{% trans "Mode de paiement" %}</span>
           <span class="dc-info-value">{{ commande.get_mode_paiement_display }}</span>
         </div>
         <div class="dc-info-row">
-          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>État du paiement</span>
-          <span class="dc-info-value"><span class="dc-pill {% if commande.est_payee %}dc-pill--ok{% else %}dc-pill--ko{% endif %}">{% if commande.est_payee %}Payée{% else %}Non payée{% endif %}</span></span>
+          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>{% trans "État du paiement" %}</span>
+          <span class="dc-info-value"><span class="dc-pill {% if commande.est_payee %}dc-pill--ok{% else %}dc-pill--ko{% endif %}">{% if commande.est_payee %}{% trans "Payée" %}{% else %}{% trans "Non payée" %}{% endif %}</span></span>
+        
         </div>
       </section>
 
@@ -308,35 +320,41 @@
       <section class="dc-card">
         <h2 class="dc-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          Client
+          {% trans "Client" %}
         </h2>
         <div class="dc-client">
 
           <span class="cmd-avatar cmd-avatar--lg">{% if commande.email_client %}{{ commande.email_client|slice:":1"|upper }}{% else %}<svg viewBox="0 0 36 36" fill="currentColor"><circle cx="18" cy="14" r="6"/><path d="M6 36c0-6.6 5.4-11 12-11s12 4.4 12 11z"/></svg>{% endif %}</span>
           <div>
-            <strong>Client</strong>
-            <small>{{ commande.telephone_client|default:commande.email_client|default:"Non renseigné" }}</small>
+            <strong>{% trans "Client" %}</strong>
+            <small>
+              {% if commande.telephone_client %}{{ commande.telephone_client }}
+              {% elif commande.email_client %}{{ commande.email_client }}
+              {% else %}{% trans "Non renseigné" %}{% endif %}
+            </small>
+          
           </div>
 
 
         </div>
         <div class="dc-info-row">
           <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>Table</span>
-          <span class="dc-info-value"><span class="cmd-tag">Table {{ commande.table.numero }}</span></span>
+          <span class="dc-info-value"><span class="cmd-tag">{% blocktrans with num=commande.table.numero %}Table {{ num }}{% endblocktrans %}</span></span>
         </div>
         <div class="dc-info-row">
-          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Heure de passage</span>
+          <span class="dc-info-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>{% trans "Heure de passage" %}</span>
           <span class="dc-info-value">{{ commande.date_commande|date:"H:i" }}</span>
         </div>
         <div class="dc-info-row">
         <span class="dc-info-label">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>          Email
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>{% trans "Email" %}
         </span>
-        <span class="dc-info-value">{{ commande.email_client|default:"Non renseigné" }}</span>
+        <span class="dc-info-value">{{ commande.email_client|default:_("Non renseigné") }}</span>
+      
       </div>
         <p class="dc-note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-          Le client n'a pas de compte sur la plateforme.
+          {% trans "Le client n'a pas de compte sur la plateforme." %}
         </p>
       </section>
 
@@ -344,7 +362,7 @@
       <section class="dc-card dc-actions-card">
         <h2 class="dc-title">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg>
-          Actions rapides
+          {% trans "Actions rapides" %}
         </h2>
         <div class="dc-actions">
           {% if commande.statut == "EN_ATTENTE" %}
@@ -352,7 +370,7 @@
               {% csrf_token %}
               <button type="submit" class="dc-action dc-action--blue">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></svg>
-                Passer en préparation
+                {% trans "Passer en préparation" %}
               </button>
             </form>
           {% elif commande.statut == "EN_PREPARATION" %}
@@ -360,7 +378,7 @@
               {% csrf_token %}
               <button type="submit" class="dc-action dc-action--green">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                Marquer comme servie
+                {% trans "Marquer comme servie" %}
               </button>
             </form>
           {% endif %}
@@ -370,7 +388,7 @@
               {% csrf_token %}
               <button type="submit" class="dc-action dc-action--purple">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
-                Marquer comme payée
+                {% trans "Marquer comme payée" %}
               </button>
             </form>
           {% endif %}
@@ -378,10 +396,10 @@
           {% if commande.telephone_client %}
             <a class="dc-action dc-action--outline" href="tel:{{ commande.telephone_client }}">
           {% else %}
-            <span class="dc-action dc-action--outline is-disabled" title="Numéro non renseigné">
+            <span class="dc-action dc-action--outline is-disabled" title="{% trans 'Numéro non renseigné' %}">
           {% endif %}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            Contacter le client
+            {% trans "Contacter le client" %}
           {% if commande.telephone_client %}</a>{% else %}</span>{% endif %}
         </div>
       </section>
@@ -400,19 +418,20 @@
   <dialog id="comment-dialog" class="dc-dialog">
     <form id="comment-form">
       <div class="dc-dialog-head">
-        <h3>Commentaire sur la commande</h3>
-        <button type="button" class="dc-dialog-close" data-close-dialog aria-label="Fermer">
+        <h3>{% trans "Commentaire sur la commande" %}</h3>
+        <button type="button" class="dc-dialog-close" data-close-dialog aria-label="{% trans 'Fermer' %}">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
         </button>
       </div>
       <div class="dc-dialog-body">
-        <p>Ajoutez une note pour {{ commande.numero_commande }} (allergie, demande particulière, remarque de service...).</p>
-        <textarea id="comment-text" placeholder="Votre commentaire..."></textarea>
-        <p class="dc-dialog-hint">Pour le moment, le commentaire est conservé uniquement sur cet appareil.</p>
+        <p>{% blocktrans with numero=commande.numero_commande %}Ajoutez une note pour {{ numero }} (allergie, demande particulière, remarque de service...).{% endblocktrans %}</p>
+        <textarea id="comment-text" placeholder="{% trans 'Votre commentaire...' %}"></textarea>
+        <p class="dc-dialog-hint">{% trans "Pour le moment, le commentaire est conservé uniquement sur cet appareil." %}</p>
+      
       </div>
       <div class="dc-dialog-foot">
-        <button type="button" class="dc-btn-ghost" data-close-dialog>Annuler</button>
-        <button type="submit" class="dc-btn-primary">Enregistrer</button>
+        <button type="button" class="dc-btn-ghost" data-close-dialog>{% trans "Annuler" %}</button>
+        <button type="submit" class="dc-btn-primary">{% trans "Enregistrer" %}</button>
       </div>
     </form>
   </dialog>
@@ -423,15 +442,15 @@
       <span class="dc-alert-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
       </span>
-      <h3>Annuler la commande ?</h3>
-      <p>La commande <strong>{{ commande.numero_commande }}</strong> sera marquée comme annulée. Cette action est définitive.</p>
+      <h3>{% trans "Annuler la commande ?" %}</h3>
+      <p>{% blocktrans with numero=commande.numero_commande %}La commande <strong>{{ numero }}</strong> sera marquée comme annulée. Cette action est définitive.{% endblocktrans %}</p>
     </div>
 
     <form method="post" action="{% url 'front_admin:commande_annuler' commande.pk %}">
   {% csrf_token %}
   <div class="dc-dialog-foot dc-dialog-foot--center">
-    <button type="button" class="dc-btn-ghost" data-close-dialog>Garder la commande</button>
-    <button type="submit" class="dc-btn-danger">Oui, annuler</button>
+    <button type="button" class="dc-btn-ghost" data-close-dialog>{% trans "Garder la commande" %}</button>
+    <button type="submit" class="dc-btn-danger">{% trans "Oui, annuler" %}</button>
   </div>
 </form>
   
@@ -460,7 +479,7 @@
     document.querySelectorAll("[data-copy]").forEach((bouton) => {
       bouton.addEventListener("click", () => {
         if (navigator.clipboard) {
-          navigator.clipboard.writeText(bouton.dataset.copy).then(() => afficherToast("Numéro copié"));
+          navigator.clipboard.writeText(bouton.dataset.copy).then(() => afficherToast("{% trans 'Numéro copié' %}"));
         }
       });
     });
@@ -498,7 +517,7 @@
       e.preventDefault();
       try { localStorage.setItem(cle, champ.value.trim()); } catch (err) {}
       $("#comment-dialog").close();
-      afficherToast("Commentaire enregistré sur cet appareil");
+      afficherToast("{% trans 'Commentaire enregistré sur cet appareil' %}");
     });
 
   })();

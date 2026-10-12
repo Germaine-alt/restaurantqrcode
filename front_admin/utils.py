@@ -112,8 +112,6 @@ def notifications_commandes(request):
 
     return {"nombre_en_attente": nombre_en_attente}
 
-
-
 def abonnement_restaurant(request):
     """
     Rend `abonnement` disponible dans tous les templates
@@ -139,10 +137,6 @@ def abonnement_restaurant(request):
         "abonnement": abonnement,
         "abonnement_actif": bool(abonnement and abonnement.actif and not abonnement.est_expire()),
     }
-
-
-
-
 
 
 def _get_association(request):

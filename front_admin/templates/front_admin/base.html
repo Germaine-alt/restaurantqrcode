@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{% block title %}{% trans "Tableau de bord" %} — MenuKlik{% endblock %}</title>
+<link rel="icon" type="image/png" href="{% static 'site_vitrine/img/logo.png' %}">
+<link rel="apple-touch-icon" href="{% static 'site_vitrine/img/logo.png' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
@@ -38,7 +40,7 @@
     <span class="logo-mark" aria-hidden="true">M</span>
 
   </div>
-  <div class="restaurant-name nav-label">{{ restaurant.nom|default:_("Votre restaurant") }}</div>
+  <div class="restaurant-name nav-label">{{ restaurant.nom|default:_("Votre établissement") }}</div>
 
   <nav>
     <a href="{% url 'front_admin:tableau_de_bord' %}" class="{% block nav_dashboard %}{% endblock %}" title="{% trans 'Tableau de bord' %}">
@@ -106,12 +108,12 @@
       <span class="nav-label">{% trans "Statistiques" %}</span>
     </a>
 
-    <a href="{% url 'front_admin:restaurant' %}" class="{% block nav_restaurant %}{% endblock %}" title="{% trans 'Paramètres du restaurant' %}">
+    <a href="{% url 'front_admin:restaurant' %}" class="{% block nav_restaurant %}{% endblock %}" title="{% trans 'Paramètres de établissement ' %}">
       <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"/>
         <path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1-1.6 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>
       </svg>
-      <span class="nav-label">{% trans "Paramètres du restaurant" %}</span>
+      <span class="nav-label">{% trans "Paramètres de l'établissement" %}</span>
     </a>
 
 

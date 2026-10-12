@@ -1,35 +1,327 @@
-{% extends "site_vitrine/base.html" %}
-{% block title %}Nouveau mot de passe — MenuKlik{% endblock %}
+{% extends "front_admin/auth_base.html" %}
+
+{% load i18n static %}
 
 {% block content %}
-<section class="hero" style="padding-bottom: 40px;">
-  <div class="wrap" style="max-width: 640px;">
-    <span class="eyebrow-badge">Espace administrateur</span>
-    <h1>Choisissez un nouveau mot de passe.</h1>
-  </div>
-</section>
+<style>
+  .reset-page {
+    --a-line: #EEE3D8;
+    --a-pink: #FF5A1F;
+    --a-pink-deep: #C93F0F;
+    --a-pink-pale: #FFE4D2;
+    --a-navy: #1B2559;
+    --a-muted: #5F6B93;
 
-<section style="padding-top: 0;">
-  <div class="wrap" style="max-width: 420px;">
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    font-family: var(--font-body, "Inter", Arial, sans-serif);
+    color: var(--a-navy);
+    background: radial-gradient(ellipse at top, #FFE4D2 0%, #FFF7F1 45%, #FFFFFF 100%);
+  }
+
+  .reset-card {
+    width: 100%;
+    max-width: 520px;
+    padding: 48px 44px 36px;
+    text-align: center;
+    background: #FFFFFF;
+    border: 1px solid var(--a-line);
+    border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(201, 63, 15, 0.12);
+  }
+
+  /* Logo */
+  .reset-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    text-decoration: none;
+    font-family: var(--font-display, "Space Grotesk", Arial, sans-serif);
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--a-navy);
+  }
+  .reset-logo:hover { text-decoration: none; }
+  .reset-logo span { color: var(--a-pink); }
+
+  .reset-logo-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid var(--a-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .reset-logo-mark img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Icône */
+  .reset-ico {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: var(--a-pink-pale);
+    color: var(--a-pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 10px rgba(255, 90, 31, 0.08);
+  }
+  .reset-ico svg { width: 38px; height: 38px; }
+
+  /* Textes */
+  .reset-badge {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: var(--a-pink-pale);
+    color: var(--a-pink-deep);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .reset-card h1 {
+    margin: 0 0 28px;
+    font-family: var(--font-display, "Space Grotesk", Arial, sans-serif);
+    font-size: 2rem;
+    line-height: 1.2;
+    color: var(--a-navy);
+  }
+
+  .reset-card > p.reset-text {
+    margin: -12px auto 28px;
+    max-width: 42ch;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--a-muted);
+  }
+
+  /* Formulaire */
+  .reset-form { text-align: left; }
+  .reset-field { margin-bottom: 22px; }
+
+  .reset-field > label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--a-navy);
+  }
+
+  .reset-input { position: relative; }
+
+  .reset-input > svg.reset-input-ico {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+    color: var(--a-muted);
+    pointer-events: none;
+  }
+
+  .reset-input input {
+    width: 100%;
+    height: 56px;
+    padding: 0 48px 0 50px;
+    border: 1px solid var(--a-line);
+    border-radius: 14px;
+    background: #FFF7F1;
+    font: 0.95rem var(--font-body, "Inter", Arial, sans-serif);
+    color: var(--a-navy);
+  }
+  .reset-input input:focus {
+    outline: 2px solid var(--a-pink-pale);
+    border-color: var(--a-pink);
+    background: #FFFFFF;
+  }
+  .reset-input input:-webkit-autofill,
+  .reset-input input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 1000px #FFF7F1 inset;
+    -webkit-text-fill-color: var(--a-navy);
+  }
+
+  .reset-eye {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    background: none;
+    border: 0;
+    padding: 4px;
+    color: var(--a-muted);
+    cursor: pointer;
+  }
+  .reset-eye svg { width: 20px; height: 20px; }
+  .reset-eye .ico-off { display: none; }
+  .reset-eye.is-visible .ico-on { display: none; }
+  .reset-eye.is-visible .ico-off { display: inline; }
+
+  .reset-field .errorlist {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    font-size: 0.82rem;
+    color: #B91C1C;
+  }
+
+  /* Boutons */
+  .reset-submit,
+  .reset-btn {
+    width: 100%;
+    height: 56px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--a-pink);
+    color: #FFFFFF;
+    font: 600 1rem var(--font-body, "Inter", Arial, sans-serif);
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(255, 90, 31, 0.25);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .reset-submit:hover,
+  .reset-btn:hover {
+    background: var(--a-pink-deep);
+    color: #FFFFFF;
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+  .reset-submit svg,
+  .reset-btn svg { width: 18px; height: 18px; }
+
+  /* Lien invalide */
+  .reset-error {
+    margin: 0 0 28px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: #FEE2E2;
+    color: #B91C1C;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .reset-ico.is-error {
+    background: #FEE2E2;
+    color: #B91C1C;
+    box-shadow: 0 0 0 10px rgba(185, 28, 28, 0.06);
+  }
+
+  .reset-back { margin: 26px 0 0; font-size: 0.9rem; }
+  .reset-back a { color: var(--a-pink); font-weight: 600; text-decoration: none; }
+  .reset-back a:hover { text-decoration: underline; }
+
+  @media (max-width: 560px) {
+    .reset-card { padding: 36px 24px 28px; border-radius: 22px; }
+    .reset-card h1 { font-size: 1.6rem; }
+  }
+</style>
+
+<div class="reset-page">
+  <div class="reset-card">
+
+    <a href="{% url 'site_vitrine:accueil' %}" class="reset-logo">
+      <span class="reset-logo-mark">
+        <img src="{% static 'site_vitrine/img/logo.png' %}" alt="{% trans 'Logo MenuKlik' %}">
+      </span>
+      <div>Menu<span>Klik</span></div>
+    </a>
+
     {% if validlink %}
-      <form method="post" novalidate>
+
+      <div class="reset-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </div>
+
+      <span class="reset-badge">{% trans "Espace administrateur" %}</span>
+      <h1>{% trans "Choisissez un nouveau mot de passe." %}</h1>
+
+      <form method="post" novalidate class="reset-form">
         {% csrf_token %}
-        <div class="field">
-          <label for="{{ form.new_password1.id_for_label }}">Nouveau mot de passe</label>
-          {{ form.new_password1 }}
+
+        <div class="reset-field">
+          <label for="{{ form.new_password1.id_for_label }}">{% trans "Nouveau mot de passe" %}</label>
+          <div class="reset-input">
+            <svg class="reset-input-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            {{ form.new_password1 }}
+            <button type="button" class="reset-eye" aria-label="{% trans 'Afficher ou masquer le mot de passe' %}" data-target="{{ form.new_password1.id_for_label }}">
+              <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6 0-10-7-10-7a18 18 0 0 1 4.2-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg>
+            </button>
+          </div>
           {{ form.new_password1.errors }}
         </div>
-        <div class="field">
-          <label for="{{ form.new_password2.id_for_label }}">Confirmer le mot de passe</label>
-          {{ form.new_password2 }}
+
+        <div class="reset-field">
+          <label for="{{ form.new_password2.id_for_label }}">{% trans "Confirmer le mot de passe" %}</label>
+          <div class="reset-input">
+            <svg class="reset-input-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            {{ form.new_password2 }}
+            <button type="button" class="reset-eye" aria-label="{% trans 'Afficher ou masquer le mot de passe' %}" data-target="{{ form.new_password2.id_for_label }}">
+              <svg class="ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10.9 10.9 0 0 1 12 19c-6 0-10-7-10-7a18 18 0 0 1 4.2-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg>
+            </button>
+          </div>
           {{ form.new_password2.errors }}
         </div>
-        <button type="submit" class="btn btn-primary">Enregistrer</button>
+
+        <button type="submit" class="reset-submit">
+          {% trans "Enregistrer" %}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
       </form>
+
     {% else %}
-      <p class="message message-error">Ce lien est invalide ou a expiré.</p>
-      <p style="margin-top: 20px;"><a href="{% url 'front_admin:mot_de_passe_oublie' %}">Demander un nouveau lien</a></p>
+
+      <div class="reset-ico is-error">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>
+      </div>
+
+      <h1>{% trans "Lien invalide" %}</h1>
+      <p class="reset-error">{% trans "Ce lien est invalide ou a expiré." %}</p>
+
+      <a href="{% url 'front_admin:mot_de_passe_oublie' %}" class="reset-btn">
+        {% trans "Demander un nouveau lien" %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+
     {% endif %}
+
+    <p class="reset-back">
+      <a href="{% url 'front_admin:connexion' %}">← {% trans "Retour à la connexion" %}</a>
+    </p>
+
   </div>
-</section>
+</div>
+
+<script>
+  document.querySelectorAll(".reset-eye").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.dataset.target);
+      var show = input.type === "password";
+      input.type = show ? "text" : "password";
+      btn.classList.toggle("is-visible", show);
+    });
+  });
+</script>
 {% endblock %}

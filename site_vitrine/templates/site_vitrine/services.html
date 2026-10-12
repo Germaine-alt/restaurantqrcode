@@ -1,79 +1,249 @@
 {% extends "site_vitrine/base.html" %}
-{% block title %}Services MenuKlik{% endblock %}
+{% load static i18n %}
+{% block title %}{% trans "Services — MenuKlik" %}{% endblock %}
 {% block nav_services %}active{% endblock %}
 
 {% block content %}
-<section class="hero" style="padding-bottom: 40px;">
-  <div class="wrap" style="max-width: 760px;">
-    <span class="eyebrow-badge">Fonctionnalités</span>
-    <h1>Tout ce qu'il faut entre le QR code et l'assiette servie.</h1>
-    <p>Deux expériences pensées séparément : celle du client à table, et celle de votre équipe en cuisine et en salle.</p>
+<div class="sv">
+
+  <!-- Hero -->
+<section class="sv-hero">
+  <div class="wrap sv-hero-grid">
+    <div>
+      <p class="sv-eyebrow">{% trans "Nos services" %}</p>
+      <h1>{% trans "Des solutions digitales pour les restaurants, cafés, glaciers et fast-foods" %}
+        <span class="sv-accent">{% trans "plus performants" %}</span>
+      </h1>
+      <p>{% trans "MenuKlik vous accompagne avec des services simples et efficaces pour digitaliser votre établissement et améliorer l'expérience de vos clients." %}</p>
+    </div>
+    <div class="sv-visual sv-visual-hero">
+  <img class="sv-hero-img"
+       src="{% static 'site_vitrine/img/client_satisfait.jpeg' %}"
+       alt="{% trans 'Le menu MenuKlik sur smartphone, devant une ardoise « Menu digital = Clients satisfaits »' %}">
+  
+</div>
   </div>
 </section>
 
-<section>
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Côté client</h2>
-      <p>Aucune inscription, aucun téléchargement : le parcours commence et finit dans le navigateur.</p>
-    </div>
-    <div class="feature-grid">
-      <div class="feature">
-        <h3>Menu par catégories</h3>
-        <p>Plats, boissons, desserts chaque produit avec photo, description, prix et disponibilité en temps réel.</p>
+  <!-- Ce que nous offrons -->
+  <section class="sv-offer">
+    <div class="wrap">
+      <div class="sv-offer-head">
+        <div>
+          <p class="sv-eyebrow">{% trans "Ce que nous offrons" %}</p>
+          <h2>{% trans "Des services pensés pour votre réussite" %}</h2>
+        </div>
+        <p>{% trans "De la création de votre menu digital à la gestion de vos commandes, nous vous proposons des outils simples et performants, adaptés à vos besoins." %}</p>
       </div>
-      <div class="feature">
-        <h3>Panier simple</h3>
-        <p>Ajout, modification des quantités, suppression : la commande se construit en quelques gestes, puis se rattache automatiquement à la table scannée.</p>
-      </div>
-      <div class="feature">
-        <h3>Paiement au choix</h3>
-        <p>Mobile money (T-Money, Flooz) ou paiement classique à table, selon ce que préfère le client.</p>
-      </div>
-      <div class="feature">
-        <h3>Suivi de commande</h3>
-        <p>En attente, en préparation, servie : le client sait où en est son plat sans avoir à demander.</p>
-      </div>
-    </div>
-  </div>
-</section>
 
-<section class="alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>Côté restaurant</h2>
-      <p>Un tableau de bord pour gérer le menu, les tables et les commandes, sans avoir besoin d'un technicien.</p>
-    </div>
-    <div class="feature-grid">
-      <div class="feature">
-        <h3>Tableau de bord en temps réel</h3>
-        <p>Commandes groupées par statut, notification visuelle à chaque nouvelle commande, changement de statut en un clic.</p>
-      </div>
-      <div class="feature">
-        <h3>Gestion du menu</h3>
-        <p>Catégories et produits en CRUD complet : prix, images, disponibilité, promotions modifiables à tout moment.</p>
-      </div>
-      <div class="feature">
-        <h3>Tables et QR codes</h3>
-        <p>Définissez le nombre de tables, MenuKlik génère un QR code par table et les rassemble en un seul PDF imprimable.</p>
-      </div>
-      <div class="feature">
-        <h3>Statistiques</h3>
-        <p>Nombre de commandes par jour, semaine ou mois, produits les plus vendus, chiffre d'affaires, statut de l'abonnement.</p>
-      </div>
-    </div>
-  </div>
-</section>
 
-<section>
-  <div class="wrap">
-    <div class="cta-banner">
+      <ul class="sv-targets">
+  <li>{% trans "Restaurants" %}</li>
+  <li>{% trans "Cafés" %}</li>
+  <li>{% trans "Glaciers" %}</li>
+  <li>{% trans "Fast-foods" %}</li>
+  <li>{% trans "Et bien plus" %}</li>
+</ul>
+
+      <div class="sv-cards">
+        <article class="sv-card">
+          <span class="sv-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10.500 5h3"/></svg>
+          </span>
+          <h3>{% trans "Menu digital" %}</h3>
+          <p>{% trans "Un menu accessible par QR code sur smartphone ou tablette, simple à consulter et toujours à jour." %}</p>
+        </article>
+
+        <article class="sv-card">
+          <span class="sv-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
+          </span>
+          <h3>{% trans "Prise de commande en ligne" %}</h3>
+          <p>{% trans "Vos clients commandent directement depuis leur téléphone. Vous recevez les commandes en temps réel." %}</p>
+        </article>
+
+        <article class="sv-card">
+          <span class="sv-icon">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="13" width="4.500" height="8" rx="1.200"/><rect x="9.800" y="8" width="4.500" height="13" rx="1.200"/><rect x="16.500" y="3" width="4.500" height="18" rx="1.200"/></svg>
+          </span>
+          <h3>{% trans "Gestion simplifiée" %}</h3>
+          <p>{% trans "Suivez vos commandes et vos ventes depuis un seul espace, accessible partout." %}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+
+
+    <!-- Cas d'usage -->
+  <section class="sv-uses">
+    <div class="wrap">
+      <div class="sv-center">
+        <p class="sv-eyebrow">{% trans "Cas d'usage" %}</p>
+        <h2>{% trans "Adapté à votre type d'établissement" %}</h2>
+        <p>{% trans "Des exemples de situations où MenuKlik fait gagner du temps au quotidien." %}</p>
+      </div>
+      <div class="sv-uses-grid">
+        <article class="sv-use">
+          <span class="sv-use-tag">{% trans "Restaurants" %}</span>
+          <h3>{% trans "Un service plus fluide en salle" %}</h3>
+          <p>{% trans "Chaque table a son QR code. Le client consulte les catégories (plats, boissons, desserts) et commande à son rythme, pendant que l'équipe se concentre sur le service." %}</p>
+        </article>
+        <article class="sv-use">
+          <span class="sv-use-tag">{% trans "Cafés" %}</span>
+          <h3>{% trans "Une carte qui suit votre journée" %}</h3>
+          <p>{% trans "Lancez une promotion du matin, changez un prix ou masquez un produit épuisé en un clic, sans réimprimer la carte." %}</p>
+        </article>
+        <article class="sv-use">
+          <span class="sv-use-tag">{% trans "Glaciers" %}</span>
+          <h3>{% trans "Des parfums toujours à jour" %}</h3>
+          <p>{% trans "Affichez vos parfums avec leurs photos et retirez ceux qui sont en rupture dès qu'ils sont terminés." %}</p>
+        </article>
+        <article class="sv-use">
+          <span class="sv-use-tag">{% trans "Fast-foods" %}</span>
+          <h3>{% trans "Gérer le rush sans erreur" %}</h3>
+          <p>{% trans "Les commandes arrivent en temps réel, classées par statut. Moins de saisie orale, donc moins d'erreurs aux heures de pointe." %}</p>
+        </article>
+      </div>
+      <p class="sv-uses-note">{% trans "Exemples de situations types, pas des témoignages." %}</p>
+    </div>
+  </section>
+
+  <!-- Fonctionnalités en détail -->
+  <section class="sv-feats">
+    <div class="wrap">
+      <div class="sv-center">
+        <p class="sv-eyebrow">{% trans "Fonctionnalités" %}</p>
+        <h2>{% trans "Tout ce qu'il faut pour gérer vos commandes" %}</h2>
+      </div>
+      <div class="sv-cards">
+        <article class="sv-card">
+          <span class="sv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M20 20h.01M17 20v-3"/></svg></span>
+          <h3>{% trans "Un QR code par table" %}</h3>
+          <p>{% trans "Générés automatiquement et téléchargeables en un seul PDF imprimable, un QR numéroté par table." %}</p>
+        </article>
+        <article class="sv-card">
+          <span class="sv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.700 21a2 2 0 01-3.400 0"/></svg></span>
+          <h3>{% trans "Commandes en temps réel" %}</h3>
+          <p>{% trans "Une notification visuelle à chaque nouvelle commande, avec le suivi : en attente, en préparation, servie, payée." %}</p>
+        </article>
+        <article class="sv-card">
+          <span class="sv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></span>
+          <h3>{% trans "Paiement mobile" %}</h3>
+          <p>{% trans "T-Money et Flooz depuis le téléphone du client, ou règlement à table selon votre choix." %}</p>
+        </article>
+        <article class="sv-card">
+          <span class="sv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.800 2.800 0 00-4-4L4 16z"/></svg></span>
+          <h3>{% trans "Menu que vous gérez" %}</h3>
+          <p>{% trans "Catégories, produits, photos, prix, promotions et disponibilité, modifiables à tout moment." %}</p>
+        </article>
+        <article class="sv-card">
+          <span class="sv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
+          <h3>{% trans "Statistiques" %}</h3>
+          <p>{% trans "Commandes par jour, semaine et mois, produits les plus vendus et chiffre d'affaires." %}</p>
+        </article>
+        <article class="sv-card">
+          <span class="sv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1-5h16l1 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg></span>
+          <h3>{% trans "Aux couleurs de votre établissement" %}</h3>
+          <p>{% trans "Le menu affiche votre nom, votre logo, votre adresse et votre téléphone." %}</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- Service vedette -->
+  <section class="sv-feature">
+    <div class="wrap sv-feature-grid">
+      <div class="sv-visual sv-phone-shot">
+  <img src="{% static 'site_vitrine/img/tel_vide.png' %}" alt="{% trans 'Une main tenant un téléphone avec MenuKlik' %}">
+  <div class="sv-phone-screen">
+    <img src="{% static 'site_vitrine/img/telephone2.png' %}" alt="{% trans 'Le menu MenuKlik sur mobile' %}">
+  </div>
+</div>
       <div>
-        <h2>Une question sur une fonctionnalité précise ?</h2>
-        <p>On vous répond directement, sans détour commercial.</p>
+        <p class="sv-eyebrow">{% trans "Service vedette" %}</p>
+        <h2>{% trans "Une solution complète et facile à utiliser" %}</h2>
+        <p>{% trans "Gérez votre établissement où que vous soyez, avec une interface simple et intuitive. MenuKlik vous aide à gagner du temps, à fidéliser vos clients et à augmenter vos ventes." %}</p>
+        <a href="{% url 'site_vitrine:tarifs' %}" class="hp-btn hp-btn-pink">
+          {% trans "Découvrir nos tarifs" %}
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
+        </a>
       </div>
-      <a href="{% url 'site_vitrine:contact' %}" class="btn btn-primary">Nous écrire</a>
     </div>
-  </div>
-</section>
+  </section>
+
+
+
+    <!-- Sécurité et paiements -->
+  <section class="sv-secure">
+    <div class="wrap sv-secure-grid">
+      <div>
+        <p class="sv-eyebrow">{% trans "Sécurité et paiements" %}</p>
+        <h2>{% trans "Vos paiements et vos données, en toute clarté" %}</h2>
+        <p>{% trans "Les paiements en ligne passent par FedaPay, un agrégateur de mobile money. L'argent des commandes revient à votre établissement, pas à MenuKlik." %}</p>
+        <a href="{% url 'site_vitrine:faq' %}" class="hp-btn hp-btn-outline">{% trans "Lire la FAQ" %} <span aria-hidden="true">→</span></a>
+      </div>
+      <ul class="hp-checks sv-secure-list">
+        <li>{% trans "Une commande n'est marquée payée qu'après confirmation du paiement" %}</li>
+        <li>{% trans "Chaque établissement n'accède qu'à ses propres données" %}</li>
+        <li>{% trans "Échanges chiffrés en HTTPS" %}</li>
+        <li>{% trans "Mots de passe protégés" %}</li>
+      </ul>
+    </div>
+  </section>
+
+
+  <!-- Processus -->
+  <section class="sv-process">
+    <div class="wrap">
+      <p class="sv-eyebrow">{% trans "Notre processus" %}</p>
+      <h2>{% trans "En 3 étapes, c'est simple" %}</h2>
+
+      <div class="sv-steps">
+        <div class="sv-step">
+          <span class="sv-step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9a2.800 2.800 0 00-4-4L4 16z"/><path d="M13.500 6.500l4 4"/></svg>
+          </span>
+          <div>
+            <h3>{% trans "1. Inscription" %}</h3>
+            <p>{% trans "Créez votre compte en quelques minutes. Nous vérifions votre établissement, puis nous l'activons." %}</p>
+          </div>
+        </div>
+        <div class="sv-step">
+          <span class="sv-step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+          </span>
+          <div>
+            <h3>{% trans "2. Configuration" %}</h3>
+            <p>{% trans "Personnalisez votre menu, vos tables et vos QR codes, et reliez votre compte FedaPay pour recevoir vos paiements." %}</p>
+          </div>
+        </div>
+        <div class="sv-step">
+          <span class="sv-step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-3 1-5 3-7l4-4c2-2 5-3 8-3 0 3-1 6-3 8l-4 4c-2 2-4 3-7 3z"/><circle cx="15" cy="9" r="1.500"/><path d="M5 19l-1 1M8 16l-3 .5M8 16l-.5 3"/></svg>
+          </span>
+          <div>
+            <h3>{% trans "3. Mise en ligne" %}</h3>
+<p>{% trans "Placez les QR codes sur vos tables et recevez vos commandes en temps réel." %}</p>          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+    <section class="hp-cta">
+    <div class="wrap">
+      <span class="hp-cta-logo" aria-hidden="true">
+        <img src="{% static 'site_vitrine/img/logo.png' %}" alt="{% trans 'logo' %}">
+      </span>
+      <h2>{% trans "Prêt à passer au digital ?" %}</h2>
+      <p>{% trans "Essayez MenuKlik gratuitement pendant 1 mois." %}</p>
+      <a href="{% url 'front_admin:inscription' %}" class="hp-btn hp-btn-white">{% trans "Commencer maintenant" %} <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+</div>
 {% endblock %}

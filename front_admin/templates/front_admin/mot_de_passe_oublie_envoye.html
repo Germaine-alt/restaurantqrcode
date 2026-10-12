@@ -1,13 +1,197 @@
-{% extends "site_vitrine/base.html" %}
-{% block title %}E-mail envoyé — MenuKlik{% endblock %}
+{% extends "front_admin/auth_base.html" %}
+
+{% load i18n static %}
 
 {% block content %}
-<section class="hero" style="padding-bottom: 40px;">
-  <div class="wrap" style="max-width: 640px;">
-    <span class="eyebrow-badge">Espace administrateur</span>
-    <h1>Vérifiez votre boîte mail.</h1>
-    <p>Si un compte correspond à cette adresse, un e-mail contenant le lien de réinitialisation vient de partir (valable 1 heure). Pensez à regarder dans vos courriers indésirables.</p>
-    <p style="margin-top: 20px;"><a href="{% url 'front_admin:connexion' %}" class="btn btn-primary">Retour à la connexion</a></p>
+<style>
+  .mail-page {
+    --a-line: #EEE3D8;
+    --a-pink: #FF5A1F;
+    --a-pink-deep: #C93F0F;
+    --a-pink-pale: #FFE4D2;
+    --a-navy: #1B2559;
+    --a-muted: #5F6B93;
+
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+    font-family: var(--font-body, "Inter", Arial, sans-serif);
+    color: var(--a-navy);
+    background: radial-gradient(ellipse at top, #FFE4D2 0%, #FFF7F1 45%, #FFFFFF 100%);
+  }
+
+  .mail-card {
+    width: 100%;
+    max-width: 540px;
+    padding: 48px 44px 40px;
+    text-align: center;
+    background: #FFFFFF;
+    border: 1px solid var(--a-line);
+    border-radius: 28px;
+    box-shadow: 0 24px 60px rgba(201, 63, 15, 0.12);
+  }
+
+  /* Logo */
+  .mail-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+    text-decoration: none;
+    font-family: var(--font-display, "Space Grotesk", Arial, sans-serif);
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: var(--a-navy);
+  }
+  .mail-logo:hover { text-decoration: none; }
+  .mail-logo span { color: var(--a-pink); }
+
+  .mail-logo-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 1px solid var(--a-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .mail-logo-mark img {
+    width: 70%;
+    height: 70%;
+    object-fit: contain;
+    display: block;
+  }
+
+  /* Icône enveloppe */
+  .mail-ico {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: var(--a-pink-pale);
+    color: var(--a-pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 10px rgba(255, 90, 31, 0.08);
+  }
+  .mail-ico svg { width: 38px; height: 38px; }
+
+  /* Textes */
+  .mail-badge {
+    display: inline-block;
+    margin-bottom: 14px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: var(--a-pink-pale);
+    color: var(--a-pink-deep);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .mail-card h1 {
+    margin: 0 0 12px;
+    font-family: var(--font-display, "Space Grotesk", Arial, sans-serif);
+    font-size: 2rem;
+    line-height: 1.2;
+    color: var(--a-navy);
+  }
+
+  .mail-card p {
+    margin: 0 auto 24px;
+    max-width: 44ch;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--a-muted);
+  }
+
+  /* Encadré d'info */
+  .mail-hint {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 28px;
+    padding: 12px 16px;
+    text-align: left;
+    background: #FFF7F1;
+    border: 1px solid var(--a-line);
+    border-radius: 14px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--a-muted);
+  }
+  .mail-hint svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--a-pink);
+  }
+
+  /* Bouton */
+  .mail-btn {
+    width: 100%;
+    height: 54px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 999px;
+    background: var(--a-pink);
+    color: #FFFFFF;
+    font: 600 1rem var(--font-body, "Inter", Arial, sans-serif);
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(255, 90, 31, 0.25);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .mail-btn:hover {
+    background: var(--a-pink-deep);
+    color: #FFFFFF;
+    text-decoration: none;
+    transform: translateY(-1px);
+  }
+  .mail-btn svg { width: 18px; height: 18px; }
+
+  @media (max-width: 560px) {
+    .mail-card { padding: 36px 24px 32px; border-radius: 22px; }
+    .mail-card h1 { font-size: 1.6rem; }
+  }
+</style>
+
+<div class="mail-page">
+  <div class="mail-card">
+
+    <a href="{% url 'site_vitrine:accueil' %}" class="mail-logo">
+      <span class="mail-logo-mark">
+        <img src="{% static 'site_vitrine/img/logo.png' %}" alt="{% trans 'Logo MenuKlik' %}">
+      </span>
+      <div>Menu<span>Klik</span></div>
+    </a>
+
+    <div class="mail-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+    </div>
+
+    <span class="mail-badge">{% trans "Espace administrateur" %}</span>
+    <h1>{% trans "Vérifiez votre boîte mail." %}</h1>
+
+    <p>{% blocktrans %}Si un compte correspond à cette adresse, un e-mail contenant le lien de réinitialisation vient de partir.{% endblocktrans %}</p>
+
+    <div class="mail-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      <span>{% trans "Le lien est valable 1 heure. Pensez à regarder dans vos courriers indésirables." %}</span>
+    </div>
+
+    <a href="{% url 'front_admin:connexion' %}" class="mail-btn">
+      {% trans "Retour à la connexion" %}
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+
   </div>
-</section>
+</div>
 {% endblock %}

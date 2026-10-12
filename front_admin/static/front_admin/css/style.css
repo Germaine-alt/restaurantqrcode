@@ -1532,6 +1532,10 @@ table.data-table {
 
 /* Boutons d'action */
 .produits-page .table-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
   white-space: nowrap;
 }
 
@@ -4317,8 +4321,9 @@ body:has(.produit-fiche) {
 /* Indicateur « Catégorie » en orange */
 .produit-fiche .fiche-kpi-value.is-orange {
   color: var(--p-orange);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
 }
-
 /* Carte « Période de promotion » : icône marine */
 .produit-fiche .fiche-promo-titre svg {
   color: var(--p-navy);
@@ -10589,10 +10594,14 @@ html[data-theme="dark"] .sidebar-sub-card p { color: var(--p-muted); }
 .lang-switch button:hover { color: var(--p-navy); }
 .lang-switch button.is-active { background: var(--p-primary); color: #fff; }
 
-
-
 .field-hint {
   font-size: 0.8rem;
   color: var(--color-ink-soft);
   margin: 4px 0 0;
 }
+
+
+
+
+
+
