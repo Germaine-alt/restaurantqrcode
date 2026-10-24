@@ -66,6 +66,9 @@
   const API_BASE = "/api/";
   const token = Panier.token();
 
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g,
+  (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
   function afficherPanier() {
     const lignes = Panier.lire();
     const conteneur = document.getElementById("panier-liste");
@@ -91,10 +94,10 @@
     conteneur.innerHTML = lignes.map((ligne) => `
       <div class="panier-carte">
         ${ligne.image
-          ? `<img class="panier-carte-image" src="${ligne.image}" alt="${ligne.nom}">`
+          ? `<img class="panier-carte-image" src="${esc(ligne.image)}" alt="${esc(ligne.nom)}">`
           : `<div class="panier-carte-image"></div>`}
         <div class="panier-carte-corps">
-          <h3>${ligne.nom}</h3>
+          <h3>${esc(ligne.nom)}</h3>
           <span class="panier-carte-prix">
             ${ligne.prix_original && ligne.prix_original > ligne.prix
               ? `<span class="produit-prix-original">${formaterPrix(ligne.prix_original)}</span> ${formaterPrix(ligne.prix)}`
@@ -106,7 +109,7 @@
             <button type="button" data-action="plus" data-id="${ligne.produit_id}" aria-label="Augmenter la quantité">+</button>
           </div>
         </div>
-        <button type="button" class="panier-carte-suppr" data-suppr-id="${ligne.produit_id}" aria-label="Retirer ${ligne.nom}">
+        <button type="button" class="panier-carte-suppr" data-suppr-id="${ligne.produit_id}" aria-label="Retirer ${esc(ligne.nom)}">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
         </button>
       </div>

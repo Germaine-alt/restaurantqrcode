@@ -178,7 +178,8 @@ class CommandeDetailAPIView(APIView):
         return Response(CommandeSerializer(commande).data)
 
 class CommandesAdminListAPIView(APIView):
-    """GET /admin/commandes/ - tableau de bord temps réel, isolé par restaurant de l'admin connecté."""
+    """GET /admin/commandes/ - tableau de bord temps réel, isolé p
+    ar restaurant de l'admin connecté."""
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
