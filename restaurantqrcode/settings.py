@@ -108,7 +108,14 @@ ALLOWED_HOSTS = [h for h in os.getenv("DJANGO_ALLOWED_HOSTS", "").split(",") if 
 
 # Database
 # https://docs.djangoproject.com/en/5.0/ref/settings/#databases
-
+if os.getenv("DB_ENGINE") == "sqlite":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+else:
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
