@@ -90,7 +90,7 @@
           </div>
           <div class="pf-banner-loc">
             <svg class="ico"><use href="#i-pin"/></svg>
-            <span>{% trans "Adresse non renseignée" as no_addr %}{{ restaurant.ville|default:restaurant.adresse|default:no_addr }}</span>
+            <span>{% trans "Adresse non renseignée" as no_addr %}{{ restaurant.adresse|default:no_addr }}</span>
             <button type="button" class="pf-loc-edit" data-edit="adresse" aria-label="{% trans "Modifier l'adresse" %}"><svg class="ico"><use href="#i-pencil"/></svg></button>
           </div>
         </div>

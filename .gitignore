@@ -1,8 +1,22 @@
-# Ignorer le dossier des dépendances Node
+# Secrets / configuration locale
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Fichiers générés
+staticfiles/
+media/
+*.log
+db.sqlite3
+
+# Divers
 node_modules/
-
-# Ignorer les fichiers de configuration locale contenant des secrets
-env
-
-# Ignorer les fichiers système Mac
 .DS_Store
+.idea/
+.vscode/

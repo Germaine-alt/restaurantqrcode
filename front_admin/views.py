@@ -9,7 +9,7 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm
 from django.contrib.auth.views import LoginView
-from django.db.models import F, Q, Sum, Count
+from django.db.models import F, Q, Sum, Count, Exists, OuterRef
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -50,11 +50,9 @@ from backend.fedapay_client import FedaPayError
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, PatternFill
 from openpyxl.utils import get_column_letter
-
 from backend.abonnements import PRIX_ABONNEMENT, activer_abonnement_depuis_paiement
 from backend.models import DUREE_ESSAI_JOURS
 from django.http import JsonResponse
-
 from django.contrib.auth.views import PasswordResetView, PasswordResetDoneView
 from django.contrib.auth.views import PasswordResetConfirmView, PasswordResetCompleteView
 from django.utils.translation import gettext as _
@@ -933,6 +931,29 @@ class RestaurantPhotoDeleteView(RestaurantActifRequiredMixin, View):
         return redirect("front_admin:restaurant")
 
 
+class RestaurantPhotoDefinirPrincipaleView(RestaurantActifRequiredMixin, View):
+    """
+    Place la photo choisie en première position de la galerie : c'est elle
+    qui sert d'image principale dans l'aperçu du menu (bandeau).
+    """
+
+    def post(self, request, pk):
+        photo = get_object_or_404(RestaurantPhoto, pk=pk, restaurant=self.restaurant)
+
+        autres = list(
+            self.restaurant.galerie.exclude(pk=photo.pk).order_by("ordre", "id")
+        )
+        with transaction.atomic():
+            for i, p in enumerate([photo] + autres):
+                if p.ordre != i:
+                    p.ordre = i
+                    p.save(update_fields=["ordre"])
+
+        messages.success(request, _("Image principale mise à jour."))
+        return redirect("front_admin:restaurant")
+
+
+
 
 class TablesQrPdfView(RestaurantActifRequiredMixin, View):
     """Téléchargement du PDF imprimable regroupant tous les QR codes de table."""
@@ -944,19 +965,53 @@ class TablesQrPdfView(RestaurantActifRequiredMixin, View):
         response["Content-Disposition"] = f'attachment; filename="qr-codes-{self.restaurant.slug}.pdf"'
         return response
         
+
+
 class TableQrCodeView(RestaurantActifRequiredMixin, TemplateView):
     """Vue d'ensemble des tables du restaurant et de leurs QR codes."""
     template_name = "front_admin/table_qr_code.html"
 
     paginate_by = 25
+    DELAI_REPAS = timedelta(hours=1)  # délai après le service avant que la table soit libre
+
+    def _tables_avec_statut(self):
+        """
+        Tables du restaurant annotées avec `occupee` (True/False), calculé
+        à partir des commandes.
+        """
+        S = Commande.Statut
+        maintenant = timezone.now()
+
+        commandes_actives = (
+            Commande.objects.visibles_restaurant()   # à table, ou en ligne déjà payée
+            .filter(table=OuterRef("pk"))
+            .exclude(statut=S.ANNULEE)
+            .filter(
+                # en cours de traitement
+                Q(statut__in=[S.EN_ATTENTE, S.EN_PREPARATION])
+                # servie depuis moins du délai
+                | Q(statut=S.SERVIE, date_service__gte=maintenant - self.DELAI_REPAS)
+                # servie à table mais pas encore encaissée
+                | (
+                    Q(statut=S.SERVIE, mode_paiement=Commande.ModePaiement.TABLE)
+                    & ~Q(paiement__statut=Paiement.Statut.REUSSI)
+                )
+            )
+        )
+
+        return (
+            self.restaurant.tables.exclude(numero=0)
+            .annotate(occupee=Exists(commandes_actives))
+            .order_by("numero")
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        tables_qs = self.restaurant.tables.exclude(numero=0).order_by("numero")
+        tables_qs = self._tables_avec_statut()
 
         # Les statistiques restent calculées sur TOUTES les tables
         total_tables = tables_qs.count()
-        tables_libres = tables_qs.filter(statut=RestaurantTable.Statut.LIBRE).count()
+        tables_libres = tables_qs.filter(occupee=False).count()
         qr_generes = tables_qs.exclude(qr_code="").count()
         qr_manquants = total_tables - qr_generes
 
@@ -967,6 +1022,8 @@ class TableQrCodeView(RestaurantActifRequiredMixin, TemplateView):
         tables = list(page_obj.object_list)
         for table in tables:
             table.lien_menu = self.request.build_absolute_uri(table.get_url_publique())
+            table.statut_effectif = "OCCUPEE" if table.occupee else "LIBRE"
+            table.statut_label = RestaurantTable.Statut(table.statut_effectif).label
 
         context["tables"] = tables
         context["page_obj"] = page_obj
@@ -993,6 +1050,8 @@ class TableQrCodeView(RestaurantActifRequiredMixin, TemplateView):
         return self.render_to_response(
             self.get_context_data(table_count_form=form, show_tables_modal=True)
         )
+
+
 
 # ---------------------------------------------------------------------------
 # Statistiques
@@ -1583,13 +1642,6 @@ class ProfilView(RestaurantActifRequiredMixin, TemplateView):
 # Abonnement
 # ---------------------------------------------------------------------------
 
-# Grille tarifaire des 2 offres (section "Nos offres" du template) : accès
-# complet aux fonctionnalités dans les deux cas, seule la périodicité change.
-
-
-
-
-
 
 class AbonnementView(RestaurantActifRequiredMixin, TemplateView):
     template_name = "front_admin/abonnement.html"
@@ -1795,6 +1847,7 @@ class HistoriquePaiementView(RestaurantActifRequiredMixin, ListView):
         return context
 
 
+  
 
 class PaiementEnLigneView(RestaurantActifRequiredMixin, TemplateView):
     """
@@ -1833,6 +1886,7 @@ class CommandeTicketView(RestaurantActifRequiredMixin, View):
         return render(request, "tickets/ticket.html", {
             "commande": commande,
             "lignes": commande.lignes.all(),
+            "retour_url": reverse("front_admin:commande_detail", args=[commande.pk]),
         })
 
 

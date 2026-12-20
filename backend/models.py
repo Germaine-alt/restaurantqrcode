@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.db.models import Count, DecimalField, ExpressionWrapper, F, Sum, Q
 from django.utils.translation import gettext_lazy as _
 
-DUREE_ESSAI_JOURS = 10
+DUREE_ESSAI_JOURS = 30
 # ---------------------------------------------------------------------------
 # Rôles et utilisateurs
 # ---------------------------------------------------------------------------
@@ -167,6 +167,18 @@ class Restaurant(models.Model):
 
         return f"{formater(self.heure_ouverture)} - {formater(self.heure_fermeture)}"
 
+    def save(self, *args, **kwargs):
+        if self.pk:
+            avant = (Restaurant.objects.filter(pk=self.pk)
+                    .values("ville", "latitude", "longitude").first())
+            if (avant and avant["ville"] != self.ville
+                    and (avant["latitude"], avant["longitude"]) == (self.latitude, self.longitude)):
+                # ville changée sans repositionner le point : l'ancien GPS n'a plus de sens
+                self.latitude = self.longitude = None
+                if kwargs.get("update_fields") is not None:
+                    kwargs["update_fields"] = list(kwargs["update_fields"]) + ["latitude", "longitude"]
+        super().save(*args, **kwargs)    
+
 
 class RestaurantPhoto(models.Model):
     """
@@ -225,9 +237,7 @@ class RestaurantTable(models.Model):
     # token imprévisible pour l'URL publique du QR code (au lieu de l'ID auto-incrémenté)
     token = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     qr_code = models.ImageField(upload_to="qrcodes/", blank=True, null=True)
-    # préparé pour l'évolution future "table occupée / libre", non exploité pour l'instant
-    statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.LIBRE)
-
+    
     class Meta:
         unique_together = ("restaurant", "numero")
         ordering = ["numero"]

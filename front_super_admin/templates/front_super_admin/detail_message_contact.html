@@ -1,0 +1,20 @@
+{% extends "front_super_admin/base.html" %}
+{% block title %}Message de {{ message.nom }} — Super admin{% endblock %}
+{% block page_title %}Message du site vitrine{% endblock %}
+{% block nav_messages %}active{% endblock %}
+
+{% block content %}
+<div style="max-width:720px;background:#fff;border:1px solid #EEE3D8;border-radius:16px;padding:24px;">
+  <p><a href="{% url 'front_super_admin:liste_messages_contact' %}">&larr; Retour aux messages</a></p>
+  <h2 style="margin:8px 0 4px;">{{ message.nom }}</h2>
+  <p style="color:#5F6B93;margin:0 0 16px;">
+    {% if message.restaurant %}{{ message.restaurant }} · {% endif %}
+    <a href="mailto:{{ message.email }}">{{ message.email }}</a> ·
+    {{ message.date_envoi|date:"d/m/Y H:i" }}
+  </p>
+  <div style="white-space:pre-wrap;line-height:1.6;">{{ message.message }}</div>
+  <p style="margin-top:24px;">
+    <a href="mailto:{{ message.email }}" style="color:#C93F0F;font-weight:bold;">Répondre par e-mail</a>
+  </p>
+</div>
+{% endblock %}

@@ -137,15 +137,37 @@
     <a href="{% url 'front_admin:abonnement' %}" class="sidebar-sub-card {% block nav_abonnement %}{% endblock %}" title="{% trans 'Abonnement Premium' %}">
   <div class="sidebar-sub-card-top">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l2-9 5 4 2-6 2 6 5-4 2 9H3z"/></svg>
-    <span class="nav-label">{% trans "Abonnement Premium" %}</span>
-    {% if abonnement_actif %}
-      <span class="sidebar-sub-badge nav-label">{% trans "Actif" %}</span>
-    {% else %}
-      <span class="sidebar-sub-badge is-inactive nav-label">{% trans "Inactif" %}</span>
-    {% endif %}
+   
+    <span class="nav-label">
+  {% if abonnement_actif and abonnement.est_essai %}
+    {% trans "Essai gratuit" %}
+  {% else %}
+    {% trans "Abonnement Premium" %}
+  {% endif %}
+</span>
+{% if abonnement_actif %}
+  <span class="sidebar-sub-badge nav-label">{% trans "Actif" %}</span>
+{% else %}
+  <span class="sidebar-sub-badge is-inactive nav-label">{% trans "Inactif" %}</span>
+{% endif %}
+ 
+ 
+ 
   </div>
   <p class="nav-label">
-    {% if abonnement_actif %}{% blocktrans with date=abonnement.date_expiration|date:"SHORT_DATE_FORMAT" %}Expire le {{ date }}{% endblocktrans %}{% else %}{% trans "Aucun abonnement actif" %}{% endif %}
+    
+    
+    {% if abonnement_actif %}
+  {% if abonnement.est_essai %}
+    {% blocktrans with date=abonnement.date_expiration|date:"SHORT_DATE_FORMAT" %}Fin de l'essai le {{ date }}{% endblocktrans %}
+  {% else %}
+    {% blocktrans with date=abonnement.date_expiration|date:"SHORT_DATE_FORMAT" %}Expire le {{ date }}{% endblocktrans %}
+  {% endif %}
+{% else %}
+  {% trans "Aucun abonnement actif" %}
+{% endif %}
+  
+  
   </p>
 </a>
 

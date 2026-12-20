@@ -1,0 +1,20 @@
+{% extends "front_admin/auth_base.html" %}
+{% block title %}Compte en attente d'activation — MenuKlik{% endblock %}
+
+{% block content %}
+<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
+            font-family:Arial,sans-serif;color:#1B2559;background:#FFF8F3;">
+  <div style="max-width:460px;text-align:center;background:#fff;border:1px solid #EEE3D8;
+              border-radius:16px;padding:32px 24px;">
+    <h1 style="font-size:1.4rem;margin:0 0 12px;">Compte en attente d'activation</h1>
+    <p style="color:#5F6B93;line-height:1.5;">
+      {% if association %}Le restaurant <strong>{{ association.restaurant.nom }}</strong>{% else %}Votre restaurant{% endif %}
+      n'est pas encore activé. Notre équipe va valider votre compte très bientôt.
+      Vous pourrez ensuite accéder à votre tableau de bord.
+    </p>
+    <p style="margin-top:20px;">
+      <a href="{% url 'front_admin:deconnexion' %}" style="color:#C93F0F;font-weight:bold;">Se déconnecter</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

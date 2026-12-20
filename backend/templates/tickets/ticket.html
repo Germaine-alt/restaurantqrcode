@@ -4,19 +4,16 @@
 <head>
     <meta charset="utf-8">
     <title>Ticket {{ commande.numero_commande }}</title>
+    {% if commande.restaurant.logo %}
+    <link rel="icon" href="{{ commande.restaurant.logo.url }}">
+    <link rel="apple-touch-icon" href="{{ commande.restaurant.logo.url }}">
+    {% endif %}
     <style>
         :root {
             --ink: #201B17;
             --muted: #6E6259;
             --line: #E7DED4;
-
-            --accent: {
-                    {
-                    commande.restaurant.couleur_principale|default: "#FF5A1F"
-                }
-            }
-
-            ;
+            --accent: {{ commande.restaurant.couleur_principale|default:"#FF5A1F" }};
         }
 
         * {
@@ -30,6 +27,15 @@
             font-family: "Helvetica Neue", Arial, sans-serif;
             color: var(--ink);
         }
+
+        .ticket.pdf-mode {
+    width: 302px;          /* 80 mm */
+    max-width: none;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    padding: 16px 14px;
+}
 
         .ticket {
             max-width: 380px;
@@ -61,6 +67,7 @@
         }
 
         .btn-print {
+            text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -221,6 +228,7 @@
                 max-width: 100%;
             }
         }
+
     </style>
 </head>
 
@@ -228,7 +236,10 @@
 
     <div class="ticket-actions">
         <button class="btn-print" onclick="telechargerTicket()">Télécharger (PDF)</button>
-        <button class="btn-print btn-outline" onclick="window.print()">Imprimer</button>
+        {% if retour_url %}
+    <a class="btn-print btn-outline" href="{{ retour_url }}">Retourner</a>
+    {% endif %}
+    
     </div>
 
     <div class="ticket">
@@ -305,18 +316,36 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script>
-        function telechargerTicket() {
-            const element = document.querySelector(".ticket");
-            const options = {
-                margin: 0,
-                filename: "ticket-{{ commande.numero_commande }}.pdf",
-                image: { type: "jpeg", quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true },
-                jsPDF: { unit: "mm", format: [80, 200], orientation: "portrait" },
-            };
-            html2pdf().set(options).from(element).save();
-        }
-    </script>
+    function telechargerTicket() {
+    const original = document.querySelector(".ticket");
+
+    // Copie invisible qui sert uniquement à générer le PDF
+    const clone = original.cloneNode(true);
+    clone.classList.add("pdf-mode");
+
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = "position:fixed; top:0; left:-10000px; width:302px;";
+    wrapper.appendChild(clone);
+    document.body.appendChild(wrapper);
+
+    const largeurMm = 80;
+    const hauteurMm = Math.ceil(clone.scrollHeight * 25.4 / 96) + 2;
+
+    const options = {
+        margin: 0,
+        filename: "ticket-{{ commande.numero_commande }}.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollX: 0, scrollY: 0 },
+        jsPDF: { unit: "mm", format: [largeurMm, hauteurMm], orientation: "portrait" },
+    };
+
+    html2pdf()
+        .set(options)
+        .from(clone)
+        .save()
+        .finally(() => wrapper.remove());
+}
+</script>
 
 </body>
 

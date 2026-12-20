@@ -473,6 +473,22 @@ body.page-panier { padding-bottom: 24px; }
 .mode-paiement-carte input { display: none; }
 .mode-paiement-carte:has(input:checked) { border-color: #BFD3FF; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.06); }
 
+/* Option indisponible (ex. Mobile Money non configuré par le restaurant) */
+.mode-paiement-carte:has(input:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: #F5F6F8;
+  border-style: dashed;
+}
+.mode-paiement-carte:has(input:disabled) .mode-paiement-badges {
+  filter: grayscale(1);
+}
+.mode-paiement-indispo {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #B45309;
+}
 /* Pastille : grise, puis orange avec un ✓ blanc quand elle est choisie */
 .mode-paiement-check {
   width: 26px; height: 26px;

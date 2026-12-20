@@ -32,27 +32,35 @@
 
 <div class="panier-footer" id="panier-footer" hidden>
   <h3 class="mode-paiement-titre">Mode de paiement</h3>
+  
+  
   <div class="mode-paiement">
-    <label class="mode-paiement-carte">
-      <input type="radio" name="mode_paiement" value="MOBILE_MONEY" checked>
-      <span class="mode-paiement-check"></span>
-      <span class="mode-paiement-corps">
-        <strong>Mobile Money</strong>
-        <span class="mode-paiement-badges">
-          <span class="badge-operateur badge-tmoney">TMoney</span>
-          <span class="badge-operateur badge-flooz">Flooz</span>
-        </span>
+  <label class="mode-paiement-carte {% if not paiement_en_ligne %}is-disabled{% endif %}">
+    <input type="radio" name="mode_paiement" value="MOBILE_MONEY"
+           {% if paiement_en_ligne %}checked{% else %}disabled{% endif %}>
+    <span class="mode-paiement-check"></span>
+    <span class="mode-paiement-corps">
+      <strong>Mobile Money</strong>
+      <span class="mode-paiement-badges">
+        <span class="badge-operateur badge-tmoney">TMoney</span>
+        <span class="badge-operateur badge-flooz">Flooz</span>
       </span>
-    </label>
-    <label class="mode-paiement-carte">
-      <input type="radio" name="mode_paiement" value="TABLE">
-      <span class="mode-paiement-check"></span>
-      <span class="mode-paiement-icone">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-      </span>
-      <span class="mode-paiement-corps"><strong>Paiement à table</strong></span>
-    </label>
-  </div>
+      {% if not paiement_en_ligne %}
+        <small class="mode-paiement-indispo">Indisponible pour le moment</small>
+      {% endif %}
+    </span>
+  </label>
+
+  <label class="mode-paiement-carte">
+    <input type="radio" name="mode_paiement" value="TABLE"
+           {% if not paiement_en_ligne %}checked{% endif %}>
+    <span class="mode-paiement-check"></span>
+    <span class="mode-paiement-icone">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+    </span>
+    <span class="mode-paiement-corps"><strong>Paiement à table</strong></span>
+  </label>
+</div>
 
   <button type="button" class="btn-ajouter-panier" id="btn-valider-commande" style="margin-bottom:0;">
     Valider la commande

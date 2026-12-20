@@ -85,7 +85,7 @@
             <button type="button" class="tqr-card {% if forloop.first %}is-selected{% endif %}"
                     data-table-target="table-detail-{{ table.pk }}"
                     data-numero="{{ table.numero }}"
-                    data-statut="{{ table.statut }}">
+                    data-statut="{{ table.statut_effectif }}">
               <span class="tqr-card-number">{{ table.numero }}</span>
               <span class="tqr-card-qr">
                 {% if table.qr_code %}
@@ -97,9 +97,10 @@
                 {% endif %}
               </span>
               <strong class="tqr-card-name">Table {{ table.numero }}</strong>
-              <span class="pill {% if table.statut == 'LIBRE' %}pill-green{% else %}pill-orange{% endif %}">
-                {{ table.get_statut_display }}
-              </span>
+              <span class="pill {% if table.statut_effectif == 'LIBRE' %}pill-green{% else %}pill-orange{% endif %}">
+  {{ table.statut_label }}
+</span>
+
               <span class="btn btn-outline btn-sm tqr-card-btn">{% trans "Voir le QR code" %}</span>
             </button>
           {% endfor %}
@@ -165,9 +166,9 @@
                 {% endif %}
               </div>
 
-              <span class="pill {% if table.statut == 'LIBRE' %}pill-green{% else %}pill-orange{% endif %} tqr-detail-badge">
-                {{ table.get_statut_display }}
-              </span>
+              <span class="pill {% if table.statut_effectif == 'LIBRE' %}pill-green{% else %}pill-orange{% endif %} tqr-detail-badge">
+  {{ table.statut_label }}
+</span>
               <p class="tqr-detail-hint">{% trans "Scannez ce QR code pour accéder au menu" %}</p>
 
               <div class="tqr-detail-info">
@@ -176,7 +177,8 @@
                   {% trans "Détails de la table" %}
                 </div>
                 <div class="tqr-detail-row"><span>{% trans "Numéro de table" %}</span><strong>{{ table.numero }}</strong></div>
-                <div class="tqr-detail-row"><span>{% trans "Statut" %}</span><strong>{{ table.get_statut_display }}</strong></div>
+            
+                <div class="tqr-detail-row"><span>{% trans "Statut" %}</span><strong>{{ table.statut_label }}</strong></div>
               </div>
 
               <div class="tqr-detail-actions">

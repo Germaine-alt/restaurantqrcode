@@ -133,3 +133,10 @@ function getCookie(nom) {
 }
 
 document.addEventListener("DOMContentLoaded", () => Panier.mettreAJourBadge());
+
+
+
+document.addEventListener("DOMContentLoaded", () => Panier.mettreAJourBadge());
+
+// Mise à jour aussi quand la page est restaurée via le bouton retour
+window.addEventListener("pageshow", () => Panier.mettreAJourBadge());

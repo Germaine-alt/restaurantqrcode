@@ -1,7 +1,7 @@
 from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path,include
+from django.urls import include, path, re_path
+from django.views.static import serve
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -11,9 +11,11 @@ urlpatterns = [
     path('front_admin/', include("front_admin.urls")),
     path('super_admin/', include("front_super_admin.urls")),
     path("i18n/", include("django.conf.urls.i18n")),  # fournit la vue set_language
-
 ]
 
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Fichiers média (images produits, logos, QR codes) : servis par Django
+# en dev ET en production, sauf si SERVE_MEDIA=false (Nginx / stockage externe).
+if settings.SERVE_MEDIA:
+    urlpatterns += [
+        re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
+    ]

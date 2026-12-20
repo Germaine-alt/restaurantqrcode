@@ -58,6 +58,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     "django.middleware.locale.LocaleMiddleware",
     'django.middleware.common.CommonMiddleware',
@@ -116,6 +117,8 @@ DATABASES = {
         'PASSWORD': os.environ["DB_PASSWORD"],
         'HOST': os.getenv("DB_HOST", "localhost"),
         'PORT': os.getenv("DB_PORT", "3306"),
+        'CONN_MAX_AGE': 60,
+        'OPTIONS': {'charset': 'utf8mb4'},
     }
 }
 
@@ -153,8 +156,12 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.0/howto/static-files/
 
-STATIC_URL = 'static/'
-STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
@@ -206,14 +213,47 @@ PASSWORD_RESET_TIMEOUT = 60 * 60  # validité du lien : 1 heure (défaut Django 
 
 
 
-SITE_BASE_URL = os.getenv("SITE_BASE_URL", "https://bolster-trustable-unsheathe.ngrok-free.dev")
-CSRF_TRUSTED_ORIGINS = ["https://bolster-trustable-unsheathe.ngrok-free.dev"]
+SITE_BASE_URL = os.getenv("SITE_BASE_URL", "http://localhost:8000")
+CSRF_TRUSTED_ORIGINS = [o for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
+
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
+# --- HTTPS / sécurité (actif seulement en production) ---
+if not DEBUG:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 3600          # voir étape 3 pour l'augmenter
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+    SECURE_HSTS_PRELOAD = False
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = "DENY"
 
 
 SMS_PROVIDER = os.environ.get("SMS_PROVIDER", "afriksms")  # "afriksms" ou "ikoddi"
 
-AFRIKSMS_CLIENT_ID = os.environ.get("AFRIKSMS_CLIENT_ID", "51648233")
-AFRIKSMS_API_KEY = os.environ.get("AFRIKSMS_API_KEY", "_czpetiQGR8R60mZ5rqKsv5JMznhbZEE")
+AFRIKSMS_CLIENT_ID = os.environ.get("AFRIKSMS_CLIENT_ID", "")
+AFRIKSMS_API_KEY = os.environ.get("AFRIKSMS_API_KEY", "")
 AFRIKSMS_SENDER_ID = os.environ.get("AFRIKSMS_SENDER_ID", "AFRIKSMS")  # 11 caractères max
+
+IKODDI_API_KEY = os.environ.get("IKODDI_API_KEY", "")
+IKODDI_ORGANIZATION_ID = os.environ.get("IKODDI_ORGANIZATION_ID", "")
+IKODDI_SENDER_ID = os.environ.get("IKODDI_SENDER_ID", "")
+
+# Fichiers média (logos, images produits, QR codes) servis par Django.
+# Mettre SERVE_MEDIA=false si Nginx / un stockage externe s'en charge.
+SERVE_MEDIA = os.getenv("SERVE_MEDIA", "true").lower() == "true"
+
+# Sécurité par défaut de l'API : les vues publiques déclarent AllowAny explicitement.
+REST_FRAMEWORK = {
+    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
+    "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+}
+
+# Journaux sur la sortie standard (visibles dans journalctl / logs Render)
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "root": {"handlers": ["console"], "level": os.getenv("DJANGO_LOG_LEVEL", "INFO")},
+}

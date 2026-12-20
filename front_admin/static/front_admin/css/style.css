@@ -4828,11 +4828,12 @@ body:has(.produit-fiche) {
   display: block;
 }
 
-.rp-gallery-item form {
+.rp-gallery-item form.rp-gallery-del-form {
   position: absolute;
   top: 6px;
   right: 6px;
   margin: 0;
+  z-index: 2;
 }
 
 .rp-gallery-delete {
@@ -5293,7 +5294,46 @@ body:has(.produit-fiche) {
 }
 
 
+.rp-gallery-pick-form { position: static; margin: 0; width: 100%; height: 100%; }
 
+.rp-gallery-pick {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.rp-gallery-pick:disabled { cursor: default; }
+
+.rp-gallery-item.is-main {
+  box-shadow: inset 0 0 0 3px var(--p-primary);
+}
+.rp-gallery-item.is-main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--p-primary);
+  pointer-events: none;
+}
+
+.rp-gallery-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  z-index: 2;
+  background: var(--p-primary);
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.rp-gallery-item:not(.is-main):hover img { filter: brightness(0.85); }
 /* ==========================================================================
    23. Page Catégories — même design que la page Produits
        À coller tout à la fin du fichier CSS (après la section 22).
@@ -10605,3 +10645,312 @@ html[data-theme="dark"] .sidebar-sub-card p { color: var(--p-muted); }
 
 
 
+/* Sidebar : la navigation défile quand le sous-menu est déroulé */
+
+
+.sidebar {
+  overflow: hidden;
+}
+
+.sidebar nav {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.sidebar nav::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.sidebar-top,
+.sidebar .restaurant-name,
+.sidebar-bottom {
+  flex-shrink: 0;
+}
+
+
+
+
+
+
+/* ==========================================================================
+   38. Responsive — tablette & téléphone
+       À coller tout à la fin de style.css
+   ========================================================================== */
+
+/* Garde-fous généraux */
+html { -webkit-text-size-adjust: 100%; }
+.app-main { min-width: 0; }
+.app-content { min-width: 0; }
+img { max-width: 100%; }
+dialog { max-height: 92vh; overflow-y: auto; }
+
+/* --------------------------------------------------------------------- */
+/* Tablette paysage (901 – 1100 px) : sidebar un peu plus étroite         */
+/* --------------------------------------------------------------------- */
+@media (min-width: 901px) and (max-width: 1100px) {
+  :root { --sidebar-w: 210px; }
+  .app-content { padding: 22px; }
+  .topbar { padding: 0 20px; }
+}
+
+/* --------------------------------------------------------------------- */
+/* Tablette portrait + téléphone (≤ 900 px)                               */
+/* --------------------------------------------------------------------- */
+@media (max-width: 900px) {
+  /* Sidebar en tiroir : largeur adaptée à l'écran */
+  .sidebar {
+    width: min(280px, 86vw);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.35);
+  }
+  .sidebar-collapse-btn { display: none; }
+
+  /* Empêche la page de défiler derrière le tiroir ouvert */
+  body:has(.dash-toggle:checked) { overflow: hidden; }
+
+  .app-content { padding: 20px; }
+  .topbar { padding: 0 16px; }
+  .topbar-left { min-width: 0; }
+  .topbar h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .topbar-actions { gap: 12px; }
+
+  /* Tableaux : toujours défilables horizontalement */
+  .cmd-table-wrap,
+  .trx-table-wrap,
+  .abo-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .cmd-table { min-width: 760px; }
+  .trx-table { min-width: 760px; }
+  .produits-page .data-table,
+  .categories-page .data-table { min-width: 720px; }
+  .dc-card { overflow-x: auto; }
+  .dc-table { min-width: 520px; }
+  .commandes-recentes { overflow-x: auto; }
+  .recent-table { min-width: 640px; }
+
+  /* En-têtes avec actions : on passe à la ligne */
+  .page-head-actions,
+  .rp-head-actions,
+  .trx-head-actions,
+  .stats-head-actions { flex-wrap: wrap; }
+  .categories-page .page-head-actions .filter-search { flex: 1 1 240px; }
+
+  /* Onglets qui défilent au lieu de déborder */
+  .pf-tabs,
+  .notif-tabs { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .pf-tabs::-webkit-scrollbar,
+  .notif-tabs::-webkit-scrollbar { display: none; }
+  .pf-tab, .notif-tab { flex-shrink: 0; }
+  .pf-tab { padding: 12px 18px; }
+}
+
+/* --------------------------------------------------------------------- */
+/* Téléphone / petite tablette (≤ 768 px)                                 */
+/* --------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  h1 { font-size: 1.35rem; }
+  .app-content { padding: 16px; }
+
+  /* Champs : 16px évite le zoom automatique d'iOS */
+  .app-main input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]),
+  .app-main select,
+  .app-main textarea,
+  dialog input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  dialog select,
+  dialog textarea { font-size: 16px; }
+
+  /* Cibles tactiles confortables */
+  .btn { min-height: 40px; }
+  .btn-sm { min-height: 34px; }
+  .page-btn { min-width: 36px; height: 36px; }
+
+  /* Titres des pages */
+  .produits-page h1,
+  .commandes-page h1,
+  .restaurant-page h1,
+  .tables-qr-page h1,
+  .trx-page h1,
+  .pel-page h1,
+  .stats-page h1,
+  .notifications-page h1 { font-size: 1.3rem; }
+  .profil-page h1 { font-size: 1.5rem; }
+
+  /* Barres de filtres : pleine largeur */
+  .filters-bar select,
+  .filter-search { min-width: 0; width: 100%; flex: 1 1 100%; max-width: none; }
+  .cmd-filters { padding: 12px; }
+  .cmd-select { flex: 1 1 100%; }
+  .cmd-select select { min-width: 0; width: 100%; }
+  .cmd-search { flex: 1 1 100%; }
+  .cmd-refresh { margin-left: 0; width: 100%; justify-content: center; }
+  .trx-search { max-width: none; flex: 1 1 100%; }
+  .tqr-list-filters { width: 100%; }
+  .tqr-list-filters .filter-search,
+  .tqr-list-filters select { flex: 1 1 100%; width: 100%; }
+  .abo-filter select { width: 100%; }
+
+  /* Boutons d'en-tête en pleine largeur */
+  .page-head-actions .btn,
+  .rp-head-actions .btn,
+  .tables-qr-page .page-head-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .stats-daterange,
+  .stats-period-toggle { width: 100%; }
+  .stats-period-toggle a { flex: 1; justify-content: center; }
+  .pel-brand { width: 100%; }
+  .pel-methods-secure { margin-left: 0; width: 100%; }
+
+  /* Fiche produit */
+  .fiche-hero-main h1 { font-size: 1.5rem; }
+  .fiche-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fiche-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .fiche-row { flex-wrap: wrap; }
+
+  /* Détail commande */
+  .detail-cmd h1 { font-size: 1.5rem; }
+  .dc-toolbar { flex-wrap: wrap; }
+  .dc-tool { flex: 1 1 auto; justify-content: center; }
+  .dc-menu-list { right: auto; left: 0; min-width: min(250px, 80vw); }
+  .dc-info-row { flex-wrap: wrap; }
+  .dc-line--total strong { font-size: 1.05rem; }
+
+  /* Frise des étapes : verticale */
+  .dc-steps { flex-direction: column; gap: 16px; }
+  .dc-step {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    column-gap: 12px;
+    align-items: center;
+  }
+  .dc-step:not(:last-child)::after { display: none; }
+  .dc-step-dot { grid-row: 1 / span 2; margin-bottom: 0; }
+
+  /* Paramètres du restaurant */
+  .rp-card { padding: 16px; }
+  .rp-card-head { flex-wrap: wrap; }
+  .rp-logo-card { width: 100%; }
+  .rp-tables-form .field { max-width: none; flex: 1 1 100%; }
+  .rp-preview-body { padding: 14px; }
+  .rp-preview-thumbs img { width: calc(50% - 5px); height: 60px; }
+
+  /* Profil */
+  .pf-card { padding: 18px 16px; }
+  .pf-avatar { width: 104px; height: 104px; }
+  .pf-banner { padding: 18px; gap: 18px; }
+  .pf-banner-name h2 { font-size: 1.3rem; }
+  .pf-read-box { margin-left: 0; }
+  .pf-actions .pf-btn { width: 100%; }
+
+  /* Notifications */
+  .notif-tabs-bar { flex-direction: column; align-items: stretch; }
+  .notif-mark-read { justify-content: center; }
+  .notif-item { padding: 14px; }
+
+  /* Tables & QR codes */
+  .tqr-main { padding: 16px; }
+  .tqr-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .tqr-side { position: static; }
+  .tqr-footer { justify-content: center; }
+
+  /* Transactions / commandes : panneau latéral non collant */
+  .trx-col-side { position: static; }
+
+  /* Statistiques */
+  .stats-chart-wrap { height: 200px; }
+  .stats-panel { padding: 16px; }
+
+  /* Paiement en ligne */
+  .pel-panel { padding: 16px; }
+  .pel-status { padding: 16px; }
+  .pel-status-btn { width: 100%; justify-content: center; }
+  .pel-method { flex: 1 1 120px; }
+
+  /* Abonnement */
+  .abo-current,
+  .abo-trial { padding: 16px; }
+  .abo-manage-btn,
+  .abo-trial form,
+  .abo-trial .btn { width: 100%; justify-content: center; }
+  .abo-offer-card { padding: 18px; }
+
+  /* Modales */
+  .category-modal .modal-header { padding: 16px 16px 14px; }
+  .category-modal form { padding: 16px 16px 0; }
+  .category-modal .modal-footer { padding: 14px 16px 16px; }
+  .category-modal .modal-grid,
+  .produit-modal .modal-grid { grid-template-columns: 1fr; gap: 14px; }
+  .produit-modal .date-row { grid-template-columns: 1fr; }
+  .produit-detail .detail-list { grid-template-columns: 110px 1fr; }
+  .dc-dialog-head { padding: 14px 16px; }
+  .dc-dialog-body { padding: 16px 16px 4px; }
+  .dc-dialog-foot { padding: 12px 16px 16px; }
+  .dc-dialog-foot .dc-btn-ghost,
+  .dc-dialog-foot .dc-btn-primary,
+  .dc-dialog-foot .dc-btn-danger { flex: 1 1 auto; justify-content: center; }
+  .confirm-modal { max-width: 92vw; }
+
+  /* Messages temporaires (toast) */
+  .dc-toast { width: calc(100vw - 32px); text-align: center; bottom: 18px; }
+}
+
+/* --------------------------------------------------------------------- */
+/* Petits téléphones (≤ 600 px)                                           */
+/* --------------------------------------------------------------------- */
+@media (max-width: 600px) {
+  /* Cartes de synthèse : 2 par ligne */
+  .panel-grid,
+  .cmd-stats,
+  .tqr-stats,
+  .trx-stats,
+  .stats-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .stat-card,
+  .tqr-stat,
+  .trx-stat { padding: 14px; gap: 10px; }
+  .cmd-stat { padding: 14px; }
+  .cmd-stat-value { font-size: 1.5rem; }
+  .stats-kpi { padding: 14px; }
+  .stats-kpi-value { font-size: 1.3rem; }
+
+  .page-head { gap: 14px; }
+  .page-icon { width: 38px; height: 38px; }
+
+  .lang-switch button { padding: 6px 8px; }
+  .notif-filter-dates { grid-template-columns: 1fr; }
+  .dp-meta { gap: 8px; }
+}
+
+/* --------------------------------------------------------------------- */
+/* Très petits écrans (≤ 420 px)                                          */
+/* --------------------------------------------------------------------- */
+@media (max-width: 420px) {
+  .app-content { padding: 12px; }
+  .topbar { height: 58px; padding: 0 12px; }
+
+  .panel-grid,
+  .cmd-stats,
+  .tqr-stats,
+  .trx-stats,
+  .stats-kpis { grid-template-columns: 1fr; }
+
+  .tqr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .abo-pay-meta { grid-template-columns: 1fr; }
+  .fiche-kpis { grid-template-columns: 1fr; }
+  .stats-top-list li { gap: 8px; }
+  .rp-gallery { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+}
+
+/* Appareils tactiles : pas d'effets de survol « collants » */
+@media (hover: none) {
+  .cmd-row:hover td,
+  .trx-row:hover td,
+  .notif-item:hover { background: transparent; }
+}

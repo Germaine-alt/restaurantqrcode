@@ -3432,3 +3432,14 @@ msgid "Vous pouvez maintenant vous connecter avec votre nouveau mot de passe."
 msgstr "You can now log in with your new password."
 
 
+msgid "Définir comme image principale"
+msgstr "Set as main image"
+
+msgid "Principale"
+msgstr "Main"
+
+msgid "Votre restaurant"
+msgstr "Your restaurant"
+
+msgid "Fin de l'essai le %(date)s"
+msgstr "Trial ends on %(date)s"

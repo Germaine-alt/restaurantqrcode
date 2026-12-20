@@ -131,6 +131,12 @@ def _raccourcis(aujourdhui, debut, fin):
     ]
 
 
+def _dans_togo(lat, lng):
+        """Rejette un GPS absent ou hors du Togo (erreur de saisie, valeur par défaut...)."""
+        return (lat is not None and lng is not None
+                and 6.0 <= float(lat) <= 11.2 and -0.2 <= float(lng) <= 1.9)
+
+
 class StatistiqueView(SuperAdminRequiredMixin, TemplateView):
     template_name = "front_super_admin/statistic.html"
 
@@ -222,14 +228,25 @@ class StatistiqueView(SuperAdminRequiredMixin, TemplateView):
         ]
 
         # --- Commandes par ville (top 4 + Autres) + points de la carte ---
-        villes = list(
-            commandes.order_by().values("restaurant__ville")
-            .annotate(n=Count("id"),
-                      lat=Avg("restaurant__latitude"),
-                      lng=Avg("restaurant__longitude"))
-            .order_by("-n")
+        # --- Commandes par ville (toutes les villes avec un restaurant, même sans commande) ---
+        cmd_par_ville = {
+            (v["restaurant__ville"] or "Non renseigné"): v["n"]
+            for v in commandes.order_by().values("restaurant__ville").annotate(n=Count("id"))
+        }
+        restos_par_ville = (
+            restaurants.order_by().values("ville")
+            .annotate(lat=Avg("latitude"), lng=Avg("longitude"))
         )
-        principales = [(v["restaurant__ville"] or "Non renseigné", v["n"]) for v in villes[:4]]
+
+        villes = []
+        for r in restos_par_ville:
+            nom = r["ville"] or "Non renseigné"
+            villes.append({"nom": nom, "n": cmd_par_ville.get(nom, 0),
+                        "lat": r["lat"], "lng": r["lng"]})
+        villes.sort(key=lambda v: -v["n"])
+
+        # Barres : top 4 + Autres
+        principales = [(v["nom"], v["n"]) for v in villes[:4]]
         reste = sum(v["n"] for v in villes[4:])
         if reste:
             principales.append(("Autres", reste))
@@ -240,19 +257,27 @@ class StatistiqueView(SuperAdminRequiredMixin, TemplateView):
             for nom, n in principales
         ]
 
+
+
+
+        
+
+        # Points de la carte : GPS du restaurant en priorité, sinon coordonnées de la ville
         total_carte = sum(v["n"] for v in villes) or 1
         points = []
         for v in villes:
-            nom = v["restaurant__ville"] or "Non renseigné"
             lat, lng = v["lat"], v["lng"]
+            if not _dans_togo(lat, lng):
+                lat, lng = COORDS_VILLES.get(_cle(v["nom"]), (None, None))
             if lat is None or lng is None:
-                lat, lng = COORDS_VILLES.get(_cle(nom), (None, None))
-            if lat is None:
-                continue  # ville inconnue : pas de pastille, mais reste dans les barres
-            points.append({"nom": nom, "n": v["n"],
-                           "pourcent": round(v["n"] / total_carte * 100),
-                           "lat": float(lat), "lng": float(lng)})
+                continue
+            points.append({"nom": v["nom"], "n": v["n"],
+                        "pourcent": round(v["n"] / total_carte * 100),
+                        "lat": float(lat), "lng": float(lng)})
         context["carte_points"] = points
+
+
+
 
         # --- Activité récente (indépendante de la période : les derniers événements) ---
         evenements = []

@@ -51,7 +51,8 @@ urlpatterns = [
     path("restaurant/", views.RestaurantSettingsView.as_view(), name="restaurant"),
     path("restaurant/tables/qr-codes.pdf", views.TablesQrPdfView.as_view(), name="tables_qr_pdf"),
     path("restaurant/galerie/<int:pk>/supprimer/", views.RestaurantPhotoDeleteView.as_view(), name="galerie_supprimer"),
-
+    path("restaurant/galerie/<int:pk>/principale/", views.RestaurantPhotoDefinirPrincipaleView.as_view(), name="galerie_principale"),
+    
     # Statistiques, notifications, profil, abonnement, paiement en ligne
     path("statistiques/", views.StatistiqueView.as_view(), name="statistiques"),
     path("statistiques/export/", views.StatistiqueExportView.as_view(), name="statistique_export"),

@@ -5,6 +5,7 @@ fait côté serveur directement depuis l'ORM ; le panier et le suivi de
 commande sont gérés côté client (localStorage + fetch vers l'API DRF de
 l'app backend), puisqu'il n'y a pas de compte client.
 """
+
 from django.db.models import Prefetch
 from django.views import View
 import uuid
@@ -17,6 +18,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from backend.signals import get_commande_pour_ticket
 from django.http import Http404
 from front_admin.mixins import RestaurantActifRequiredMixin
+from django.urls import reverse
 
 
 class MenuView(View):
@@ -68,7 +70,12 @@ class PanierView(View):
         return render(request, "client/panier.html", {
             "restaurant": table.restaurant,
             "table": table,
+            "paiement_en_ligne": table.restaurant.peut_recevoir_paiements_en_ligne(),
         })
+
+
+
+
 
 @method_decorator(ensure_csrf_cookie, name="dispatch")   # pose le cookie csrftoken pour le fetch POST
 class SuiviView(View):
@@ -156,10 +163,12 @@ class ApercuMenuView(RestaurantActifRequiredMixin, View):
 
 
 
+
 def ticket_client(request, numero_commande):
     commande = get_commande_pour_ticket(numero_commande=numero_commande)
     return render(request, "tickets/ticket.html", {
         "commande": commande,
         "lignes": commande.lignes.all(),
+        "retour_url": reverse("client:menu", args=[commande.table.token]),
     })
     

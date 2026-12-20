@@ -304,22 +304,33 @@
 
         <div class="rp-gallery">
           {% for photo in galerie %}
-          <div class="rp-gallery-item">
-            <img src="{{ photo.image.url }}" alt="{% blocktrans with n=forloop.counter %}Photo {{ n }} de la galerie{% endblocktrans %}">
-            <form method="post" action="{% url 'front_admin:galerie_supprimer' photo.pk %}">
-              {% csrf_token %}
-              <button type="submit" class="rp-gallery-delete" aria-label="{% trans 'Supprimer la photo' %}">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                  stroke-linejoin="round">
-                  <polyline points="3 6 5 6 21 6" />
-                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
-                </svg>
-              </button>
-            </form>
-          </div>
-          {% empty %}
-          <p class="rp-gallery-empty">{% trans "Aucune photo pour l'instant." %}</p>
-          {% endfor %}
+<div class="rp-gallery-item{% if forloop.first %} is-main{% endif %}">
+  <form method="post" action="{% url 'front_admin:galerie_principale' photo.pk %}" class="rp-gallery-pick-form">
+    {% csrf_token %}
+    <button type="submit" class="rp-gallery-pick"
+            title="{% trans 'Définir comme image principale' %}"
+            {% if forloop.first %}disabled{% endif %}>
+      <img src="{{ photo.image.url }}" alt="{% blocktrans with n=forloop.counter %}Photo {{ n }} de la galerie{% endblocktrans %}">
+    </button>
+  </form>
+
+  {% if forloop.first %}
+  <span class="rp-gallery-badge">{% trans "Principale" %}</span>
+  {% endif %}
+
+  <form method="post" action="{% url 'front_admin:galerie_supprimer' photo.pk %}" class="rp-gallery-del-form">
+    {% csrf_token %}
+    <button type="submit" class="rp-gallery-delete" aria-label="{% trans 'Supprimer la photo' %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6" />
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+      </svg>
+    </button>
+  </form>
+</div>
+{% empty %}
+<p class="rp-gallery-empty">{% trans "Aucune photo pour l'instant." %}</p>
+{% endfor %}
         </div>
       </div>
 
