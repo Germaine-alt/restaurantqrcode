@@ -116,18 +116,18 @@ if os.getenv("DB_ENGINE") == "sqlite":
         }
     }
 else:
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': os.environ["DB_NAME"],
-        'USER': os.environ["DB_USER"],
-        'PASSWORD': os.environ["DB_PASSWORD"],
-        'HOST': os.getenv("DB_HOST", "localhost"),
-        'PORT': os.getenv("DB_PORT", "3306"),
-        'CONN_MAX_AGE': 60,
-        'OPTIONS': {'charset': 'utf8mb4'},
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': os.environ["DB_NAME"],
+            'USER': os.environ["DB_USER"],
+            'PASSWORD': os.environ["DB_PASSWORD"],
+            'HOST': os.getenv("DB_HOST", "localhost"),
+            'PORT': os.getenv("DB_PORT", "3306"),
+            'CONN_MAX_AGE': 60,
+            'OPTIONS': {'charset': 'utf8mb4'},
+        }
     }
-}
 
 
 # Password validation
